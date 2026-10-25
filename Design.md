@@ -23,7 +23,7 @@
 
 - **Logo (wordmark):** `CAHAYA` (bold) di atas `INTERIOR` (small, letter-spacing lebar). Markup: `<a class="brand"><b>CAHAYA</b><small>INTERIOR</small></a>`
 - **Tagline footer:** *"Creating spaces that inspire, comfort and belong."*
-- **Penutup footer:** *"Designed with intention."*
+- **Penutup footer:** *"Designed with Yana."*
 - **Bahasa UI:** Indonesia (`lang="id"`), dengan label eyebrow kapital (mis. `PREMIUM INTERIOR STUDIO`).
 
 ## 3. Design Tokens

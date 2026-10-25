@@ -1,0 +1,220 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Dashboard" active="dashboard">
+  <!-- KPI STATS GRID -->
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-card-header">
+        <span class="kpi-label">Calon Klien (Leads)</span>
+        <div class="kpi-icon"><i class="ri-user-star-line"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiLeads"><span class="skeleton skeleton-kpi"></span></div>
+      <div class="kpi-sub" id="kpiLeadsSub">Memuat data leads...</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-card-header">
+        <span class="kpi-label">Proyek Portofolio</span>
+        <div class="kpi-icon"><i class="ri-folder-image-line"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiProjects"><span class="skeleton skeleton-kpi"></span></div>
+      <div class="kpi-sub">Koleksi desain & pengerjaan</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-card-header">
+        <span class="kpi-label">Layanan Aktif</span>
+        <div class="kpi-icon"><i class="ri-service-line"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiServices"><span class="skeleton skeleton-kpi"></span></div>
+      <div class="kpi-sub">Kitchen, Bedroom, TV Set, dll</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-card-header">
+        <span class="kpi-label">Testimoni Klien</span>
+        <div class="kpi-icon"><i class="ri-chat-smile-2-line"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiTestimonials"><span class="skeleton skeleton-kpi"></span></div>
+      <div class="kpi-sub">Ulasan & rating kepuasan</div>
+    </div>
+  </div>
+
+  <!-- QUICK ACTION SHORTCUTS -->
+  <div style="display: flex; gap: 12px; margin-bottom: 32px; flex-wrap: wrap;">
+    <a href="/admin/leads" class="btn-admin btn-admin-primary">
+      <i class="ri-user-follow-line"></i>
+      <span>Semua Calon Klien</span>
+    </a>
+    <a href="/admin/projects" class="btn-admin btn-admin-secondary">
+      <i class="ri-add-line"></i>
+      <span>Kelola Portofolio</span>
+    </a>
+    <a href="/admin/settings" class="btn-admin btn-admin-secondary">
+      <i class="ri-whatsapp-line"></i>
+      <span>Ubah Nomor WhatsApp & Info</span>
+    </a>
+  </div>
+
+  <!-- RECENT LEADS TABLE -->
+  <div class="admin-panel">
+    <div class="admin-panel-header">
+      <div class="admin-panel-title">
+        <i class="ri-time-line" style="color: var(--gold-primary);"></i>
+        <span>Calon Klien Terbaru (Leads Masuk)</span>
+      </div>
+      <a href="/admin/leads" class="btn-admin btn-admin-secondary" style="font-size: 12px;">
+        Lihat Semua Leads <i class="ri-arrow-right-line"></i>
+      </a>
+    </div>
+
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Tanggal</th>
+            <th>Nama Klien</th>
+            <th>WhatsApp</th>
+            <th>Layanan</th>
+            <th>Budget</th>
+            <th>Status</th>
+            <th>Aksi Cepat</th>
+          </tr>
+        </thead>
+        <tbody id="recentLeadsTbody">
+          <tr>
+            <td><span class="skeleton skeleton-text" style="width: 80px;"></span></td>
+            <td><span class="skeleton skeleton-title" style="width: 120px;"></span></td>
+            <td><span class="skeleton skeleton-text" style="width: 100px;"></span></td>
+            <td><span class="skeleton skeleton-text" style="width: 90px;"></span></td>
+            <td><span class="skeleton skeleton-text" style="width: 70px;"></span></td>
+            <td><span class="skeleton skeleton-badge"></span></td>
+            <td><span class="skeleton" style="width: 75px; height: 28px; border-radius: 6px;"></span></td>
+          </tr>
+          <tr>
+            <td><span class="skeleton skeleton-text" style="width: 80px;"></span></td>
+            <td><span class="skeleton skeleton-title" style="width: 140px;"></span></td>
+            <td><span class="skeleton skeleton-text" style="width: 100px;"></span></td>
+            <td><span class="skeleton skeleton-text" style="width: 80px;"></span></td>
+            <td><span class="skeleton skeleton-text" style="width: 70px;"></span></td>
+            <td><span class="skeleton skeleton-badge"></span></td>
+            <td><span class="skeleton" style="width: 75px; height: 28px; border-radius: 6px;"></span></td>
+          </tr>
+          <tr>
+            <td><span class="skeleton skeleton-text" style="width: 80px;"></span></td>
+            <td><span class="skeleton skeleton-title" style="width: 110px;"></span></td>
+            <td><span class="skeleton skeleton-text" style="width: 100px;"></span></td>
+            <td><span class="skeleton skeleton-text" style="width: 95px;"></span></td>
+            <td><span class="skeleton skeleton-text" style="width: 70px;"></span></td>
+            <td><span class="skeleton skeleton-badge"></span></td>
+            <td><span class="skeleton" style="width: 75px; height: 28px; border-radius: 6px;"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SYSTEM STATUS CARD -->
+  <div class="admin-panel" style="padding: 24px;">
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 16px;">
+      <div>
+        <h3 style="font-size: 15px; font-weight: 600; margin-bottom: 4px;">Status Infrastruktur Cloud</h3>
+        <p style="font-size: 12.5px; color: var(--text-muted);">
+          Supabase Postgres · Edge Functions · Storage Bucket: <code style="color: var(--gold-light);">media</code>
+        </p>
+      </div>
+      <div style="display: flex; gap: 12px; align-items: center;">
+        <span style="display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: #34d399; background: rgba(52, 211, 153, 0.12); padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(52, 211, 153, 0.25);">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: #34d399;"></span>
+          Database Cloud Terhubung
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { supabase } from '../../lib/supabase';
+
+    async function loadDashboardData() {
+      try {
+        // Fetch counts in parallel
+        const [
+          { count: leadsCount, data: recentLeads },
+          { count: projectsCount },
+          { count: servicesCount },
+          { count: testimonialsCount }
+        ] = await Promise.all([
+          supabase.from('leads').select('*', { count: 'exact' }).order('created_at', { ascending: false }).limit(5),
+          supabase.from('projects').select('*', { count: 'exact', head: true }),
+          supabase.from('services').select('*', { count: 'exact', head: true }),
+          supabase.from('testimonials').select('*', { count: 'exact', head: true })
+        ]);
+
+        // Update KPIs
+        const kpiLeads = document.getElementById('kpiLeads');
+        const kpiLeadsSub = document.getElementById('kpiLeadsSub');
+        const kpiProjects = document.getElementById('kpiProjects');
+        const kpiServices = document.getElementById('kpiServices');
+        const kpiTestimonials = document.getElementById('kpiTestimonials');
+
+        if (kpiLeads) kpiLeads.textContent = String(leadsCount ?? 0);
+        if (kpiLeadsSub) kpiLeadsSub.textContent = `${leadsCount ?? 0} permintaan konsultasi`;
+        if (kpiProjects) kpiProjects.textContent = String(projectsCount ?? 0);
+        if (kpiServices) kpiServices.textContent = String(servicesCount ?? 0);
+        if (kpiTestimonials) kpiTestimonials.textContent = String(testimonialsCount ?? 0);
+
+        // Render Recent Leads
+        const tbody = document.getElementById('recentLeadsTbody');
+        if (tbody) {
+          if (!recentLeads || recentLeads.length === 0) {
+            tbody.innerHTML = `
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 36px; color: var(--text-dim);">
+                  Belum ada lead / calon klien yang masuk.
+                </td>
+              </tr>
+            `;
+            return;
+          }
+
+          tbody.innerHTML = recentLeads.map((lead: any) => {
+            const date = new Date(lead.created_at).toLocaleDateString('id-ID', {
+              day: 'numeric',
+              month: 'short',
+              hour: '2-digit',
+              minute: '2-digit'
+            });
+
+            // Clean phone number for WhatsApp link
+            let cleanPhone = String(lead.phone || '').replace(/[^0-9]/g, '');
+            if (cleanPhone.startsWith('0')) cleanPhone = '62' + cleanPhone.slice(1);
+
+            const waMessage = encodeURIComponent(`Halo ${lead.name}, terima kasih telah menghubungi Cahaya Interior. Saya ingin menindaklanjuti pesan Anda terkait interior.`);
+            const waUrl = `https://wa.me/${cleanPhone}?text=${waMessage}`;
+
+            return `
+              <tr>
+                <td style="color: var(--text-muted); font-size: 12px;">${date}</td>
+                <td><b>${lead.name}</b></td>
+                <td>${lead.phone}</td>
+                <td>${lead.service_interest || '-'}</td>
+                <td>${lead.budget_range || '-'}</td>
+                <td><span class="status-badge ${lead.status || 'baru'}">${lead.status || 'baru'}</span></td>
+                <td>
+                  <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-wa" style="padding: 4px 10px; font-size: 11px;">
+                    <i class="ri-whatsapp-line"></i> Chat WA
+                  </a>
+                </td>
+              </tr>
+            `;
+          }).join('');
+        }
+      } catch (err) {
+        console.error('Failed to load dashboard:', err);
+      }
+    }
+
+    loadDashboardData();
+  </script>
+</AdminLayout>

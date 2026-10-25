@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InnerHero from '../components/InnerHero.astro';
+import { getServices } from '../lib/queries';
+
+let services: any[] = [];
+try {
+  services = await getServices();
+} catch (e) {
+  console.warn("Using fallback data for services page:", e);
+}
+
+const displayServices = services.length > 0 ? services : [
+  { slug: 'kitchen', title: 'Kitchen Set', excerpt: 'Dapur custom yang mengutamakan alur kerja, penyimpanan, estetika, dan ketahanan.', image_url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'bedroom', title: 'Bedroom Set', excerpt: 'Wardrobe, bed backdrop, meja dan storage yang menyatu dengan karakter kamar.', image_url: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'tv', title: 'TV Backdrop', excerpt: 'Focal point ruang keluarga dengan komposisi panel, storage, lighting, dan material pilihan.', image_url: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'partisi', title: 'Partisi', excerpt: 'Membagi ruang tanpa mengorbankan cahaya, sirkulasi, dan estetika.', image_url: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'kanopi', title: 'Kanopi', excerpt: 'Solusi pelindung eksterior yang dirancang agar kuat sekaligus menyatu dengan bangunan.', image_url: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'custom', title: 'Custom Furniture', excerpt: 'Furniture custom berdasarkan ukuran ruang, kebutuhan penyimpanan, dan gaya interior.', image_url: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85' }
+];
+
+const serviceImages: Record<string, string> = {
+  kitchen: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85',
+  bedroom: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85',
+  tv: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=85',
+  partisi: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85',
+  kanopi: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1400&q=85',
+  custom: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85'
+};
+---
+<BaseLayout
+  title="Layanan | Cahaya Interior"
+  description="Cahaya Interior — interior dan custom furniture profesional di Serang, Banten."
+  active="layanan"
+  isScrolledHeader={true}
+>
+  <main>
+    <InnerHero
+      bgUrl="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2200&q=85"
+      eyebrow="LAYANAN"
+      titleLine1="Solusi untuk"
+      titleLine2Em="setiap ruang."
+    />
+
+    <section class="section">
+      <div class="container service-detail-grid">
+        {displayServices.map((service, index) => {
+          const num = String(index + 1).padStart(2, '0');
+          const img = service.image_url || serviceImages[service.slug] || 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85';
+          return (
+            <article id={service.slug} class="detail-card reveal">
+              <div class="detail-image">
+                <img src={img} alt={service.title} />
+              </div>
+              <div>
+                <span>{num}</span>
+                <h2>{service.title}</h2>
+                <p>{service.excerpt || 'Layanan desain dan pengerjaan interior custom profesional.'}</p>
+                <a class="text-link" href="/kontak">Konsultasikan <i class="ri-arrow-right-line"></i></a>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  </main>
+</BaseLayout>

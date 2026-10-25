@@ -1,0 +1,3 @@
+Masukkan foto asli website Cahaya Interior di folder ini.
+Untuk mempertahankan foto lama 100%, ganti URL gambar demo di HTML dengan file lokal Anda.
+Disarankan nama: hero.jpg, about.jpg, kitchen-01.jpg, bedroom-01.jpg, living-01.jpg, furniture-01.jpg, dst.

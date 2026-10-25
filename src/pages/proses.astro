@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InnerHero from '../components/InnerHero.astro';
+import { getProcessSteps } from '../lib/queries';
+
+let steps: any[] = [];
+try {
+  steps = await getProcessSteps();
+} catch (e) {
+  console.warn("Using fallback data for process page:", e);
+}
+
+const displaySteps = steps.length > 0 ? steps : [
+  { step_number: 1, title: 'Konsultasi', description: 'Kami memahami kebutuhan, gaya, ruang, target waktu, dan budget proyek.', icon_class: 'ri-chat-3-line' },
+  { step_number: 2, title: 'Survey', description: 'Pengukuran dan pengecekan kondisi ruang dilakukan agar desain dapat dibuat secara akurat.', icon_class: 'ri-map-pin-2-line' },
+  { step_number: 3, title: 'Desain', description: 'Konsep visual, layout, material, warna dan detail furniture dikembangkan bersama klien.', icon_class: 'ri-pencil-ruler-2-line' },
+  { step_number: 4, title: 'RAB', description: 'Rencana anggaran disusun agar ruang lingkup pekerjaan dan biaya dapat dipahami dengan jelas.', icon_class: 'ri-file-list-3-line' },
+  { step_number: 5, title: 'Produksi', description: 'Furniture diproduksi dan dipantau berdasarkan desain serta spesifikasi yang disepakati.', icon_class: 'ri-hammer-line' },
+  { step_number: 6, title: 'Instalasi', description: 'Tim melakukan pengiriman, pemasangan, finishing dan pengecekan akhir di lokasi.', icon_class: 'ri-home-smile-line' }
+];
+---
+<BaseLayout
+  title="Proses | Cahaya Interior"
+  description="Cahaya Interior — alur pengerjaan interior dari konsultasi, desain 3D, RAB, produksi hingga instalasi."
+  active="proses"
+  isScrolledHeader={true}
+>
+  <main>
+    <InnerHero
+      bgUrl="https://images.unsplash.com/photo-1556912173-46c336c7fd55?auto=format&fit=crop&w=2200&q=85"
+      eyebrow="PROSES"
+      titleLine1="Dari ide menjadi"
+      titleLine2Em="ruang nyata."
+    />
+
+    <section class="section">
+      <div class="container process-list">
+        {displaySteps.map((step, index) => {
+          const num = String(step.step_number || index + 1).padStart(2, '0');
+          return (
+            <div class="process-row reveal">
+              <span>{num}</span>
+              <div class="process-icon"><i class={step.icon_class || 'ri-checkbox-circle-line'}></i></div>
+              <div>
+                <h2>{step.title}</h2>
+                <p>{step.description}</p>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
+  </main>
+</BaseLayout>

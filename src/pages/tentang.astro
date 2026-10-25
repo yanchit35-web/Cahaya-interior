@@ -1,0 +1,65 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InnerHero from '../components/InnerHero.astro';
+---
+<BaseLayout
+  title="Tentang Kami | Cahaya Interior"
+  description="Cahaya Interior — interior dan custom furniture profesional."
+  active="tentang"
+  isScrolledHeader={true}
+>
+  <main>
+    <InnerHero
+      bgUrl="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2200&q=85"
+      eyebrow="TENTANG KAMI"
+      titleLine1="Mengenal"
+      titleLine2Em="Cahaya Interior."
+      copy="Partner untuk menciptakan ruang yang punya karakter, fungsi, dan cerita."
+    />
+
+    <section class="section">
+      <div class="container two-col">
+        <div class="image-frame reveal">
+          <img src="https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=1200&q=85" alt="Profil Studio Cahaya Interior">
+        </div>
+        <div class="reveal">
+          <div class="eyebrow"><span></span> PROFIL</div>
+          <h2 class="heading">Ruang yang dirancang<br><em>untuk kehidupan nyata.</em></h2>
+          <p class="body-copy">Cahaya Interior hadir untuk membantu pemilik rumah dan bisnis mendapatkan ruang yang nyaman, indah, dan sesuai kebutuhan. Kami menggabungkan desain, material, craftsmanship, dan pelayanan dalam satu proses yang terarah.</p>
+          <p class="body-copy">Mulai dari konsultasi, survey, desain, RAB, produksi hingga instalasi, kami mendampingi proyek secara menyeluruh.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-dark">
+      <div class="container vision-grid">
+        <div class="reveal">
+          <div class="eyebrow light"><span></span> VISI</div>
+          <h2 class="heading light">Menjadi partner interior yang dipercaya karena <em>kualitas dan detail.</em></h2>
+        </div>
+        <div class="reveal">
+          <div class="eyebrow light"><span></span> MISI</div>
+          <ul class="clean-list">
+            <li>Menghasilkan desain yang fungsional dan berkarakter.</li>
+            <li>Menggunakan material dan proses yang berkualitas.</li>
+            <li>Memberikan pengalaman konsultasi yang transparan.</li>
+            <li>Menjaga kualitas pengerjaan hingga instalasi.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="eyebrow reveal"><span></span> MENGAPA KAMI</div>
+        <h2 class="heading reveal">Detail kecil membuat<br><em>perbedaan besar.</em></h2>
+        <div class="number-grid">
+          <div class="number-card reveal"><b>01</b><h3>Personal</h3><p>Setiap desain dibuat berdasarkan kebutuhan klien.</p></div>
+          <div class="number-card reveal"><b>02</b><h3>Terukur</h3><p>Proses survey dan RAB membantu proyek tetap terarah.</p></div>
+          <div class="number-card reveal"><b>03</b><h3>Rapi</h3><p>Finishing dan instalasi menjadi bagian penting dari kualitas.</p></div>
+          <div class="number-card reveal"><b>04</b><h3>Berorientasi hasil</h3><p>Ruang harus terlihat baik sekaligus nyaman digunakan.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

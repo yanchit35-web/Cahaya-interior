@@ -1,0 +1,117 @@
+---
+import '../styles/style.css';
+import '../styles/typography.css';
+import Preloader from '../components/Preloader.astro';
+import Noise from '../components/Noise.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FloatingWA from '../components/FloatingWA.astro';
+import BackToTop from '../components/BackToTop.astro';
+
+interface Props {
+  title?: string;
+  description?: string;
+  active?: string;
+  isScrolledHeader?: boolean;
+  image?: string;
+}
+
+const {
+  title = "Cahaya Interior — Premium Interior Studio",
+  description = "Cahaya Interior — studio desain interior & custom furniture di Serang Banten. Melayani kitchen set, bedroom set, TV backdrop, partisi, dan kanopi.",
+  active = "beranda",
+  isScrolledHeader = false,
+  image = "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=90",
+} = Astro.props;
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') || 'https://cahayainterior.id';
+const canonicalURL = new URL(Astro.url.pathname, siteUrl);
+
+const schemaOrg = {
+  "@context": "https://schema.org",
+  "@type": "HomeAndConstructionBusiness",
+  "name": "Cahaya Interior",
+  "alternateName": "Cahaya Interior Studio",
+  "description": description,
+  "url": siteUrl,
+  "logo": `${siteUrl}/favicon.svg`,
+  "image": image,
+  "telephone": "+6281234567890",
+  "email": "hello@cahayainterior.id",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "Jl. Raya Serang - Pandeglang",
+    "addressLocality": "Serang",
+    "addressRegion": "Banten",
+    "addressCountry": "ID"
+  },
+  "geo": {
+    "@type": "GeoCoordinates",
+    "latitude": -6.1200,
+    "longitude": 106.1502
+  },
+  "openingHoursSpecification": {
+    "@type": "OpeningHoursSpecification",
+    "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+    "opens": "08:00",
+    "closes": "17:00"
+  },
+  "priceRange": "$$$",
+  "sameAs": [
+    "https://instagram.com/cahayainterior.id"
+  ]
+};
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>{title}</title>
+  <meta name="description" content={description}>
+  <link rel="canonical" href={canonicalURL}>
+  <meta name="theme-color" content="#151513">
+
+  <!-- Open Graph / Facebook -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Cahaya Interior">
+  <meta property="og:url" content={canonicalURL}>
+  <meta property="og:title" content={title}>
+  <meta property="og:description" content={description}>
+  <meta property="og:image" content={image}>
+  <meta property="og:locale" content="id_ID">
+
+  <!-- Twitter Cards -->
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:url" content={canonicalURL}>
+  <meta name="twitter:title" content={title}>
+  <meta name="twitter:description" content={description}>
+  <meta name="twitter:image" content={image}>
+
+  <!-- Schema.org JSON-LD -->
+  <script type="application/ld+json" set:html={JSON.stringify(schemaOrg)} />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+  <script is:inline>
+    if (localStorage.theme === "dark") {
+      document.documentElement.classList.add("dark");
+    }
+  </script>
+</head>
+<body>
+  <Preloader />
+  <Noise />
+  <Header active={active} isScrolled={isScrolledHeader} />
+
+  <slot />
+
+  <Footer />
+  <FloatingWA />
+  <BackToTop />
+
+  <script src="../scripts/main.ts"></script>
+</body>
+</html>

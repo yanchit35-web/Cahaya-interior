@@ -1,0 +1,36 @@
+---
+interface Props {
+  active?: string;
+  isScrolled?: boolean;
+}
+
+const { active = 'beranda', isScrolled = false } = Astro.props;
+
+const navItems = [
+  { href: '/', label: 'Beranda', id: 'beranda' },
+  { href: '/tentang', label: 'Tentang Kami', id: 'tentang' },
+  { href: '/layanan', label: 'Layanan', id: 'layanan' },
+  { href: '/portofolio', label: 'Portofolio', id: 'portofolio' },
+  { href: '/proses', label: 'Proses', id: 'proses' },
+  { href: '/testimoni', label: 'Testimoni', id: 'testimoni' },
+  { href: '/kontak', label: 'Kontak', id: 'kontak' },
+];
+---
+<header class={`site-header ${isScrolled ? 'scrolled' : ''}`} id="header">
+  <a class="brand" href="/"><b>CAHAYA</b><small>INTERIOR</small></a>
+  <nav class="desktop-nav">
+    {navItems.map((item) => (
+      <a class={active === item.id ? 'active' : ''} href={item.href}>{item.label}</a>
+    ))}
+  </nav>
+  <div class="header-tools">
+    <button class="icon-btn" id="themeToggle" aria-label="Tema"><i class="ri-moon-line"></i></button>
+    <a class="pill pill-dark" href="/kontak">Konsultasi <i class="ri-arrow-up-right-line"></i></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Buka Menu"><i class="ri-menu-4-line"></i></button>
+  </div>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  {navItems.map((item) => (
+    <a class={active === item.id ? 'active' : ''} href={item.href}>{item.label}</a>
+  ))}
+</div>

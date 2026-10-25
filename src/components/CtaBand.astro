@@ -1,0 +1,24 @@
+---
+interface Props {
+  eyebrow?: string;
+  titleLine1?: string;
+  titleLine2Em?: string;
+  buttonHref?: string;
+}
+
+const {
+  eyebrow = "START A PROJECT",
+  titleLine1 = "Wujudkan ruang",
+  titleLine2Em = "impian Anda.",
+  buttonHref = "/kontak"
+} = Astro.props;
+---
+<section class="cta-band">
+  <div class="container cta-content reveal">
+    <div>
+      <div class="eyebrow light"><span></span> {eyebrow}</div>
+      <h2 class="heading light">{titleLine1}<br><em>{titleLine2Em}</em></h2>
+    </div>
+    <a class="circle-arrow" href={buttonHref} aria-label="Mulai Konsultasi"><i class="ri-arrow-up-right-line"></i></a>
+  </div>
+</section>

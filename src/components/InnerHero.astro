@@ -1,0 +1,20 @@
+---
+interface Props {
+  bgUrl: string;
+  eyebrow: string;
+  titleLine1: string;
+  titleLine2Em: string;
+  copy?: string;
+}
+
+const { bgUrl, eyebrow, titleLine1, titleLine2Em, copy } = Astro.props;
+---
+<section class="inner-hero">
+  <div class="inner-hero-bg" style={`--bg:url('${bgUrl}')`}></div>
+  <div class="inner-hero-shade"></div>
+  <div class="container">
+    <div class="eyebrow light"><span></span> {eyebrow}</div>
+    <h1 class="display light">{titleLine1}<br><em>{titleLine2Em}</em></h1>
+    {copy && <p class="hero-copy light">{copy}</p>}
+  </div>
+</section>

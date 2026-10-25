@@ -1,0 +1,166 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Pengaturan Web" active="settings">
+  <div class="admin-panel" style="max-width: 900px;">
+    <div class="admin-panel-header">
+      <div class="admin-panel-title">
+        <i class="ri-settings-3-line" style="color: var(--gold-primary);"></i>
+        <span>Pengaturan Profil Studio & Kontak</span>
+      </div>
+      <button class="btn-admin btn-admin-primary" id="saveSettingsBtn">
+        <i class="ri-save-line"></i>
+        <span id="saveBtnText">Simpan Perubahan</span>
+      </button>
+    </div>
+
+    <form id="settingsForm" style="padding: 28px;">
+      <!-- SECTION 1: IDENTITAS STUDIO -->
+      <h3 style="font-size: 15px; font-weight: 600; color: var(--gold-light); margin-bottom: 18px; border-bottom: 1px solid var(--admin-border); padding-bottom: 8px;">
+        1. Identitas Brand & Tagline
+      </h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+        <div class="admin-form-group">
+          <label for="brand_name">Nama Brand / Studio</label>
+          <input type="text" id="brand_name" class="admin-input" placeholder="Cahaya Interior" />
+        </div>
+        <div class="admin-form-group">
+          <label for="tagline">Tagline</label>
+          <input type="text" id="tagline" class="admin-input" placeholder="Premium Interior Studio" />
+        </div>
+      </div>
+
+      <!-- SECTION 2: KONTAK & WHATSAPP -->
+      <h3 style="font-size: 15px; font-weight: 600; color: var(--gold-light); margin-bottom: 18px; border-bottom: 1px solid var(--admin-border); padding-bottom: 8px;">
+        2. Kontak & Saluran Komunikasi
+      </h3>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div class="admin-form-group">
+          <label for="whatsapp">Nomor WhatsApp Utama *</label>
+          <input type="text" id="whatsapp" class="admin-input" placeholder="+62 812-3456-7890" required />
+          <small style="color: var(--text-dim); font-size: 11px; margin-top: 4px; display: block;">
+            Digunakan untuk tombol floating WhatsApp dan tombol konsultasi.
+          </small>
+        </div>
+        <div class="admin-form-group">
+          <label for="email">Alamat Email Resmi</label>
+          <input type="email" id="email" class="admin-input" placeholder="hello@cahayainterior.id" />
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 24px;">
+        <div class="admin-form-group">
+          <label for="operating_hours">Jam Operasional</label>
+          <input type="text" id="operating_hours" class="admin-input" placeholder="Senin - Sabtu: 08.00 - 17.00 WIB" />
+        </div>
+        <div class="admin-form-group">
+          <label for="instagram_url">Link Profil Instagram</label>
+          <input type="url" id="instagram_url" class="admin-input" placeholder="https://instagram.com/cahayainterior.id" />
+        </div>
+      </div>
+
+      <div class="admin-form-group" style="margin-bottom: 28px;">
+        <label for="address">Alamat Workshop / Studio</label>
+        <textarea id="address" class="admin-textarea" style="min-height: 70px;" placeholder="Jl. Raya Serang - Pandeglang, Serang, Banten"></textarea>
+      </div>
+
+      <!-- SECTION 3: STATISTIK COUNTER BERANDA -->
+      <h3 style="font-size: 15px; font-weight: 600; color: var(--gold-light); margin-bottom: 18px; border-bottom: 1px solid var(--admin-border); padding-bottom: 8px;">
+        3. Angka Statistik Beranda (Live Counters)
+      </h3>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+        <div class="admin-form-group">
+          <label for="years_experience">Tahun Pengalaman</label>
+          <input type="number" id="years_experience" class="admin-input" placeholder="12" />
+        </div>
+        <div class="admin-form-group">
+          <label for="projects_completed">Proyek Selesai</label>
+          <input type="number" id="projects_completed" class="admin-input" placeholder="150" />
+        </div>
+        <div class="admin-form-group">
+          <label for="satisfied_clients">Klien Puas</label>
+          <input type="number" id="satisfied_clients" class="admin-input" placeholder="98" />
+        </div>
+        <div class="admin-form-group">
+          <label for="exclusive_concepts">Konsep Eksklusif</label>
+          <input type="number" id="exclusive_concepts" class="admin-input" placeholder="30" />
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    import { supabase } from '../../lib/supabase';
+
+    const fields = [
+      'brand_name',
+      'tagline',
+      'whatsapp',
+      'email',
+      'operating_hours',
+      'instagram_url',
+      'address',
+      'years_experience',
+      'projects_completed',
+      'satisfied_clients',
+      'exclusive_concepts'
+    ];
+
+    async function loadSettings() {
+      try {
+        const { data, error } = await supabase.from('public_settings').select('key, value');
+        if (error) throw error;
+
+        const map: Record<string, any> = {};
+        (data || []).forEach(({ key, value }: any) => {
+          map[key] = value;
+        });
+
+        fields.forEach((k) => {
+          const el = document.getElementById(k) as HTMLInputElement | HTMLTextAreaElement;
+          if (el && map[k] !== undefined) {
+            el.value = map[k];
+          }
+        });
+      } catch (err) {
+        console.error('Failed to load settings:', err);
+      }
+    }
+
+    const saveBtn = document.getElementById('saveSettingsBtn') as HTMLButtonElement;
+    const saveBtnText = document.getElementById('saveBtnText') as HTMLSpanElement;
+
+    saveBtn?.addEventListener('click', async (e) => {
+      e.preventDefault();
+      saveBtn.disabled = true;
+      saveBtnText.textContent = 'Menyimpan...';
+
+      try {
+        const updates = fields.map((key) => {
+          const el = document.getElementById(key) as HTMLInputElement | HTMLTextAreaElement;
+          let val: any = el?.value || '';
+          if (['years_experience', 'projects_completed', 'satisfied_clients', 'exclusive_concepts'].includes(key)) {
+            val = parseInt(val, 10) || 0;
+          }
+          return { key, value: val };
+        });
+
+        for (const item of updates) {
+          await supabase
+            .from('public_settings')
+            .upsert({ key: item.key, value: item.value });
+        }
+
+        alert('Pengaturan berhasil disimpan!');
+      } catch (err) {
+        console.error('Failed to save settings:', err);
+        alert('Gagal menyimpan pengaturan.');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtnText.textContent = 'Simpan Perubahan';
+      }
+    });
+
+    loadSettings();
+  </script>
+</AdminLayout>

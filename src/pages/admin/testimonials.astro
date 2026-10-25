@@ -1,0 +1,250 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Manajemen Testimoni" active="testimonials">
+  <div class="admin-panel">
+    <div class="admin-panel-header">
+      <div class="admin-panel-title">
+        <i class="ri-chat-smile-2-line" style="color: var(--gold-primary);"></i>
+        <span>Ulasan & Testimoni Klien</span>
+      </div>
+      <button class="btn-admin btn-admin-primary" id="openAddTestimonialModal">
+        <i class="ri-add-line"></i>
+        <span>Tambah Testimoni Baru</span>
+      </button>
+    </div>
+
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width: 50px;">Urutan</th>
+            <th>Nama Klien</th>
+            <th>Proyek / Lokasi</th>
+            <th>Rating</th>
+            <th>Kutipan Ulasan</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="testimonialsTbody">
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">
+              Memuat data ulasan...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL ADD / EDIT TESTIMONIAL -->
+  <div class="admin-modal-backdrop" id="testimonialModal">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <h3 id="modalTestimonialTitle" style="font-size: 16px; font-weight: 600;">Tambah Testimoni</h3>
+        <button class="btn-icon" id="closeTestimonialModal"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="testimonialForm">
+        <input type="hidden" id="testimonialId" />
+        <div class="admin-modal-body">
+          <div class="admin-form-group">
+            <label for="clientName">Nama Klien *</label>
+            <input type="text" id="clientName" class="admin-input" placeholder="Contoh: Ibu Rina S." required />
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 16px;">
+            <div class="admin-form-group">
+              <label for="clientRole">Peran / Lokasi Proyek</label>
+              <input type="text" id="clientRole" class="admin-input" placeholder="Kitchen Set Owner, Serang" />
+            </div>
+            <div class="admin-form-group">
+              <label for="clientRating">Rating Bintang (1 - 5) *</label>
+              <select id="clientRating" class="admin-select" required>
+                <option value="5">⭐⭐⭐⭐⭐ (5.0)</option>
+                <option value="4">⭐⭐⭐⭐ (4.0)</option>
+                <option value="3">⭐⭐⭐ (3.0)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="testimonialQuote">Teks Ulasan / Testimoni *</label>
+            <textarea id="testimonialQuote" class="admin-textarea" placeholder="Pengerjaan sangat rapi, komunikasi detail, dan hasil kitchen set persis seperti 3D render..." required></textarea>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="admin-form-group">
+              <label for="testimonialSort">Nomor Urutan Tampil</label>
+              <input type="number" id="testimonialSort" class="admin-input" value="1" />
+            </div>
+            <div class="admin-form-group" style="margin-top: 24px;">
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; text-transform: none;">
+                <input type="checkbox" id="testimonialActive" checked style="width: 18px; height: 18px; accent-color: var(--gold-primary);" />
+                <span style="font-size: 13px; color: var(--text-main);">Testimoni Aktif</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-admin btn-admin-secondary" id="cancelTestimonialModal">Batal</button>
+          <button type="submit" class="btn-admin btn-admin-primary" id="saveTestimonialBtn">Simpan Testimoni</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    import { supabase } from '../../lib/supabase';
+
+    let testimonials: any[] = [];
+
+    async function fetchTestimonials() {
+      const { data, error } = await supabase.from('testimonials').select('*').order('sort');
+      if (error) {
+        console.error('Error fetching testimonials:', error);
+        return;
+      }
+      testimonials = data || [];
+      renderTestimonials();
+    }
+
+    function renderTestimonials() {
+      const tbody = document.getElementById('testimonialsTbody');
+      if (!tbody) return;
+
+      if (testimonials.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-dim);">
+              Belum ada ulasan testimoni tersimpan.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = testimonials.map((t) => {
+        const stars = '⭐'.repeat(t.rating || 5);
+        return `
+          <tr>
+            <td style="color: var(--text-muted); font-size: 12px; font-weight: 600;">${t.sort}</td>
+            <td><b style="font-size: 14px;">${t.client_name}</b></td>
+            <td style="color: var(--text-muted); font-size: 12.5px;">${t.client_role_or_location || '-'}</td>
+            <td><span style="font-size: 13px;">${stars}</span></td>
+            <td style="color: var(--text-muted); font-size: 12.5px; max-width: 320px; font-style: italic;">
+              "${t.quote}"
+            </td>
+            <td>
+              <span class="status-badge ${t.is_active ? 'deal' : 'batal'}">
+                ${t.is_active ? 'Aktif' : 'Nonaktif'}
+              </span>
+            </td>
+            <td>
+              <div class="btn-action-group">
+                <button class="btn-icon edit-testimonial-btn" data-id="${t.id}" title="Edit Testimoni">
+                  <i class="ri-edit-line"></i>
+                </button>
+                <button class="btn-icon delete-testimonial-btn" data-id="${t.id}" title="Hapus Testimoni" style="color: #f87171;">
+                  <i class="ri-delete-bin-line"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.edit-testimonial-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const t = testimonials.find((item) => item.id === id);
+          if (t) openModal(t);
+        });
+      });
+
+      document.querySelectorAll('.delete-testimonial-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          if (confirm('Yakin ingin menghapus testimoni ini?')) {
+            await supabase.from('testimonials').delete().eq('id', id);
+            await fetchTestimonials();
+          }
+        });
+      });
+    }
+
+    const modal = document.getElementById('testimonialModal');
+    const form = document.getElementById('testimonialForm') as HTMLFormElement;
+
+    function openModal(t?: any) {
+      if (!modal) return;
+      const titleEl = document.getElementById('modalTestimonialTitle');
+      const idInput = document.getElementById('testimonialId') as HTMLInputElement;
+      const nameInput = document.getElementById('clientName') as HTMLInputElement;
+      const roleInput = document.getElementById('clientRole') as HTMLInputElement;
+      const ratingInput = document.getElementById('clientRating') as HTMLSelectElement;
+      const quoteInput = document.getElementById('testimonialQuote') as HTMLTextAreaElement;
+      const sortInput = document.getElementById('testimonialSort') as HTMLInputElement;
+      const activeInput = document.getElementById('testimonialActive') as HTMLInputElement;
+
+      if (t) {
+        if (titleEl) titleEl.textContent = 'Edit Testimoni';
+        idInput.value = t.id;
+        nameInput.value = t.client_name;
+        roleInput.value = t.client_role_or_location || '';
+        ratingInput.value = String(t.rating || 5);
+        quoteInput.value = t.quote;
+        sortInput.value = t.sort || 1;
+        activeInput.checked = !!t.is_active;
+      } else {
+        if (titleEl) titleEl.textContent = 'Tambah Testimoni Baru';
+        form.reset();
+        idInput.value = '';
+        sortInput.value = String(testimonials.length + 1);
+        ratingInput.value = '5';
+        activeInput.checked = true;
+      }
+
+      modal.classList.add('open');
+    }
+
+    document.getElementById('openAddTestimonialModal')?.addEventListener('click', () => openModal());
+    document.getElementById('closeTestimonialModal')?.addEventListener('click', () => modal?.classList.remove('open'));
+    document.getElementById('cancelTestimonialModal')?.addEventListener('click', () => modal?.classList.remove('open'));
+
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveTestimonialBtn') as HTMLButtonElement;
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Menyimpan...';
+
+      const id = (document.getElementById('testimonialId') as HTMLInputElement).value;
+      const payload: any = {
+        client_name: (document.getElementById('clientName') as HTMLInputElement).value,
+        client_role_or_location: (document.getElementById('clientRole') as HTMLInputElement).value,
+        rating: parseInt((document.getElementById('clientRating') as HTMLSelectElement).value, 10) || 5,
+        quote: (document.getElementById('testimonialQuote') as HTMLTextAreaElement).value,
+        sort: parseInt((document.getElementById('testimonialSort') as HTMLInputElement).value, 10) || 1,
+        is_active: (document.getElementById('testimonialActive') as HTMLInputElement).checked
+      };
+
+      try {
+        if (id) {
+          await supabase.from('testimonials').update(payload).eq('id', id);
+        } else {
+          await supabase.from('testimonials').insert([payload]);
+        }
+        modal?.classList.remove('open');
+        await fetchTestimonials();
+      } catch (err) {
+        console.error('Error saving testimonial:', err);
+        alert('Gagal menyimpan testimoni.');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Simpan Testimoni';
+      }
+    });
+
+    fetchTestimonials();
+  </script>
+</AdminLayout>

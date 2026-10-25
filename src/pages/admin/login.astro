@@ -1,0 +1,302 @@
+---
+import '../../styles/admin.css';
+---
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Login CMS Studio — Cahaya Interior</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
+  <style>
+    /* Reset body flex for isolated standalone login screen */
+    body.admin-login-body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      min-height: 100dvh;
+      background: #0c0c0a;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      color: #f5f3ee;
+      box-sizing: border-box;
+      overflow-x: hidden;
+    }
+
+    .login-container {
+      width: 100%;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      box-sizing: border-box;
+      background: radial-gradient(circle at 50% 25%, #1f1e18 0%, #0c0c0a 75%);
+    }
+
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      background: #141411;
+      border: 1px solid rgba(181, 139, 85, 0.28);
+      border-radius: 16px;
+      padding: 40px 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7), 0 0 35px rgba(181, 139, 85, 0.08);
+      box-sizing: border-box;
+      position: relative;
+    }
+
+    .login-brand {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .login-brand b {
+      font-size: 22px;
+      letter-spacing: 4px;
+      display: block;
+      color: #fff;
+      font-weight: 700;
+    }
+
+    .login-brand small {
+      font-size: 8.5px;
+      letter-spacing: 5px;
+      color: #b58b55;
+      text-transform: uppercase;
+      display: block;
+      margin-top: 5px;
+      font-weight: 600;
+    }
+
+    .login-alert {
+      display: none;
+      padding: 12px 14px;
+      background: rgba(248, 113, 113, 0.12);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: #f87171;
+      border-radius: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      margin-bottom: 20px;
+    }
+
+    .admin-form-group {
+      margin-bottom: 18px;
+      width: 100%;
+      box-sizing: border-box;
+    }
+
+    .admin-form-group label {
+      display: block;
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+      color: #95928a;
+      margin-bottom: 8px;
+    }
+
+    .admin-input {
+      width: 100%;
+      padding: 12px 14px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      color: #f5f3ee;
+      font-size: 16px !important; /* 16px prevents iOS auto-zoom */
+      box-sizing: border-box;
+      outline: none;
+      transition: all 0.25s ease;
+    }
+
+    .admin-input:focus {
+      border-color: #b58b55;
+      box-shadow: 0 0 0 3px rgba(181, 139, 85, 0.15);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .btn-submit {
+      width: 100%;
+      min-height: 48px;
+      padding: 12px 20px;
+      background: #b58b55;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      transition: all 0.25s ease;
+      margin-top: 14px;
+      box-sizing: border-box;
+    }
+
+    .btn-submit:hover {
+      background: #c6995f;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(181, 139, 85, 0.3);
+    }
+
+    .btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .back-home-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: #95928a;
+      font-size: 12.5px;
+      text-decoration: none;
+      transition: color 0.2s ease;
+      padding: 8px;
+    }
+
+    .back-home-link:hover {
+      color: #b58b55;
+    }
+
+    /* Small mobile responsive rules */
+    @media (max-width: 480px) {
+      .login-container {
+        padding: 16px;
+      }
+      .login-box {
+        padding: 32px 20px;
+        border-radius: 12px;
+      }
+      .login-brand b {
+        font-size: 20px;
+        letter-spacing: 3px;
+      }
+      .login-brand small {
+        font-size: 8px;
+        letter-spacing: 4px;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .login-box {
+        padding: 24px 16px;
+      }
+    }
+  </style>
+</head>
+<body class="admin-login-body">
+  <div class="login-container">
+    <div class="login-box">
+      <div class="login-brand">
+        <b>CAHAYA</b>
+        <small>CMS STUDIO ADMIN</small>
+      </div>
+
+      <div class="login-alert" id="loginAlert"></div>
+
+      <form id="loginForm">
+        <div class="admin-form-group">
+          <label for="email">Alamat Email</label>
+          <input
+            type="email"
+            id="email"
+            class="admin-input"
+            placeholder="admin@cahayainterior.id"
+            required
+            autocomplete="email"
+          />
+        </div>
+
+        <div class="admin-form-group">
+          <label for="password">Kata Sandi (Password)</label>
+          <input
+            type="password"
+            id="password"
+            class="admin-input"
+            placeholder="••••••••••••"
+            required
+            autocomplete="current-password"
+          />
+        </div>
+
+        <button type="submit" class="btn-submit" id="btnSubmit">
+          <span id="btnText">Masuk ke Dashboard</span>
+          <i class="ri-arrow-right-line"></i>
+        </button>
+      </form>
+
+      <div style="text-align: center; margin-top: 24px;">
+        <a href="/" class="back-home-link">
+          <i class="ri-arrow-left-line"></i>
+          <span>Kembali ke Website Publik</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { supabase } from '../../lib/supabase';
+
+    // Auto-redirect if already logged in
+    async function checkSession() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
+        window.location.href = '/admin';
+      }
+    }
+    checkSession();
+
+    const form = document.getElementById('loginForm') as HTMLFormElement;
+    const alertBox = document.getElementById('loginAlert') as HTMLDivElement;
+    const btnSubmit = document.getElementById('btnSubmit') as HTMLButtonElement;
+    const btnText = document.getElementById('btnText') as HTMLSpanElement;
+
+    if (form) {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        alertBox.style.display = 'none';
+
+        const email = (document.getElementById('email') as HTMLInputElement).value;
+        const password = (document.getElementById('password') as HTMLInputElement).value;
+
+        btnSubmit.disabled = true;
+        btnText.textContent = 'Memverifikasi...';
+
+        try {
+          const { data, error } = await supabase.auth.signInWithPassword({
+            email,
+            password
+          });
+
+          if (error) {
+            throw error;
+          }
+
+          if (data.session) {
+            btnText.textContent = 'Berhasil! Mengalihkan...';
+            window.location.href = '/admin';
+          }
+        } catch (err: any) {
+          alertBox.textContent = err.message || 'Login gagal. Periksa kembali email dan password Anda.';
+          alertBox.style.display = 'block';
+          btnSubmit.disabled = false;
+          btnText.textContent = 'Masuk ke Dashboard';
+        }
+      });
+    }
+  </script>
+</body>
+</html>

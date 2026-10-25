@@ -1,0 +1,24 @@
+---
+import { getSiteSettings } from '../lib/queries';
+
+interface Props {
+  phone?: string;
+}
+
+let defaultPhone = '6281234567890';
+try {
+  const settings = await getSiteSettings();
+  if (settings.whatsapp) {
+    let clean = settings.whatsapp.replace(/[^0-9]/g, '');
+    if (clean.startsWith('0')) clean = '62' + clean.slice(1);
+    if (clean) defaultPhone = clean;
+  }
+} catch (e) {
+  // safe fallback
+}
+
+const { phone = defaultPhone } = Astro.props;
+---
+<a class="floating-wa" href={`https://wa.me/${phone}`} target="_blank" rel="noopener noreferrer" aria-label="WhatsApp">
+  <i class="ri-whatsapp-line"></i><span>Chat WhatsApp</span>
+</a>

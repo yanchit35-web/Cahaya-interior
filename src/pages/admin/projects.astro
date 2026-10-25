@@ -1,0 +1,336 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Manajemen Portofolio" active="projects">
+  <div class="admin-panel">
+    <div class="admin-panel-header">
+      <div class="admin-panel-title">
+        <i class="ri-folder-image-line" style="color: var(--gold-primary);"></i>
+        <span>Daftar Proyek Portofolio</span>
+      </div>
+      <button class="btn-admin btn-admin-primary" id="openAddProjectModal">
+        <i class="ri-add-line"></i>
+        <span>Tambah Proyek Baru</span>
+      </button>
+    </div>
+
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width: 70px;">Foto</th>
+            <th>Judul Proyek</th>
+            <th>Kategori</th>
+            <th>Tahun / Lokasi</th>
+            <th>Unggulan</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="projectsTbody">
+          <tr>
+            <td><div class="skeleton skeleton-thumb"></div></td>
+            <td>
+              <div class="skeleton skeleton-title" style="width: 140px; margin-bottom: 6px;"></div>
+              <div class="skeleton skeleton-text" style="width: 90px;"></div>
+            </td>
+            <td><div class="skeleton skeleton-text" style="width: 80px;"></div></td>
+            <td><div class="skeleton skeleton-text" style="width: 90px;"></div></td>
+            <td><div class="skeleton skeleton-text" style="width: 40px;"></div></td>
+            <td><div class="skeleton skeleton-badge"></div></td>
+            <td><div class="skeleton" style="width: 65px; height: 30px; border-radius: 6px;"></div></td>
+          </tr>
+          <tr>
+            <td><div class="skeleton skeleton-thumb"></div></td>
+            <td>
+              <div class="skeleton skeleton-title" style="width: 160px; margin-bottom: 6px;"></div>
+              <div class="skeleton skeleton-text" style="width: 100px;"></div>
+            </td>
+            <td><div class="skeleton skeleton-text" style="width: 80px;"></div></td>
+            <td><div class="skeleton skeleton-text" style="width: 90px;"></div></td>
+            <td><div class="skeleton skeleton-text" style="width: 40px;"></div></td>
+            <td><div class="skeleton skeleton-badge"></div></td>
+            <td><div class="skeleton" style="width: 65px; height: 30px; border-radius: 6px;"></div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL ADD / EDIT PROJECT -->
+  <div class="admin-modal-backdrop" id="projectModal">
+    <div class="admin-modal" style="max-width: 640px;">
+      <div class="admin-modal-header">
+        <h3 id="modalProjectTitle" style="font-size: 16px; font-weight: 600;">Tambah Proyek Baru</h3>
+        <button class="btn-icon" id="closeProjectModal"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="projectForm">
+        <input type="hidden" id="projectId" />
+        <div class="admin-modal-body">
+          <div class="admin-form-group">
+            <label for="projectTitle">Nama / Judul Proyek *</label>
+            <input type="text" id="projectTitle" class="admin-input" placeholder="Contoh: Warm Modern Kitchen" required />
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="admin-form-group">
+              <label for="projectSlug">Slug URL *</label>
+              <input type="text" id="projectSlug" class="admin-input" placeholder="warm-modern-kitchen" required />
+            </div>
+            <div class="admin-form-group">
+              <label for="projectCategory">Kategori *</label>
+              <select id="projectCategory" class="admin-select" required>
+                <!-- Injected via script -->
+              </select>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="admin-form-group">
+              <label for="projectLocation">Lokasi Proyek</label>
+              <input type="text" id="projectLocation" class="admin-input" placeholder="Serang, Banten" />
+            </div>
+            <div class="admin-form-group">
+              <label for="projectYear">Tahun Selesai</label>
+              <input type="number" id="projectYear" class="admin-input" value="2026" />
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="projectImageUrl">URL Gambar Utama *</label>
+            <input type="url" id="projectImageUrl" class="admin-input" placeholder="https://images.unsplash.com/..." required />
+            <small style="color: var(--text-dim); font-size: 11px; margin-top: 4px; display: block;">
+              Bisa menggunakan URL gambar Unsplash atau URL media Supabase Storage.
+            </small>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="projectSummary">Ringkasan / Deskripsi Singkat</label>
+            <textarea id="projectSummary" class="admin-textarea" placeholder="Deskripsi konsep desain dan material yang digunakan..."></textarea>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: center;">
+            <div class="admin-form-group">
+              <label for="projectStatus">Status Publikasi</label>
+              <select id="projectStatus" class="admin-select">
+                <option value="published">Tayang (Published)</option>
+                <option value="draft">Draf (Draft)</option>
+              </select>
+            </div>
+            <div class="admin-form-group" style="margin-top: 18px;">
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; text-transform: none;">
+                <input type="checkbox" id="projectFeatured" style="width: 18px; height: 18px; accent-color: var(--gold-primary);" />
+                <span style="font-size: 13px; color: var(--text-main);">Tampilkan di Beranda (Unggulan)</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-admin btn-admin-secondary" id="cancelProjectModal">Batal</button>
+          <button type="submit" class="btn-admin btn-admin-primary" id="saveProjectBtn">Simpan Proyek</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    import { supabase } from '../../lib/supabase';
+
+    let projects: any[] = [];
+    let categories: any[] = [];
+
+    async function init() {
+      await fetchCategories();
+      await fetchProjects();
+    }
+
+    async function fetchCategories() {
+      const { data } = await supabase.from('project_categories').select('*').order('sort');
+      categories = data || [];
+      const sel = document.getElementById('projectCategory') as HTMLSelectElement;
+      if (sel) {
+        sel.innerHTML = categories.map((c) => `<option value="${c.id}">${c.name}</option>`).join('');
+      }
+    }
+
+    async function fetchProjects() {
+      const { data, error } = await supabase
+        .from('projects')
+        .select('*, category:project_categories(id, name, slug)')
+        .order('sort');
+
+      if (error) {
+        console.error('Error fetching projects:', error);
+        return;
+      }
+      projects = data || [];
+      renderProjects();
+    }
+
+    function renderProjects() {
+      const tbody = document.getElementById('projectsTbody');
+      if (!tbody) return;
+
+      if (projects.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-dim);">
+              Belum ada portofolio proyek. Klik tombol "Tambah Proyek Baru".
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = projects.map((p) => {
+        const coverImg = p.cover_image_url || 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=200&q=80';
+        return `
+          <tr>
+            <td>
+              <img src="${coverImg}" alt="${p.title}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 6px; border: 1px solid var(--admin-border);" />
+            </td>
+            <td>
+              <div style="font-weight: 600;">${p.title}</div>
+              <div style="font-size: 11.5px; color: var(--text-dim);">${p.slug}</div>
+            </td>
+            <td><span style="color: var(--gold-light); font-weight: 500;">${p.category?.name || '-'}</span></td>
+            <td>${p.year || 2026} · ${p.location || 'Serang'}</td>
+            <td>
+              ${p.is_featured ? '<span style="color: #fbbf24; font-size: 14px;">⭐ Ya</span>' : '<span style="color: var(--text-dim);">Tidak</span>'}
+            </td>
+            <td>
+              <span class="status-badge ${p.status === 'published' ? 'deal' : 'baru'}">
+                ${p.status}
+              </span>
+            </td>
+            <td>
+              <div class="btn-action-group">
+                <button class="btn-icon edit-project-btn" data-id="${p.id}" title="Edit Proyek">
+                  <i class="ri-edit-line"></i>
+                </button>
+                <button class="btn-icon delete-project-btn" data-id="${p.id}" title="Hapus Proyek" style="color: #f87171;">
+                  <i class="ri-delete-bin-line"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Event handlers
+      document.querySelectorAll('.edit-project-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const p = projects.find((item) => item.id === id);
+          if (p) openModal(p);
+        });
+      });
+
+      document.querySelectorAll('.delete-project-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          if (confirm('Yakin ingin menghapus proyek ini dari portofolio?')) {
+            await supabase.from('projects').delete().eq('id', id);
+            await fetchProjects();
+          }
+        });
+      });
+    }
+
+    // Modal controls
+    const modal = document.getElementById('projectModal');
+    const form = document.getElementById('projectForm') as HTMLFormElement;
+
+    function openModal(project?: any) {
+      if (!modal) return;
+      const titleEl = document.getElementById('modalProjectTitle');
+      const idInput = document.getElementById('projectId') as HTMLInputElement;
+      const titleInput = document.getElementById('projectTitle') as HTMLInputElement;
+      const slugInput = document.getElementById('projectSlug') as HTMLInputElement;
+      const catInput = document.getElementById('projectCategory') as HTMLSelectElement;
+      const locInput = document.getElementById('projectLocation') as HTMLInputElement;
+      const yearInput = document.getElementById('projectYear') as HTMLInputElement;
+      const imgInput = document.getElementById('projectImageUrl') as HTMLInputElement;
+      const summaryInput = document.getElementById('projectSummary') as HTMLTextAreaElement;
+      const statusInput = document.getElementById('projectStatus') as HTMLSelectElement;
+      const featInput = document.getElementById('projectFeatured') as HTMLInputElement;
+
+      if (project) {
+        if (titleEl) titleEl.textContent = 'Edit Proyek Portofolio';
+        idInput.value = project.id;
+        titleInput.value = project.title;
+        slugInput.value = project.slug;
+        catInput.value = project.category_id || categories[0]?.id;
+        locInput.value = project.location || '';
+        yearInput.value = project.year || '2026';
+        imgInput.value = project.cover_image_url || '';
+        summaryInput.value = project.summary || '';
+        statusInput.value = project.status || 'published';
+        featInput.checked = !!project.is_featured;
+      } else {
+        if (titleEl) titleEl.textContent = 'Tambah Proyek Baru';
+        form.reset();
+        idInput.value = '';
+        if (categories.length > 0) catInput.value = categories[0].id;
+        statusInput.value = 'published';
+      }
+
+      modal.classList.add('open');
+    }
+
+    document.getElementById('openAddProjectModal')?.addEventListener('click', () => openModal());
+    document.getElementById('closeProjectModal')?.addEventListener('click', () => modal?.classList.remove('open'));
+    document.getElementById('cancelProjectModal')?.addEventListener('click', () => modal?.classList.remove('open'));
+
+    // Auto-generate slug on title change
+    document.getElementById('projectTitle')?.addEventListener('input', (e) => {
+      const id = (document.getElementById('projectId') as HTMLInputElement).value;
+      if (!id) {
+        const title = (e.target as HTMLInputElement).value;
+        const slugInput = document.getElementById('projectSlug') as HTMLInputElement;
+        if (slugInput) {
+          slugInput.value = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        }
+      }
+    });
+
+    // Form submit
+    form?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const saveBtn = document.getElementById('saveProjectBtn') as HTMLButtonElement;
+      saveBtn.disabled = true;
+      saveBtn.textContent = 'Menyimpan...';
+
+      const id = (document.getElementById('projectId') as HTMLInputElement).value;
+      const payload: any = {
+        title: (document.getElementById('projectTitle') as HTMLInputElement).value,
+        slug: (document.getElementById('projectSlug') as HTMLInputElement).value,
+        category_id: (document.getElementById('projectCategory') as HTMLSelectElement).value,
+        location: (document.getElementById('projectLocation') as HTMLInputElement).value,
+        year: parseInt((document.getElementById('projectYear') as HTMLInputElement).value, 10) || 2026,
+        cover_image_url: (document.getElementById('projectImageUrl') as HTMLInputElement).value,
+        summary: (document.getElementById('projectSummary') as HTMLTextAreaElement).value,
+        status: (document.getElementById('projectStatus') as HTMLSelectElement).value,
+        is_featured: (document.getElementById('projectFeatured') as HTMLInputElement).checked
+      };
+
+      try {
+        if (id) {
+          await supabase.from('projects').update(payload).eq('id', id);
+        } else {
+          await supabase.from('projects').insert([payload]);
+        }
+        modal?.classList.remove('open');
+        await fetchProjects();
+      } catch (err) {
+        console.error('Error saving project:', err);
+        alert('Gagal menyimpan proyek.');
+      } finally {
+        saveBtn.disabled = false;
+        saveBtn.textContent = 'Simpan Proyek';
+      }
+    });
+
+    init();
+  </script>
+</AdminLayout>

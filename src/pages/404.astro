@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+<BaseLayout
+  title="404 — Halaman Tidak Ditemukan | Cahaya Interior"
+  description="Halaman yang Anda cari tidak ditemukan atau telah dipindahkan."
+  isScrolledHeader={true}
+>
+  <main>
+    <section class="hero hero-home" style="min-height: 80vh;">
+      <div class="hero-media" style="--bg:url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2200&q=90')"></div>
+      <div class="hero-shade"></div>
+      <div class="container hero-content" style="padding-top: 140px; padding-bottom: 80px;">
+        <div class="eyebrow light reveal"><span></span> 404 ERROR</div>
+        <h1 class="display light reveal delay-1">Halaman tidak<br><em>ditemukan.</em></h1>
+        <p class="hero-copy light reveal delay-2">Halaman yang Anda tuju mungkin sudah dipindahkan, dihapus, atau alamat URL yang dimasukkan salah.</p>
+        <div class="actions reveal delay-3">
+          <a class="pill pill-gold" href="/">Kembali ke Beranda <i class="ri-arrow-right-line"></i></a>
+          <a class="pill pill-outline" href="/kontak">Hubungi Kami</a>
+        </div>
+      </div>
+    </section>
+  </main>
+</BaseLayout>

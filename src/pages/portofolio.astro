@@ -1,0 +1,88 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InnerHero from '../components/InnerHero.astro';
+import Lightbox from '../components/Lightbox.astro';
+import { getProjectCategories, getProjects } from '../lib/queries';
+
+let categories: any[] = [];
+let projects: any[] = [];
+
+try {
+  const [cats, projs] = await Promise.all([
+    getProjectCategories(),
+    getProjects()
+  ]);
+  categories = cats || [];
+  projects = projs || [];
+} catch (e) {
+  console.warn("Using fallback data for portfolio page:", e);
+}
+
+// Fallback categories if empty
+const displayCategories = categories.length > 0 ? categories : [
+  { slug: 'kitchen', name: 'Kitchen' },
+  { slug: 'bedroom', name: 'Bedroom' },
+  { slug: 'living', name: 'Living Room' },
+  { slug: 'furniture', name: 'Furniture' }
+];
+
+// Fallback projects if empty
+const displayProjects = projects.length > 0 ? projects : [
+  { slug: 'warm-kitchen', title: 'Warm Modern Kitchen', category: { slug: 'kitchen', name: 'Kitchen' }, cover_image_url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'contemporary-living', title: 'Contemporary Living', category: { slug: 'living', name: 'Living Room' }, cover_image_url: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'quiet-bedroom', title: 'Quiet Minimal Bedroom', category: { slug: 'bedroom', name: 'Bedroom' }, cover_image_url: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'natural-wood', title: 'Natural Wood Detail', category: { slug: 'furniture', name: 'Furniture' }, cover_image_url: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'natural-kitchen', title: 'Natural Kitchen', category: { slug: 'kitchen', name: 'Kitchen' }, cover_image_url: 'https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'soft-contemporary', title: 'Soft Contemporary', category: { slug: 'living', name: 'Living Room' }, cover_image_url: 'https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=1400&q=85' }
+];
+---
+<BaseLayout
+  title="Portofolio | Cahaya Interior"
+  description="Cahaya Interior — portofolio desain interior, kitchen set, bedroom set, custom furniture di Serang, Banten."
+  active="portofolio"
+  isScrolledHeader={true}
+>
+  <main>
+    <InnerHero
+      bgUrl="https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=2200&q=85"
+      eyebrow="PORTOFOLIO"
+      titleLine1="Karya yang"
+      titleLine2Em="berbicara."
+    />
+
+    <section class="section">
+      <div class="container">
+        <div class="filter-row reveal">
+          <button class="filter active" data-filter="all">Semua</button>
+          {displayCategories.map((cat) => (
+            <button class="filter" data-filter={cat.slug}>{cat.name}</button>
+          ))}
+        </div>
+
+        <div class="portfolio-grid" id="portfolioGrid">
+          {displayProjects.map((p, index) => {
+            const isTall = index === 0;
+            const catSlug = p.category?.slug || 'kitchen';
+            const catName = p.category?.name || 'Interior';
+            const imgUrl = p.cover_image_url || 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85';
+
+            return (
+              <article class={`portfolio-item ${isTall ? 'tall' : ''} reveal`} data-cat={catSlug}>
+                <img src={imgUrl} alt={p.title} />
+                <div>
+                  <small>{catName.toUpperCase()}</small>
+                  <h3>{p.title}</h3>
+                  <button class="open-lightbox" data-src={imgUrl} aria-label="Perbesar gambar">
+                    <i class="ri-expand-diagonal-line"></i>
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+
+    <Lightbox />
+  </main>
+</BaseLayout>

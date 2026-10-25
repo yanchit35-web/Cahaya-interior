@@ -1,0 +1,46 @@
+---
+import { getSiteSettings } from '../lib/queries';
+
+let settings: Record<string, any> = {};
+try {
+  settings = await getSiteSettings();
+} catch (e) {
+  // safe fallback
+}
+
+const rawWa = settings.whatsapp || '+62 812-3456-7890';
+let cleanWa = rawWa.replace(/[^0-9]/g, '');
+if (cleanWa.startsWith('0')) cleanWa = '62' + cleanWa.slice(1);
+if (!cleanWa) cleanWa = '6281234567890';
+
+const email = settings.email || 'hello@cahayainterior.id';
+const address = settings.address || 'Serang, Banten';
+const brand = settings.brand_name || 'Cahaya Interior';
+---
+<footer class="footer">
+  <div class="container footer-grid">
+    <div>
+      <a class="brand" href="/"><b>CAHAYA</b><small>INTERIOR</small></a>
+      <p>Creating spaces that inspire, comfort and belong.</p>
+    </div>
+    <div>
+      <small class="footer-label">NAVIGASI</small>
+      <a href="/tentang">Tentang Kami</a>
+      <a href="/layanan">Layanan</a>
+      <a href="/portofolio">Portofolio</a>
+      <a href="/proses">Proses</a>
+      <a href="/testimoni">Testimoni</a>
+      <a href="/kontak">Kontak</a>
+    </div>
+    <div>
+      <small class="footer-label">KONTAK</small>
+      <a href={`https://wa.me/${cleanWa}`} target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      <a href={`mailto:${email}`}>Email</a>
+      <span>{address}</span>
+    </div>
+  </div>
+  <div class="container footer-bottom">
+    <span>© 2026 {brand}</span>
+    <span>Designed with intention.</span>
+  </div>
+</footer>

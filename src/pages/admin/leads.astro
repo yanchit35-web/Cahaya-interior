@@ -1,0 +1,300 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Calon Klien (Leads)" active="leads">
+  <div class="admin-panel">
+    <div class="admin-panel-header">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="filterContainer">
+        <button class="btn-admin btn-admin-primary filter-btn active" data-status="all">Semua</button>
+        <button class="btn-admin btn-admin-secondary filter-btn" data-status="baru">Baru</button>
+        <button class="btn-admin btn-admin-secondary filter-btn" data-status="dihubungi">Dihubungi</button>
+        <button class="btn-admin btn-admin-secondary filter-btn" data-status="survei">Survei</button>
+        <button class="btn-admin btn-admin-secondary filter-btn" data-status="deal">Deal</button>
+        <button class="btn-admin btn-admin-secondary filter-btn" data-status="batal">Batal</button>
+      </div>
+
+      <div style="width: 260px;">
+        <input
+          type="text"
+          id="searchLead"
+          class="admin-input"
+          placeholder="Cari nama / WhatsApp..."
+          style="padding: 8px 12px; font-size: 13px;"
+        />
+      </div>
+    </div>
+
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Waktu</th>
+            <th>Nama & Kontak</th>
+            <th>Layanan</th>
+            <th>Budget & Kota</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="leadsTbody">
+          <tr>
+            <td><span class="skeleton skeleton-text" style="width: 85px;"></span></td>
+            <td>
+              <div class="skeleton skeleton-title" style="width: 140px; margin-bottom: 6px;"></div>
+              <div class="skeleton skeleton-text" style="width: 110px;"></div>
+            </td>
+            <td><span class="skeleton skeleton-text" style="width: 90px;"></span></td>
+            <td>
+              <div class="skeleton skeleton-text" style="width: 70px; margin-bottom: 4px;"></div>
+              <div class="skeleton skeleton-text" style="width: 50px;"></div>
+            </td>
+            <td><span class="skeleton skeleton-badge"></span></td>
+            <td><span class="skeleton" style="width: 70px; height: 30px; border-radius: 6px;"></span></td>
+          </tr>
+          <tr>
+            <td><span class="skeleton skeleton-text" style="width: 85px;"></span></td>
+            <td>
+              <div class="skeleton skeleton-title" style="width: 160px; margin-bottom: 6px;"></div>
+              <div class="skeleton skeleton-text" style="width: 130px;"></div>
+            </td>
+            <td><span class="skeleton skeleton-text" style="width: 100px;"></span></td>
+            <td>
+              <div class="skeleton skeleton-text" style="width: 70px; margin-bottom: 4px;"></div>
+              <div class="skeleton skeleton-text" style="width: 50px;"></div>
+            </td>
+            <td><span class="skeleton skeleton-badge"></span></td>
+            <td><span class="skeleton" style="width: 70px; height: 30px; border-radius: 6px;"></span></td>
+          </tr>
+          <tr>
+            <td><span class="skeleton skeleton-text" style="width: 85px;"></span></td>
+            <td>
+              <div class="skeleton skeleton-title" style="width: 120px; margin-bottom: 6px;"></div>
+              <div class="skeleton skeleton-text" style="width: 100px;"></div>
+            </td>
+            <td><span class="skeleton skeleton-text" style="width: 80px;"></span></td>
+            <td>
+              <div class="skeleton skeleton-text" style="width: 70px; margin-bottom: 4px;"></div>
+              <div class="skeleton skeleton-text" style="width: 50px;"></div>
+            </td>
+            <td><span class="skeleton skeleton-badge"></span></td>
+            <td><span class="skeleton" style="width: 70px; height: 30px; border-radius: 6px;"></span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- LEAD DETAIL MODAL -->
+  <div class="admin-modal-backdrop" id="leadModal">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <h3 style="font-size: 16px; font-weight: 600;">Detail Calon Klien</h3>
+        <button class="btn-icon" id="closeLeadModal"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="admin-modal-body" id="leadModalBody">
+        <!-- Injected via script -->
+      </div>
+      <div class="admin-modal-footer">
+        <button class="btn-admin btn-admin-secondary" id="closeLeadModalBtn">Tutup</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    import { supabase } from '../../lib/supabase';
+
+    let allLeads: any[] = [];
+    let currentFilter = 'all';
+
+    async function fetchLeads() {
+      try {
+        const { data, error } = await supabase
+          .from('leads')
+          .select('*')
+          .order('created_at', { ascending: false });
+
+        if (error) throw error;
+        allLeads = data || [];
+        renderLeads();
+      } catch (err) {
+        console.error('Error fetching leads:', err);
+      }
+    }
+
+    function renderLeads() {
+      const tbody = document.getElementById('leadsTbody');
+      if (!tbody) return;
+
+      const searchTerm = ((document.getElementById('searchLead') as HTMLInputElement)?.value || '').toLowerCase();
+
+      const filtered = allLeads.filter((lead) => {
+        const matchesStatus = currentFilter === 'all' || lead.status === currentFilter;
+        const matchesSearch =
+          lead.name?.toLowerCase().includes(searchTerm) ||
+          lead.phone?.toLowerCase().includes(searchTerm) ||
+          lead.email?.toLowerCase().includes(searchTerm);
+        return matchesStatus && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-dim);">
+              Tidak ada data calon klien yang sesuai.
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((lead) => {
+        const date = new Date(lead.created_at).toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        });
+
+        let cleanPhone = String(lead.phone || '').replace(/[^0-9]/g, '');
+        if (cleanPhone.startsWith('0')) cleanPhone = '62' + cleanPhone.slice(1);
+
+        const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Halo ${lead.name}, kami dari Cahaya Interior ingin mendiskusikan kebutuhan interior Anda.`)}`;
+
+        return `
+          <tr>
+            <td style="color: var(--text-muted); font-size: 12px; white-space: nowrap;">${date}</td>
+            <td>
+              <div style="font-weight: 600;">${lead.name}</div>
+              <div style="font-size: 12px; color: var(--text-muted);">${lead.phone} · ${lead.email || '-'}</div>
+            </td>
+            <td>
+              <span style="color: var(--gold-light); font-weight: 500;">${lead.service_interest || 'Umum'}</span>
+            </td>
+            <td>
+              <div>${lead.budget_range || '-'}</div>
+              <div style="font-size: 11px; color: var(--text-dim);">${lead.city || 'Serang'}</div>
+            </td>
+            <td>
+              <select class="admin-select lead-status-select" data-id="${lead.id}" style="padding: 4px 8px; font-size: 12px; width: auto;">
+                <option value="baru" ${lead.status === 'baru' ? 'selected' : ''}>Baru</option>
+                <option value="dihubungi" ${lead.status === 'dihubungi' ? 'selected' : ''}>Dihubungi</option>
+                <option value="survei" ${lead.status === 'survei' ? 'selected' : ''}>Survei</option>
+                <option value="deal" ${lead.status === 'deal' ? 'selected' : ''}>Deal</option>
+                <option value="batal" ${lead.status === 'batal' ? 'selected' : ''}>Batal</option>
+              </select>
+            </td>
+            <td>
+              <div class="btn-action-group">
+                <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-wa" style="padding: 6px 10px; font-size: 12px;" title="Chat WhatsApp">
+                  <i class="ri-whatsapp-line"></i> Chat
+                </a>
+                <button class="btn-icon view-lead-btn" data-id="${lead.id}" title="Lihat Detail Pesan">
+                  <i class="ri-eye-line"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Attach event listeners for status updates
+      document.querySelectorAll('.lead-status-select').forEach((sel) => {
+        sel.addEventListener('change', async (e) => {
+          const target = e.target as HTMLSelectElement;
+          const leadId = target.getAttribute('data-id');
+          const newStatus = target.value;
+
+          try {
+            await supabase.from('leads').update({ status: newStatus }).eq('id', leadId);
+            const lead = allLeads.find((l) => l.id === leadId);
+            if (lead) lead.status = newStatus;
+          } catch (err) {
+            console.error('Failed to update lead status:', err);
+          }
+        });
+      });
+
+      // Attach event listeners for view detail
+      document.querySelectorAll('.view-lead-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const lead = allLeads.find((l) => l.id === id);
+          if (lead) showLeadModal(lead);
+        });
+      });
+    }
+
+    function showLeadModal(lead: any) {
+      const modal = document.getElementById('leadModal');
+      const body = document.getElementById('leadModalBody');
+      if (!modal || !body) return;
+
+      body.innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div>
+            <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Nama Lengkap</label>
+            <div style="font-size: 16px; font-weight: 600;">${lead.name}</div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">WhatsApp</label>
+              <div style="font-size: 13.5px;">${lead.phone}</div>
+            </div>
+            <div>
+              <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Email</label>
+              <div style="font-size: 13.5px;">${lead.email || '-'}</div>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div>
+              <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Layanan Diminati</label>
+              <div style="font-size: 13.5px; color: var(--gold-light);">${lead.service_interest || '-'}</div>
+            </div>
+            <div>
+              <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Estimasi Anggaran</label>
+              <div style="font-size: 13.5px;">${lead.budget_range || '-'}</div>
+            </div>
+          </div>
+          <div>
+            <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Kota / Lokasi Proyek</label>
+            <div style="font-size: 13.5px;">${lead.city || '-'}</div>
+          </div>
+          <div>
+            <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 4px;">Pesan Klien</label>
+            <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--admin-border); border-radius: 8px; padding: 14px; font-size: 13.5px; white-space: pre-wrap; line-height: 1.6;">${lead.message || 'Tidak ada pesan tertulis.'}</div>
+          </div>
+        </div>
+      `;
+
+      modal.classList.add('open');
+    }
+
+    // Modal close controls
+    const modal = document.getElementById('leadModal');
+    document.getElementById('closeLeadModal')?.addEventListener('click', () => modal?.classList.remove('open'));
+    document.getElementById('closeLeadModalBtn')?.addEventListener('click', () => modal?.classList.remove('open'));
+
+    // Filter Buttons
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          b.classList.remove('btn-admin-primary');
+          b.classList.add('btn-admin-secondary');
+        });
+        btn.classList.remove('btn-admin-secondary');
+        btn.classList.add('btn-admin-primary');
+
+        currentFilter = btn.getAttribute('data-status') || 'all';
+        renderLeads();
+      });
+    });
+
+    // Search Input
+    document.getElementById('searchLead')?.addEventListener('input', () => {
+      renderLeads();
+    });
+
+    fetchLeads();
+  </script>
+</AdminLayout>

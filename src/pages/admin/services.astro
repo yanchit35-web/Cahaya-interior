@@ -69,6 +69,31 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <textarea id="serviceExcerpt" class="admin-textarea" placeholder="Dapur custom modern, efisien dan elegan sesuai kebutuhan ruang Anda..."></textarea>
           </div>
 
+          <div class="admin-form-group">
+            <label>Foto Banner Layanan (Supabase Storage / URL)</label>
+            <div class="admin-file-dropzone" id="serviceDropzone">
+              <input type="file" id="serviceFileInput" accept="image/jpeg,image/png,image/webp,image/avif" />
+              <i class="ri-upload-cloud-2-line" id="serviceUploadIcon"></i>
+              <span id="serviceUploadText">Pilih atau seret gambar ke sini</span>
+              <small>Disimpan sebagai Blob ke Supabase Storage (bucket media)</small>
+            </div>
+            
+            <div id="servicePreviewContainer" style="display: none; margin-top: 10px; align-items: center; gap: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--admin-border); padding: 10px 14px; border-radius: var(--radius-sm);">
+              <img id="servicePreviewImg" src="" alt="Preview" class="admin-preview-thumbnail" />
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-size: 12px; color: var(--gold-light); font-weight: 500;" id="serviceUploadStatus">Gambar aktif</div>
+                <div style="font-size: 11px; color: var(--text-dim); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="servicePreviewName"></div>
+              </div>
+              <button type="button" class="btn-icon" id="removeServiceImage" title="Hapus Gambar" style="color: #ef4444;">
+                <i class="ri-delete-bin-line"></i>
+              </button>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <input type="url" id="serviceImageUrl" class="admin-input" placeholder="Atau masukkan URL gambar langsung (https://...)" style="font-size: 13px;" />
+            </div>
+          </div>
+
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
             <div class="admin-form-group">
               <label for="serviceSort">Nomor Urutan Tampil</label>
@@ -92,6 +117,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <script>
     import { supabase } from '../../lib/supabase';
+    import { toast } from 'sonner';
+    import { uploadImage } from '../../lib/storage';
 
     let services: any[] = [];
 
@@ -126,12 +153,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <td style="color: var(--text-muted); font-size: 12px; font-weight: 600;">${s.sort}</td>
             <td>
               <div style="width: 36px; height: 36px; border-radius: 8px; background: var(--gold-glow); color: var(--gold-light); display: grid; place-items: center; font-size: 18px;">
-                <i class="${s.icon_class || 'ri-service-line'}"></i>
+                <i class="${s.icon || s.icon_class || 'ri-service-line'}"></i>
               </div>
             </td>
             <td><b style="font-size: 14px;">${s.title}</b></td>
             <td style="color: var(--text-dim); font-size: 12px;">${s.slug}</td>
-            <td style="color: var(--text-muted); font-size: 12.5px; max-width: 320px;">${s.excerpt || '-'}</td>
+            <td style="color: var(--text-muted); font-size: 12.5px; max-width: 320px;">${s.summary || s.excerpt || '-'}</td>
             <td>
               <span class="status-badge ${s.is_active ? 'deal' : 'batal'}">
                 ${s.is_active ? 'Aktif' : 'Nonaktif'}
@@ -163,8 +190,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-id');
           if (confirm('Yakin ingin menghapus layanan ini?')) {
-            await supabase.from('services').delete().eq('id', id);
-            await fetchServices();
+            const { error } = await supabase.from('services').delete().eq('id', id);
+            if (error) {
+              toast.error('Gagal menghapus layanan: ' + error.message);
+            } else {
+              toast.success('Layanan berhasil dihapus!');
+              await fetchServices();
+            }
           }
         });
       });
@@ -172,6 +204,76 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
     const modal = document.getElementById('serviceModal');
     const form = document.getElementById('serviceForm') as HTMLFormElement;
+    const fileInput = document.getElementById('serviceFileInput') as HTMLInputElement;
+    const imageUrlInput = document.getElementById('serviceImageUrl') as HTMLInputElement;
+    const previewContainer = document.getElementById('servicePreviewContainer');
+    const previewImg = document.getElementById('servicePreviewImg') as HTMLImageElement;
+    const uploadStatus = document.getElementById('serviceUploadStatus');
+    const previewName = document.getElementById('servicePreviewName');
+    const removeImgBtn = document.getElementById('removeServiceImage');
+    const uploadText = document.getElementById('serviceUploadText');
+    const uploadIcon = document.getElementById('serviceUploadIcon');
+
+    // Handle File / Blob Upload to Supabase Storage
+    fileInput?.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+
+      const localBlobUrl = URL.createObjectURL(file);
+      if (previewContainer && previewImg && previewName && uploadStatus) {
+        previewContainer.style.display = 'flex';
+        previewImg.src = localBlobUrl;
+        previewName.textContent = file.name;
+        uploadStatus.textContent = 'Mengunggah ke Supabase Storage...';
+        uploadStatus.style.color = 'var(--gold-primary)';
+      }
+
+      if (uploadIcon) uploadIcon.className = 'ri-loader-4-line ri-spin';
+      if (uploadText) uploadText.textContent = 'Sedang mengunggah...';
+
+      const res = await uploadImage(file, 'services');
+
+      if (uploadIcon) uploadIcon.className = 'ri-upload-cloud-2-line';
+      if (uploadText) uploadText.textContent = 'Pilih atau seret gambar ke sini';
+
+      if (res.error) {
+        toast.error('Gagal upload gambar: ' + res.error);
+        if (uploadStatus) {
+          uploadStatus.textContent = 'Gagal upload: ' + res.error;
+          uploadStatus.style.color = '#ef4444';
+        }
+        return;
+      }
+
+      if (res.url) {
+        imageUrlInput.value = res.url;
+        toast.success('Banner layanan berhasil diunggah!');
+        if (uploadStatus) {
+          uploadStatus.textContent = 'Tersimpan di Supabase Storage ✓';
+          uploadStatus.style.color = '#34d399';
+        }
+      }
+    });
+
+    imageUrlInput?.addEventListener('input', () => {
+      const url = imageUrlInput.value.trim();
+      if (url && previewContainer && previewImg && previewName && uploadStatus) {
+        previewContainer.style.display = 'flex';
+        previewImg.src = url;
+        previewName.textContent = url;
+        uploadStatus.textContent = 'URL Banner';
+        uploadStatus.style.color = 'var(--gold-light)';
+      } else if (!url && previewContainer) {
+        previewContainer.style.display = 'none';
+      }
+    });
+
+    removeImgBtn?.addEventListener('click', () => {
+      if (fileInput) fileInput.value = '';
+      if (imageUrlInput) imageUrlInput.value = '';
+      if (previewContainer) previewContainer.style.display = 'none';
+      if (previewImg) previewImg.src = '';
+    });
 
     function openModal(service?: any) {
       if (!modal) return;
@@ -189,10 +291,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         idInput.value = service.id;
         titleInput.value = service.title;
         slugInput.value = service.slug;
-        iconInput.value = service.icon_class || 'ri-home-4-line';
-        excerptInput.value = service.excerpt || '';
+        iconInput.value = service.icon || service.icon_class || 'ri-home-4-line';
+        excerptInput.value = service.summary || service.excerpt || '';
         sortInput.value = service.sort || 1;
         activeInput.checked = !!service.is_active;
+        imageUrlInput.value = service.image_path || '';
+
+        if (service.image_path && previewContainer && previewImg && previewName && uploadStatus) {
+          previewContainer.style.display = 'flex';
+          previewImg.src = service.image_path;
+          previewName.textContent = service.image_path;
+          uploadStatus.textContent = 'Banner aktif';
+          uploadStatus.style.color = 'var(--gold-light)';
+        }
       } else {
         if (titleEl) titleEl.textContent = 'Tambah Layanan Baru';
         form.reset();
@@ -200,6 +311,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         sortInput.value = String(services.length + 1);
         iconInput.value = 'ri-home-4-line';
         activeInput.checked = true;
+        if (fileInput) fileInput.value = '';
+        if (imageUrlInput) imageUrlInput.value = '';
+        if (previewContainer) previewContainer.style.display = 'none';
+        if (previewImg) previewImg.src = '';
       }
 
       modal.classList.add('open');
@@ -231,23 +346,28 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const payload: any = {
         title: (document.getElementById('serviceTitle') as HTMLInputElement).value,
         slug: (document.getElementById('serviceSlug') as HTMLInputElement).value,
-        icon_class: (document.getElementById('serviceIcon') as HTMLInputElement).value,
-        excerpt: (document.getElementById('serviceExcerpt') as HTMLTextAreaElement).value,
+        icon: (document.getElementById('serviceIcon') as HTMLInputElement).value,
+        summary: (document.getElementById('serviceExcerpt') as HTMLTextAreaElement).value,
+        image_path: (document.getElementById('serviceImageUrl') as HTMLInputElement).value,
         sort: parseInt((document.getElementById('serviceSort') as HTMLInputElement).value, 10) || 1,
         is_active: (document.getElementById('serviceActive') as HTMLInputElement).checked
       };
 
       try {
         if (id) {
-          await supabase.from('services').update(payload).eq('id', id);
+          const { error } = await supabase.from('services').update(payload).eq('id', id);
+          if (error) throw error;
+          toast.success('Layanan berhasil diperbarui!');
         } else {
-          await supabase.from('services').insert([payload]);
+          const { error } = await supabase.from('services').insert([payload]);
+          if (error) throw error;
+          toast.success('Layanan baru berhasil ditambahkan!');
         }
         modal?.classList.remove('open');
         await fetchServices();
-      } catch (err) {
+      } catch (err: any) {
         console.error('Error saving service:', err);
-        alert('Gagal menyimpan layanan.');
+        toast.error('Gagal menyimpan layanan: ' + (err?.message || 'Error'));
       } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = 'Simpan Layanan';

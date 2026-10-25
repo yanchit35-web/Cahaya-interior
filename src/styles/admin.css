@@ -533,7 +533,6 @@ body.admin-body {
 }
 
 .admin-input,
-.admin-select,
 .admin-textarea {
   width: 100%;
   padding: 12px 14px;
@@ -546,16 +545,133 @@ body.admin-body {
   transition: border-color var(--transition);
 }
 
+.admin-select,
+select.admin-select {
+  width: 100%;
+  padding: 12px 42px 12px 14px;
+  background-color: #141412 !important;
+  color: var(--text-main, #EDE8D0) !important;
+  color-scheme: dark !important;
+  border: 1px solid var(--admin-border);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  outline: none;
+  cursor: pointer;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23D4AF37'%3E%3Cpath d='M12 15L7 10H17L12 15Z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 20px;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+
 .admin-input:focus,
-.admin-select:focus,
 .admin-textarea:focus {
   border-color: var(--gold-primary);
   box-shadow: 0 0 0 3px var(--gold-glow);
 }
 
+.admin-select:focus,
+select.admin-select:focus {
+  border-color: var(--gold-primary);
+  box-shadow: 0 0 0 3px var(--gold-glow);
+  background-color: #1a1a17 !important;
+}
+
+.admin-select option,
+select option {
+  background-color: #141412 !important;
+  color: #EDE8D0 !important;
+  padding: 12px 16px;
+}
+
+.admin-select option:hover,
+.admin-select option:focus,
+.admin-select option:checked {
+  background-color: #24221a !important;
+  color: var(--gold-light, #E5C358) !important;
+}
+
+.lead-status-select {
+  padding: 6px 28px 6px 12px !important;
+  font-size: 12px !important;
+  width: auto !important;
+  display: inline-block;
+  background-position: right 8px center !important;
+  background-size: 14px !important;
+  border-radius: var(--radius-pill) !important;
+}
+
 .admin-textarea {
   resize: vertical;
   min-height: 100px;
+}
+
+/* Image Upload Uploader Box */
+.admin-file-dropzone {
+  border: 1px dashed var(--admin-border);
+  background: rgba(255, 255, 255, 0.02);
+  border-radius: var(--radius-sm);
+  padding: 18px 20px;
+  text-align: center;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.admin-file-dropzone:hover,
+.admin-file-dropzone.dragover {
+  border-color: var(--gold-primary);
+  background: rgba(212, 175, 55, 0.05);
+}
+.admin-file-dropzone input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+.admin-file-dropzone i {
+  font-size: 28px;
+  color: var(--gold-primary);
+}
+.admin-file-dropzone span {
+  font-size: 13px;
+  color: var(--text-main);
+}
+.admin-file-dropzone small {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.admin-preview-thumbnail {
+  width: 80px;
+  height: 60px;
+  object-fit: cover;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--admin-border);
+}
+
+.admin-modal-sm {
+  max-width: 440px !important;
+}
+.modal-confirm-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: rgba(239, 68, 68, 0.12);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  display: grid;
+  place-items: center;
+  font-size: 28px;
+  margin: 0 auto 16px auto;
 }
 
 /* ==========================================================================

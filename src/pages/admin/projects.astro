@@ -97,11 +97,29 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           </div>
 
           <div class="admin-form-group">
-            <label for="projectImageUrl">URL Gambar Utama *</label>
-            <input type="url" id="projectImageUrl" class="admin-input" placeholder="https://images.unsplash.com/..." required />
-            <small style="color: var(--text-dim); font-size: 11px; margin-top: 4px; display: block;">
-              Bisa menggunakan URL gambar Unsplash atau URL media Supabase Storage.
-            </small>
+            <label>Gambar Utama Portofolio (Supabase Storage / URL) *</label>
+            <div class="admin-file-dropzone" id="projectDropzone">
+              <input type="file" id="projectFileInput" accept="image/jpeg,image/png,image/webp,image/avif" />
+              <i class="ri-upload-cloud-2-line" id="uploadIcon"></i>
+              <span id="uploadText">Pilih atau seret gambar ke sini (JPG, PNG, WEBP, maks 8MB)</span>
+              <small id="uploadHint">Otomatis diunggah sebagai Blob ke Supabase Storage</small>
+            </div>
+
+            <!-- Preview box -->
+            <div id="imagePreviewContainer" style="display: none; margin-top: 10px; align-items: center; gap: 14px; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--admin-border); padding: 10px 14px; border-radius: var(--radius-sm);">
+              <img id="imagePreviewImg" src="" alt="Preview" class="admin-preview-thumbnail" />
+              <div style="flex: 1; min-width: 0;">
+                <div style="font-size: 12px; color: var(--gold-light); font-weight: 500;" id="imageUploadStatus">Gambar siap digunakan</div>
+                <div style="font-size: 11px; color: var(--text-dim); text-overflow: ellipsis; overflow: hidden; white-space: nowrap;" id="imagePreviewName"></div>
+              </div>
+              <button type="button" class="btn-icon" id="removeUploadedImage" title="Hapus Gambar" style="color: #ef4444;">
+                <i class="ri-delete-bin-line"></i>
+              </button>
+            </div>
+
+            <div style="margin-top: 10px;">
+              <input type="url" id="projectImageUrl" class="admin-input" placeholder="Atau tempel URL gambar langsung (https://...)" required style="font-size: 13px;" />
+            </div>
           </div>
 
           <div class="admin-form-group">
@@ -135,6 +153,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   <script>
     import { supabase } from '../../lib/supabase';
+    import { toast } from 'sonner';
+    import { uploadImage } from '../../lib/storage';
 
     let projects: any[] = [];
     let categories: any[] = [];
@@ -237,9 +257,82 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       });
     }
 
-    // Modal controls
+    // Modal & Upload controls
     const modal = document.getElementById('projectModal');
     const form = document.getElementById('projectForm') as HTMLFormElement;
+    const fileInput = document.getElementById('projectFileInput') as HTMLInputElement;
+    const imageUrlInput = document.getElementById('projectImageUrl') as HTMLInputElement;
+    const previewContainer = document.getElementById('imagePreviewContainer');
+    const previewImg = document.getElementById('imagePreviewImg') as HTMLImageElement;
+    const uploadStatus = document.getElementById('imageUploadStatus');
+    const previewName = document.getElementById('imagePreviewName');
+    const removeImgBtn = document.getElementById('removeUploadedImage');
+    const uploadText = document.getElementById('uploadText');
+    const uploadIcon = document.getElementById('uploadIcon');
+
+    // Handle File / Blob Upload to Supabase Storage
+    fileInput?.addEventListener('change', async () => {
+      const file = fileInput.files?.[0];
+      if (!file) return;
+
+      // 1. Instant local Blob preview
+      const localBlobUrl = URL.createObjectURL(file);
+      if (previewContainer && previewImg && previewName && uploadStatus) {
+        previewContainer.style.display = 'flex';
+        previewImg.src = localBlobUrl;
+        previewName.textContent = file.name;
+        uploadStatus.textContent = 'Mengunggah ke Supabase Storage...';
+        uploadStatus.style.color = 'var(--gold-primary)';
+      }
+
+      if (uploadIcon) uploadIcon.className = 'ri-loader-4-line ri-spin';
+      if (uploadText) uploadText.textContent = 'Sedang mengunggah...';
+
+      // 2. Upload to Supabase Storage bucket 'media'
+      const res = await uploadImage(file, 'projects');
+
+      if (uploadIcon) uploadIcon.className = 'ri-upload-cloud-2-line';
+      if (uploadText) uploadText.textContent = 'Pilih atau seret gambar ke sini (JPG, PNG, WEBP)';
+
+      if (res.error) {
+        toast.error('Gagal upload gambar: ' + res.error);
+        if (uploadStatus) {
+          uploadStatus.textContent = 'Gagal upload: ' + res.error;
+          uploadStatus.style.color = '#ef4444';
+        }
+        return;
+      }
+
+      if (res.url) {
+        imageUrlInput.value = res.url;
+        toast.success('Gambar berhasil diunggah ke Supabase Storage!');
+        if (uploadStatus) {
+          uploadStatus.textContent = 'Tersimpan di Supabase Storage ✓';
+          uploadStatus.style.color = '#34d399';
+        }
+      }
+    });
+
+    // Update preview when typing/pasting direct URL
+    imageUrlInput?.addEventListener('input', () => {
+      const url = imageUrlInput.value.trim();
+      if (url && previewContainer && previewImg && previewName && uploadStatus) {
+        previewContainer.style.display = 'flex';
+        previewImg.src = url;
+        previewName.textContent = url;
+        uploadStatus.textContent = 'URL Gambar';
+        uploadStatus.style.color = 'var(--gold-light)';
+      } else if (!url && previewContainer) {
+        previewContainer.style.display = 'none';
+      }
+    });
+
+    removeImgBtn?.addEventListener('click', () => {
+      if (fileInput) fileInput.value = '';
+      if (imageUrlInput) imageUrlInput.value = '';
+      if (previewContainer) previewContainer.style.display = 'none';
+      if (previewImg) previewImg.src = '';
+    });
 
     function openModal(project?: any) {
       if (!modal) return;
@@ -250,7 +343,6 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const catInput = document.getElementById('projectCategory') as HTMLSelectElement;
       const locInput = document.getElementById('projectLocation') as HTMLInputElement;
       const yearInput = document.getElementById('projectYear') as HTMLInputElement;
-      const imgInput = document.getElementById('projectImageUrl') as HTMLInputElement;
       const summaryInput = document.getElementById('projectSummary') as HTMLTextAreaElement;
       const statusInput = document.getElementById('projectStatus') as HTMLSelectElement;
       const featInput = document.getElementById('projectFeatured') as HTMLInputElement;
@@ -263,16 +355,28 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         catInput.value = project.category_id || categories[0]?.id;
         locInput.value = project.location || '';
         yearInput.value = project.year || '2026';
-        imgInput.value = project.cover_image_url || '';
+        imageUrlInput.value = project.cover_image_url || '';
         summaryInput.value = project.summary || '';
         statusInput.value = project.status || 'published';
         featInput.checked = !!project.is_featured;
+
+        if (project.cover_image_url && previewContainer && previewImg && previewName && uploadStatus) {
+          previewContainer.style.display = 'flex';
+          previewImg.src = project.cover_image_url;
+          previewName.textContent = project.cover_image_url;
+          uploadStatus.textContent = 'Gambar aktif';
+          uploadStatus.style.color = 'var(--gold-light)';
+        }
       } else {
         if (titleEl) titleEl.textContent = 'Tambah Proyek Baru';
         form.reset();
         idInput.value = '';
         if (categories.length > 0) catInput.value = categories[0].id;
         statusInput.value = 'published';
+        if (fileInput) fileInput.value = '';
+        if (imageUrlInput) imageUrlInput.value = '';
+        if (previewContainer) previewContainer.style.display = 'none';
+        if (previewImg) previewImg.src = '';
       }
 
       modal.classList.add('open');
@@ -316,15 +420,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
       try {
         if (id) {
-          await supabase.from('projects').update(payload).eq('id', id);
+          const { error } = await supabase.from('projects').update(payload).eq('id', id);
+          if (error) throw error;
+          toast.success('Proyek berhasil diperbarui!');
         } else {
-          await supabase.from('projects').insert([payload]);
+          const { error } = await supabase.from('projects').insert([payload]);
+          if (error) throw error;
+          toast.success('Proyek baru berhasil ditambahkan!');
         }
         modal?.classList.remove('open');
         await fetchProjects();
-      } catch (err) {
+      } catch (err: any) {
         console.error('Error saving project:', err);
-        alert('Gagal menyimpan proyek.');
+        toast.error('Gagal menyimpan proyek: ' + (err?.message || 'Error'));
       } finally {
         saveBtn.disabled = false;
         saveBtn.textContent = 'Simpan Proyek';

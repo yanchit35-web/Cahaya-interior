@@ -90,10 +90,37 @@ const navItems = [
     </main>
   </div>
 
+  <!-- MODAL KONFIRMASI LOGOUT -->
+  <div class="admin-modal-backdrop" id="logoutConfirmModal">
+    <div class="admin-modal admin-modal-sm" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
+      <div class="admin-modal-body" style="text-align: center; padding: 32px 24px 20px;">
+        <div class="modal-confirm-icon">
+          <i class="ri-logout-box-r-line"></i>
+        </div>
+        <h3 id="logoutModalTitle" style="font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 600; margin-bottom: 8px;">
+          Konfirmasi Keluar
+        </h3>
+        <p style="color: var(--text-muted); font-size: 13px; line-height: 1.6; margin: 0 auto; max-width: 320px;">
+          Apakah Anda yakin ingin mengakhiri sesi admin saat ini? Anda harus login kembali untuk mengakses panel studio.
+        </p>
+      </div>
+      <div class="admin-modal-footer" style="justify-content: center; gap: 12px; padding: 16px 24px 24px;">
+        <button type="button" class="btn-admin btn-admin-secondary" id="cancelLogoutBtn" style="min-width: 110px;">
+          Batal
+        </button>
+        <button type="button" class="btn-admin" id="confirmLogoutBtn" style="background: #ef4444; color: #fff; min-width: 120px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;">
+          <i class="ri-logout-box-r-line"></i>
+          <span>Ya, Keluar</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <AdminToaster client:load />
 
   <script>
     import { supabase } from '../lib/supabase';
+    import { toast } from 'sonner';
 
     // Sidebar Mobile Toggle
     const menuToggle = document.getElementById('adminMenuToggle');
@@ -134,10 +161,48 @@ const navItems = [
 
     checkAuth();
 
-    // Logout Handler
+    // Logout Modal Handlers
     const logoutBtn = document.getElementById('btnLogout');
+    const logoutModal = document.getElementById('logoutConfirmModal');
+    const cancelLogoutBtn = document.getElementById('cancelLogoutBtn');
+    const confirmLogoutBtn = document.getElementById('confirmLogoutBtn');
+
+    function openLogoutModal() {
+      if (logoutModal) logoutModal.classList.add('open');
+    }
+
+    function closeLogoutModal() {
+      if (logoutModal) logoutModal.classList.remove('open');
+    }
+
     if (logoutBtn) {
-      logoutBtn.addEventListener('click', async () => {
+      logoutBtn.addEventListener('click', openLogoutModal);
+    }
+
+    if (cancelLogoutBtn) {
+      cancelLogoutBtn.addEventListener('click', closeLogoutModal);
+    }
+
+    if (logoutModal) {
+      logoutModal.addEventListener('click', (e) => {
+        if (e.target === logoutModal) {
+          closeLogoutModal();
+        }
+      });
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && logoutModal?.classList.contains('open')) {
+        closeLogoutModal();
+      }
+    });
+
+    if (confirmLogoutBtn) {
+      confirmLogoutBtn.addEventListener('click', async () => {
+        confirmLogoutBtn.setAttribute('disabled', 'true');
+        confirmLogoutBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i><span>Keluar...</span>';
+        toast.info('Mengakhiri sesi admin...');
+        
         await supabase.auth.signOut();
         window.location.href = '/admin/login';
       });

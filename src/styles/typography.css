@@ -89,6 +89,15 @@ input, textarea, select {
   font-size: 16px !important;
 }
 
+select {
+  color-scheme: dark;
+}
+
+select option {
+  background-color: #171714;
+  color: #EDE8D0;
+}
+
 /* Accessible tap-targets for interactive controls */
 .pill,
 .filter,

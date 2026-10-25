@@ -9,6 +9,11 @@ export default defineConfig({
   output: 'static',
   adapter: vercel(),
   integrations: [react()],
+  vite: {
+    optimizeDeps: {
+      include: ['@supabase/supabase-js', 'sonner', 'react', 'react-dom']
+    }
+  },
   redirects: {
     '/tentang.html': '/tentang',
     '/layanan.html': '/layanan',

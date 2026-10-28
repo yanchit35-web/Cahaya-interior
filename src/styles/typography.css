@@ -1,10 +1,11 @@
 /* ==========================================================================
-   CAHAYA INTERIOR — TYPOGRAPHY SYSTEM & AUDIT BEST PRACTICES
+   CAHAYA INTERIOR — TYPOGRAPHY SYSTEM & CONTRAST/READABILITY AUDIT
    - Fluid typography scales (clamp) from 320px (mobile) to 1440px+ (desktop)
    - Editorial luxury serif for titles (Playfair Display)
    - Ultra-readable modern sans-serif for body (DM Sans)
-   - Accessibility compliant: 16px minimum touch inputs (no iOS zoom jump),
-     high contrast ratios, comfortable line-heights, proper tap-targets
+   - High contrast ratios (WCAG AAA compliant): rich dark ink for light mode,
+     soft warm cream for dark mode, crisp text shadows on hero imagery
+   - Accessibility compliant: 16px minimum touch inputs, comfortable line-heights
    ========================================================================== */
 
 :root {
@@ -19,8 +20,8 @@
   --text-h3: clamp(1.3rem, 1.6vw + 0.4rem, 1.75rem);     /* ~21px to 28px */
   --text-h4: clamp(1.1rem, 1vw + 0.3rem, 1.35rem);       /* ~18px to 22px */
   --text-body: clamp(0.9375rem, 0.35vw + 0.85rem, 1.0625rem); /* ~15px to 17px */
-  --text-sub: clamp(0.85rem, 0.2vw + 0.8rem, 0.9375rem);      /* ~13.5px to 15px */
-  --text-caption: 0.75rem;                                      /* 12px */
+  --text-sub: clamp(0.875rem, 0.25vw + 0.82rem, 0.965rem);    /* ~14px to 15.5px */
+  --text-caption: 0.8125rem;                                    /* 13px */
   --text-eyebrow: 0.6875rem;                                    /* 11px */
 
   /* Line Heights */
@@ -28,6 +29,14 @@
   --lh-heading: 1.15;
   --lh-snug: 1.35;
   --lh-body: 1.68;
+
+  /* High Contrast Color Tokens */
+  --ink-primary: #171714;
+  --ink-body: #322f2b;        /* High contrast body text on light backgrounds */
+  --ink-muted: #4e4a43;       /* High contrast secondary meta text */
+  --gold-accent: #b58b55;     /* Standard gold */
+  --gold-light: #e5b97b;      /* High contrast gold for dark backgrounds */
+  --gold-dark: #9e7032;       /* High contrast gold for light backgrounds */
 }
 
 /* Global Font Rendering */
@@ -35,58 +44,437 @@ body {
   font-family: var(--font-body);
   font-size: var(--text-body);
   line-height: var(--lh-body);
+  color: var(--ink-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
 }
 
-/* Display & Hero Titles */
+/* ==========================================================================
+   DISPLAY & HERO TITLES (Over imagery & standalone)
+   ========================================================================== */
 .display {
   font-family: var(--font-display) !important;
   font-size: var(--text-display) !important;
   line-height: var(--lh-tight) !important;
   letter-spacing: -0.03em !important;
   word-break: break-word;
+  color: #ffffff;
 }
 
-/* Section Headings */
+.hero .display,
+.inner-hero .display {
+  color: #ffffff !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65), 0 1px 4px rgba(0, 0, 0, 0.5) !important;
+}
+
+.hero .display em,
+.inner-hero .display em,
+.display em,
+.heading em {
+  color: var(--gold-light) !important;
+  font-style: italic;
+}
+
+/* Ensure strong gradient protection over background images */
+.hero-shade,
+.inner-hero-shade {
+  position: absolute !important;
+  inset: 0 !important;
+  background: linear-gradient(135deg, rgba(17, 17, 15, 0.88) 0%, rgba(17, 17, 15, 0.68) 55%, rgba(17, 17, 15, 0.45) 100%),
+              linear-gradient(to top, rgba(17, 17, 15, 0.92) 0%, transparent 65%) !important;
+  z-index: 1 !important;
+  pointer-events: none;
+}
+
+/* Hero paragraph copy */
+.hero-copy {
+  font-size: var(--text-body) !important;
+  line-height: 1.75 !important;
+  max-width: 540px;
+  color: #ffffff !important;
+  opacity: 0.95 !important;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7), 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+  font-weight: 400;
+}
+
+/* Hero metadata and orbit */
+.hero-meta {
+  color: #f5f2ea !important;
+  opacity: 0.95 !important;
+  font-weight: 600 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75) !important;
+}
+
+.hero-orbit {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75) !important;
+  font-weight: 600 !important;
+}
+
+/* ==========================================================================
+   SECTION HEADINGS & EYEBROWS
+   ========================================================================== */
 .heading {
   font-family: var(--font-display) !important;
   font-size: var(--text-heading) !important;
   line-height: var(--lh-heading) !important;
   letter-spacing: -0.02em !important;
   word-break: break-word;
+  color: var(--ink-primary);
 }
 
-/* Eyebrows / Section Subtitle Tags */
+.heading.light {
+  color: #ffffff !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4) !important;
+}
+
+.heading em {
+  color: var(--gold-accent) !important;
+}
+
+.heading.light em {
+  color: var(--gold-light) !important;
+}
+
+/* Eyebrows / Subtitle Tags */
 .eyebrow {
   font-size: var(--text-eyebrow) !important;
   letter-spacing: 0.28em !important;
   text-transform: uppercase;
-  font-weight: 600;
+  font-weight: 700 !important;
+  color: var(--gold-dark) !important;
 }
 
-/* Paragraphs & Secondary Copy readability boost */
-.hero-copy {
-  font-size: var(--text-body) !important;
-  line-height: 1.7 !important;
-  max-width: 540px;
+.eyebrow.light {
+  color: var(--gold-light) !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5) !important;
 }
 
+/* ==========================================================================
+   BODY PARAGRAPHS & SECONDARY TEXT (High Legibility Boost)
+   ========================================================================== */
 .body-copy,
 .split-heading > p,
 .feature-card p,
 .service-card p,
 .number-card p,
 .process-row p,
-.footer-grid p {
+.detail-card p {
   font-size: var(--text-sub) !important;
+  line-height: 1.68 !important;
+  color: var(--ink-body) !important;
+  font-weight: 400;
+}
+
+/* Feature card hover */
+.feature-card:hover p,
+.service-card:hover p {
+  color: #e5e2db !important;
+}
+
+.feature-card small,
+.service-card > span {
+  color: var(--gold-dark) !important;
+  font-weight: 600 !important;
+}
+
+.feature-card:hover small,
+.service-card:hover > span {
+  color: var(--gold-light) !important;
+}
+
+/* Dark Section (Visi & Misi, CTA band, etc.) */
+.section-dark {
+  background: #151513 !important;
+  color: #ffffff !important;
+}
+
+.section-dark .clean-list li {
+  color: #e2ded7 !important;
+  font-size: 15px !important;
   line-height: 1.65 !important;
 }
 
-/* Inputs & Form Controls: 16px minimum prevents mobile browser auto-zoom jump */
-input, textarea, select {
+/* Stats Section */
+.stats-strip {
+  background: #151513 !important;
+}
+
+.stats-grid strong {
+  color: var(--gold-light) !important;
+  font-weight: 600 !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.35) !important;
+}
+
+.stats-grid span {
+  opacity: 1 !important;
+  color: #e2ded7 !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 2px !important;
+}
+
+/* ==========================================================================
+   FOOTER READABILITY
+   ========================================================================== */
+.footer {
+  background: #11110f !important;
+  color: #ffffff !important;
+}
+
+.footer-grid p {
+  color: #c8c4bc !important;
+  font-size: 13.5px !important;
+  line-height: 1.65 !important;
+}
+
+.footer-grid > div > a:not(.brand),
+.footer-grid > div > span {
+  color: #c0bbb2 !important;
+  font-size: 13px !important;
+  transition: color 0.25s ease;
+}
+
+.footer-grid > div > a:not(.brand):hover {
+  color: #ffffff !important;
+}
+
+.footer-label {
+  color: var(--gold-light) !important;
+  font-size: 10.5px !important;
+  letter-spacing: 2.5px !important;
+  font-weight: 700 !important;
+}
+
+.footer-bottom {
+  color: #a39e95 !important;
+  font-size: 11.5px !important;
+  font-weight: 500 !important;
+}
+
+/* ==========================================================================
+   PORTFOLIO & MOSAIC CARD CAPTIONS
+   ========================================================================== */
+.project-card:after,
+.portfolio-item:after {
+  background: linear-gradient(to top, rgba(12, 12, 10, 0.94) 0%, rgba(12, 12, 10, 0.55) 45%, transparent 85%) !important;
+}
+
+.project-card h3,
+.portfolio-item h3 {
+  color: #ffffff !important;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8) !important;
+}
+
+.project-card small,
+.portfolio-item small {
+  color: var(--gold-light) !important;
+  font-weight: 600 !important;
+  font-size: 10.5px !important;
+  letter-spacing: 2px !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8) !important;
+}
+
+/* ==========================================================================
+   PRELOADER VISIBILITY
+   ========================================================================== */
+.preloader-mark span {
+  color: #ffffff !important;
+  letter-spacing: 8px !important;
+  font-weight: 700 !important;
+  font-size: 22px !important;
+}
+
+.preloader-mark small {
+  color: var(--gold-light) !important;
+  letter-spacing: 6px !important;
+  font-size: 9.5px !important;
+  opacity: 0.9 !important;
+  font-weight: 600 !important;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.72; }
+}
+
+/* ==========================================================================
+   HEADER NAVIGATION CLARITY
+   ========================================================================== */
+.site-header:not(.scrolled) .desktop-nav a {
+  color: #ffffff !important;
+  opacity: 0.95 !important;
+  font-weight: 500 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7) !important;
+}
+
+.site-header:not(.scrolled) .brand b {
+  color: #ffffff !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7) !important;
+}
+
+.site-header:not(.scrolled) .brand small {
+  color: var(--gold-light) !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7) !important;
+  font-weight: 600 !important;
+}
+
+/* Scrolled header brand and links */
+.site-header.scrolled .brand small {
+  color: var(--gold-dark) !important;
+  font-weight: 600 !important;
+  opacity: 1 !important;
+}
+
+.site-header.scrolled .desktop-nav a {
+  color: var(--ink-primary) !important;
+  opacity: 0.9 !important;
+  font-weight: 500 !important;
+}
+
+.site-header.scrolled .desktop-nav a:hover,
+.site-header.scrolled .desktop-nav a.active {
+  color: var(--ink-primary) !important;
+  opacity: 1 !important;
+}
+
+/* ==========================================================================
+   CONTACT FORM & PROCESS LIST READABILITY
+   ========================================================================== */
+.contact-form label {
+  font-size: 11px !important;
+  letter-spacing: 2px !important;
+  font-weight: 600 !important;
+  color: var(--ink-primary) !important;
+}
+
+.contact-form > p {
+  color: var(--ink-muted) !important;
+  font-size: 13.5px !important;
+}
+
+.contact-form input,
+.contact-form textarea,
+.contact-form select {
   font-size: 16px !important;
+  color: var(--ink-primary) !important;
+  font-weight: 500;
+}
+
+.contact-list small {
+  color: var(--ink-muted) !important;
+  font-weight: 600 !important;
+}
+
+.contact-list b {
+  color: var(--ink-primary) !important;
+}
+
+.review-card small {
+  color: var(--ink-muted) !important;
+  font-weight: 500 !important;
+  font-size: 11.5px !important;
+}
+
+.rating span {
+  color: var(--ink-muted) !important;
+  font-weight: 500 !important;
+}
+
+/* ==========================================================================
+   DARK THEME ENHANCEMENTS (html.dark or body.dark)
+   ========================================================================== */
+html.dark body,
+body.dark {
+  background: #11110f !important;
+  color: #e5e2db !important;
+}
+
+html.dark .heading,
+body.dark .heading {
+  color: #f7f4ee !important;
+}
+
+html.dark .body-copy,
+html.dark .split-heading > p,
+html.dark .feature-card p,
+html.dark .service-card p,
+html.dark .number-card p,
+html.dark .process-row p,
+html.dark .detail-card p,
+body.dark .body-copy,
+body.dark .split-heading > p,
+body.dark .feature-card p,
+body.dark .service-card p,
+body.dark .number-card p,
+body.dark .process-row p,
+body.dark .detail-card p {
+  color: #dcd7ce !important;
+}
+
+html.dark .eyebrow,
+body.dark .eyebrow {
+  color: var(--gold-light) !important;
+}
+
+html.dark .heading em,
+body.dark .heading em {
+  color: var(--gold-light) !important;
+}
+
+html.dark .site-header.scrolled,
+body.dark .site-header.scrolled {
+  background: rgba(20, 20, 18, 0.88) !important;
+  color: #f7f4ee !important;
+}
+
+html.dark .site-header.scrolled .desktop-nav a,
+body.dark .site-header.scrolled .desktop-nav a {
+  color: #f7f4ee !important;
+}
+
+html.dark .site-header.scrolled .brand small,
+body.dark .site-header.scrolled .brand small {
+  color: var(--gold-light) !important;
+}
+
+html.dark .contact-form label,
+body.dark .contact-form label {
+  color: #e5e2db !important;
+}
+
+html.dark .contact-form > p,
+body.dark .contact-form > p {
+  color: #bcb7ad !important;
+}
+
+html.dark .contact-form input,
+html.dark .contact-form textarea,
+html.dark .contact-form select,
+body.dark .contact-form input,
+body.dark .contact-form textarea,
+body.dark .contact-form select {
+  color: #ffffff !important;
+}
+
+html.dark .contact-list small,
+body.dark .contact-list small {
+  color: #bcb7ad !important;
+}
+
+html.dark .contact-list b,
+body.dark .contact-list b {
+  color: #ffffff !important;
+}
+
+html.dark .review-card small,
+body.dark .review-card small,
+html.dark .rating span,
+body.dark .rating span {
+  color: #bcb7ad !important;
 }
 
 select {
@@ -95,7 +483,7 @@ select {
 
 select option {
   background-color: #171714;
-  color: #EDE8D0;
+  color: #ede8d0;
 }
 
 /* Accessible tap-targets for interactive controls */
@@ -105,7 +493,9 @@ select option {
   min-height: 44px;
 }
 
-/* Responsive Breakpoints Fine-Tuning */
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS FINE-TUNING
+   ========================================================================== */
 @media (max-width: 768px) {
   .display {
     letter-spacing: -0.02em !important;

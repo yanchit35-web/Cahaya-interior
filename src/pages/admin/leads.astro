@@ -205,6 +205,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                 <button class="btn-icon view-lead-btn" data-id="${lead.id}" title="Lihat Detail Pesan">
                   <i class="ri-eye-line"></i>
                 </button>
+                <button class="btn-icon delete-lead-btn" data-id="${lead.id}" title="Hapus Lead" style="color:#f87171;">
+                  <i class="ri-delete-bin-line"></i>
+                </button>
               </div>
             </td>
           </tr>
@@ -238,6 +241,22 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           const id = btn.getAttribute('data-id');
           const lead = allLeads.find((l) => l.id === id);
           if (lead) showLeadModal(lead);
+        });
+      });
+
+      // Delete lead
+      document.querySelectorAll('.delete-lead-btn').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-id');
+          if (!id || !confirm('Yakin ingin menghapus data calon klien ini?')) return;
+          const { error } = await supabase.from('leads').delete().eq('id', id);
+          if (error) {
+            window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: 'Gagal menghapus: ' + error.message, type: 'error' } }));
+            return;
+          }
+          allLeads = allLeads.filter((l) => l.id !== id);
+          renderLeads();
+          window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: 'Data calon klien berhasil dihapus', type: 'success' } }));
         });
       });
     }

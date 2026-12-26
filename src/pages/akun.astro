@@ -128,6 +128,20 @@ if (!cleanWa) cleanWa = '6283895811375';
           </a>
         </div>
 
+        <!-- Global Summary Bar across all Client Tabs -->
+        <div id="clientGlobalSummaryBar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;margin-bottom:18px;border-radius:12px;background:rgba(181,139,85,0.08);border:1px solid rgba(181,139,85,0.22);font-size:12.5px;">
+          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
+            <strong style="color:var(--gold-light);display:inline-flex;align-items:center;gap:6px;"><i class="ri-dashboard-3-line"></i> Ringkasan Akun:</strong>
+            <span>Berjalan: <strong id="cGsActive">0</strong></span>
+            <span>Selesai: <strong id="cGsDone" style="color:#34d399;">0</strong></span>
+            <span>Sudah Dibayar: <strong id="cGsPaid" style="color:#34d399;">Rp 0</strong></span>
+            <span>Sisa: <strong id="cGsRem" style="color:#fbbf24;">Rp 0</strong></span>
+          </div>
+          <button type="button" class="btn-admin btn-admin-secondary client-goto-tab" data-goto="ringkasan" style="font-size:11.5px;padding:4px 10px;">
+            <i class="ri-home-smile-line"></i> Buka Ringkasan
+          </button>
+        </div>
+
         <!-- TAB 1: RINGKASAN -->
         <section class="client-tab-panel active" id="tab-ringkasan">
           <div class="kpi-grid" style="margin-bottom: 24px;">
@@ -739,6 +753,11 @@ if (!cleanWa) cleanWa = '6283895811375';
       setTxt('statTotalPaid', fmtRp(totalPaid));
       setTxt('statTotalRemaining', fmtRp(totalRemaining));
 
+      setTxt('cGsActive', String(activeProjects.length));
+      setTxt('cGsDone', String(doneProjects.length));
+      setTxt('cGsPaid', fmtRp(totalPaid));
+      setTxt('cGsRem', fmtRp(totalRemaining));
+
       updateClientBadges();
 
       setTxt('txSummaryPrice', fmtRp(totalFinalPrice));
@@ -874,7 +893,12 @@ if (!cleanWa) cleanWa = '6283895811375';
                   <i class="ri-building-4-line" style="color: var(--gold-primary);"></i>
                   <span>${p.judul_proyek}</span>
                 </div>
-                <span class="badge-admin badge-dihubungi">${p.persentase_progres}% Selesai</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="badge-admin badge-dihubungi">${p.persentase_progres}% Selesai</span>
+                  <button type="button" class="btn-icon delete-my-proj-btn" data-id="${p.id}" title="Hapus Proyek" style="color:#f87171;">
+                    <i class="ri-delete-bin-line"></i>
+                  </button>
+                </div>
               </div>
 
               <div style="padding: 22px; display: flex; flex-direction: column; gap: 20px;">
@@ -1174,6 +1198,20 @@ if (!cleanWa) cleanWa = '6283895811375';
         })
       );
 
+      // Client deletes their own project
+      container.querySelectorAll('.delete-my-proj-btn').forEach((btn) =>
+        btn.addEventListener('click', async () => {
+          const id = (btn as HTMLElement).dataset.id;
+          if (!id || !confirm('Yakin ingin menghapus proyek ini?')) return;
+          const { error } = await (supabase as any).from('client_projects').delete().eq('id', id);
+          if (error) {
+            alert('Gagal menghapus proyek: ' + error.message);
+          } else {
+            await loadPortalData();
+          }
+        })
+      );
+
       // Client submits or updates shipping & installation address
       container.querySelectorAll('.client-address-form').forEach((form) =>
         form.addEventListener('submit', async (e) => {
@@ -1296,12 +1334,32 @@ if (!cleanWa) cleanWa = '6283895811375';
               <td><strong style="color:#34d399;">${fmtRp(Number(t.jumlah))}</strong></td>
               <td><span class="badge-admin ${st.cls}">${st.label}</span></td>
               <td>
-                ${t.bukti_url ? `<a href="${t.bukti_url}" target="_blank" rel="noopener noreferrer" style="color:var(--gold-light);font-size:12px;">Lihat Bukti</a>` : '<span style="color:var(--text-dim);font-size:12px;">-</span>'}
+                <div style="display:flex;align-items:center;gap:8px;">
+                  ${t.bukti_url ? `<a href="${t.bukti_url}" target="_blank" rel="noopener noreferrer" style="color:var(--gold-light);font-size:12px;">Lihat Bukti</a>` : '<span style="color:var(--text-dim);font-size:12px;">-</span>'}
+                  ${
+                    t.status_pembayaran === 'menunggu_pembayaran' || t.status_pembayaran === 'dibatalkan'
+                      ? `<button type="button" class="btn-icon delete-my-tx-btn" data-id="${t.id}" title="Hapus Tagihan" style="color:#f87171;"><i class="ri-delete-bin-line"></i></button>`
+                      : ''
+                  }
+                </div>
               </td>
             </tr>
           `;
         })
         .join('');
+
+      tbody.querySelectorAll('.delete-my-tx-btn').forEach((btn) =>
+        btn.addEventListener('click', async () => {
+          const id = (btn as HTMLElement).dataset.id;
+          if (!id || !confirm('Yakin ingin menghapus tagihan ini?')) return;
+          const { error } = await (supabase as any).from('client_transactions').delete().eq('id', id);
+          if (error) {
+            alert('Gagal menghapus tagihan: ' + error.message);
+          } else {
+            await loadPortalData();
+          }
+        })
+      );
     }
 
     // Payment Modal Logic (Client approves & pays Admin-issued bill)
@@ -1455,10 +1513,13 @@ if (!cleanWa) cleanWa = '6283895811375';
           </div>
           ${lead.message ? `<p style="margin:10px 0 0;font-size:13px;color:rgba(245,243,238,0.82);line-height:1.55;">${lead.message}</p>` : ''}
           ${stepperHtml}
-          <div style="margin-top:12px;display:flex;justify-content:flex-end;">
+          <div style="margin-top:12px;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
             <a class="btn-admin btn-admin-wa" href="https://wa.me/${studioWa}?text=${waText}" target="_blank" rel="noopener noreferrer" style="padding:6px 12px;font-size:12px;text-decoration:none;">
               <i class="ri-whatsapp-line"></i> Follow-up WhatsApp
             </a>
+            <button type="button" class="btn-admin btn-admin-secondary delete-my-lead-btn" data-id="${lead.id}" style="padding:6px 12px;font-size:12px;color:#f87171;">
+              <i class="ri-delete-bin-line"></i> Hapus
+            </button>
           </div>
         </div>
       `;
@@ -1472,6 +1533,18 @@ if (!cleanWa) cleanWa = '6283895811375';
         listEl.innerHTML = `<div style="text-align:center;padding:32px 12px;color:var(--text-muted);"><p>Belum ada data konsultasi pada status ini.</p></div>`;
       } else {
         listEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">${filtered.map(renderLeadCard).join('')}</div>`;
+        listEl.querySelectorAll('.delete-my-lead-btn').forEach((btn) =>
+          btn.addEventListener('click', async () => {
+            const id = (btn as HTMLElement).dataset.id;
+            if (!id || !confirm('Yakin ingin menghapus riwayat konsultasi ini?')) return;
+            const { error } = await (supabase as any).from('leads').delete().eq('id', id);
+            if (error) {
+              alert('Gagal menghapus konsultasi: ' + error.message);
+            } else {
+              await loadPortalData();
+            }
+          })
+        );
       }
     }
 

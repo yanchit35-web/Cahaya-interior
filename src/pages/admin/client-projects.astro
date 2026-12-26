@@ -353,6 +353,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               <div style="display:flex;gap:8px;">
                 <button class="btn-icon edit-cp" data-id="${p.id}" title="Edit Progres, Harga & Kirim Contoh Desain"><i class="ri-edit-line"></i></button>
                 <a class="btn-icon" href="/admin/transactions" title="Kelola Tagihan & Transaksi" style="text-decoration:none;"><i class="ri-bank-card-line"></i></a>
+                <button class="btn-icon delete-cp" data-id="${p.id}" title="Hapus Proyek Klien" style="color:#f87171;"><i class="ri-delete-bin-line"></i></button>
               </div>
             </td>
           </tr>
@@ -381,6 +382,20 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
     tbody.querySelectorAll('.edit-cp').forEach((b) =>
       b.addEventListener('click', () => openCpModal(projectsList.find((x) => x.id === (b as HTMLElement).dataset.id)))
+    );
+
+    tbody.querySelectorAll('.delete-cp').forEach((b) =>
+      b.addEventListener('click', async () => {
+        const id = (b as HTMLElement).dataset.id;
+        if (!id || !confirm('Yakin ingin menghapus proyek klien ini?')) return;
+        const { error } = await (supabase as any).from('client_projects').delete().eq('id', id);
+        if (error) {
+          toast('Gagal menghapus proyek: ' + error.message, 'error');
+          return;
+        }
+        toast('Proyek klien berhasil dihapus');
+        await loadAll();
+      })
     );
   }
 

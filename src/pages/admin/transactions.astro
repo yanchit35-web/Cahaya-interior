@@ -494,6 +494,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                        <button type="button" class="btn-admin btn-admin-secondary reject-tx-btn" data-id="${t.id}" style="padding:4px 8px;font-size:11px;">Tolak</button>`
                     : ''
                 }
+                <button type="button" class="btn-icon delete-tx-btn" data-id="${t.id}" title="Hapus Transaksi" style="color:#f87171;"><i class="ri-delete-bin-line"></i></button>
               </div>
               ${t.catatan_penolakan ? `<div style="font-size:11px;color:#fca5a5;margin-top:4px;">Ditolak: ${t.catatan_penolakan}</div>` : ''}
             </td>
@@ -529,6 +530,20 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           `${owner?.full_name || 'Klien'} · ${tx.termin} (${fmtRp(Number(tx.jumlah))})`;
         (document.getElementById('rejectTxReason') as HTMLTextAreaElement).value = '';
         document.getElementById('rejectTxModal')?.classList.add('open');
+      })
+    );
+
+    tbody.querySelectorAll('.delete-tx-btn').forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        const txId = (btn as HTMLElement).dataset.id;
+        if (!txId || !confirm('Yakin ingin menghapus transaksi / tagihan ini?')) return;
+        const { error } = await (supabase as any).from('client_transactions').delete().eq('id', txId);
+        if (error) {
+          toast('Gagal menghapus transaksi: ' + error.message, 'error');
+          return;
+        }
+        toast('Transaksi berhasil dihapus');
+        await loadAll();
       })
     );
   }

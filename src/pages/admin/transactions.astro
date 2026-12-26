@@ -1,0 +1,277 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Transaksi & Pembayaran" active="transactions">
+  <div class="admin-panel">
+    <div class="admin-panel-header">
+      <div class="admin-panel-title">
+        <i class="ri-bank-card-line" style="color: var(--gold-primary);"></i>
+        <span>Tagihan DP/Termin &amp; Verifikasi Pembayaran Klien</span>
+      </div>
+      <button class="btn-admin btn-admin-primary" id="openNewBillBtn">
+        <i class="ri-bill-line"></i>
+        <span>Kirim Tagihan DP / Termin</span>
+      </button>
+    </div>
+
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Kode &amp; Tanggal</th>
+            <th>Klien &amp; Proyek</th>
+            <th>Termin &amp; No. Rekening</th>
+            <th>Nominal</th>
+            <th>Bukti</th>
+            <th>Status &amp; Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="allTxTbody">
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+              Memuat data transaksi klien...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL KIRIM TAGIHAN DP / TERMIN -->
+  <div class="admin-modal-backdrop" id="txModal">
+    <div class="admin-modal" style="max-width: 580px;">
+      <div class="admin-modal-header">
+        <h3 style="font-size: 16px; font-weight: 600;">Kirim Tagihan DP / Termin ke Klien</h3>
+        <button class="btn-icon" id="closeTxModal"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="txForm">
+        <div class="admin-modal-body">
+          <div id="txSummaryBar" style="padding: 12px 14px; border-radius: 10px; background: rgba(181,139,85,0.12); border: 1px solid rgba(181,139,85,0.3); margin-bottom: 16px; font-size: 13px;"></div>
+
+          <div class="admin-form-group">
+            <label for="txProjectId">Pilih Proyek Klien *</label>
+            <select id="txProjectId" class="admin-select" required></select>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="admin-form-group">
+              <label for="txTermin">Termin / Tahap Bayar *</label>
+              <input type="text" id="txTermin" class="admin-input" placeholder="Contoh: DP 30% / Pelunasan" required />
+            </div>
+            <div class="admin-form-group">
+              <label for="txAmount">Nominal Tagihan (Rp) *</label>
+              <input type="number" id="txAmount" class="admin-input" min="1000" step="10000" placeholder="3500000" required />
+            </div>
+          </div>
+          <div class="admin-form-group">
+            <label for="txRekening">No. Rekening Tujuan / Instruksi Transfer *</label>
+            <input type="text" id="txRekening" class="admin-input" placeholder="Contoh: BCA 1234567890 a.n. Cahaya Interior" required />
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="admin-form-group">
+              <label for="txMethod">Metode Pembayaran *</label>
+              <select id="txMethod" class="admin-select">
+                <option value="Transfer Bank">Transfer Bank</option>
+                <option value="QRIS">QRIS</option>
+                <option value="Tunai">Tunai</option>
+              </select>
+            </div>
+            <div class="admin-form-group">
+              <label for="txStatus">Status Awal *</label>
+              <select id="txStatus" class="admin-select">
+                <option value="menunggu_pembayaran">Menunggu Pembayaran Klien</option>
+                <option value="lunas">Sudah Lunas (Catat Langsung)</option>
+              </select>
+            </div>
+          </div>
+          <div class="admin-form-group">
+            <label for="txNote">Catatan untuk Klien</label>
+            <input type="text" id="txNote" class="admin-input" placeholder="Contoh: Mohon transfer sesuai nominal untuk memulai produksi" />
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-admin btn-admin-outline" id="cancelTxModal">Batal</button>
+          <button type="submit" class="btn-admin btn-admin-primary" id="saveTxBtn">
+            <i class="ri-send-plane-line"></i> Kirim Tagihan
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { supabase } from '../../lib/supabase';
+
+  let profilesList: any[] = [];
+  let projectsList: any[] = [];
+  let txList: any[] = [];
+
+  const fmtRp = (v: number) =>
+    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v);
+
+  function toast(msg: string, type: 'success' | 'error' = 'success') {
+    window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: msg, type } }));
+  }
+
+  async function loadAll() {
+    const [profRes, projRes, txRes] = await Promise.all([
+      (supabase as any).from('profiles').select('id, full_name, role'),
+      (supabase as any).from('client_projects').select('*').order('created_at', { ascending: false }),
+      (supabase as any).from('client_transactions').select('*').order('tanggal_bayar', { ascending: false }),
+    ]);
+
+    profilesList = profRes.data || [];
+    projectsList = projRes.data || [];
+    txList = txRes.data || [];
+
+    renderTransactions();
+  }
+
+  function renderTransactions() {
+    const tbody = document.getElementById('allTxTbody');
+    if (!tbody) return;
+
+    if (!txList.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">Belum ada tagihan atau transaksi pembayaran klien.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = txList
+      .map((t) => {
+        const proj = projectsList.find((p) => p.id === t.project_id);
+        const owner = profilesList.find((u) => u.id === t.user_id);
+        const date = new Date(t.tanggal_bayar).toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+        const badgeCls =
+          t.status_pembayaran === 'lunas'
+            ? 'badge-deal'
+            : t.status_pembayaran === 'menunggu_verifikasi'
+            ? 'badge-baru'
+            : t.status_pembayaran === 'menunggu_pembayaran'
+            ? 'badge-dihubungi'
+            : 'badge-batal';
+
+        return `
+          <tr>
+            <td>
+              <code style="color:var(--gold-light);">${t.kode_transaksi}</code>
+              <div style="font-size:11.5px;color:var(--text-muted);">${date}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;">${owner?.full_name || 'Klien'}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${proj?.judul_proyek || 'Proyek Interior'}</div>
+            </td>
+            <td>
+              <div>${t.termin}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);">${t.rekening_tujuan || t.metode_pembayaran}</div>
+            </td>
+            <td><strong style="color:#34d399;">${fmtRp(Number(t.jumlah))}</strong></td>
+            <td>
+              ${t.bukti_url ? `<a href="${t.bukti_url}" target="_blank" rel="noopener noreferrer" style="color:var(--gold-light);font-size:12px;">Lihat Bukti</a>` : '<span style="color:var(--text-dim);font-size:12px;">-</span>'}
+            </td>
+            <td>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="badge-admin ${badgeCls}">${t.status_pembayaran}</span>
+                ${
+                  t.status_pembayaran === 'menunggu_verifikasi'
+                    ? `<button type="button" class="btn-admin btn-admin-primary verify-tx-btn" data-id="${t.id}" data-status="lunas" style="padding:4px 8px;font-size:11px;">Verifikasi</button>
+                       <button type="button" class="btn-admin btn-admin-secondary verify-tx-btn" data-id="${t.id}" data-status="dibatalkan" style="padding:4px 8px;font-size:11px;">Tolak</button>`
+                    : ''
+                }
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    tbody.querySelectorAll('.verify-tx-btn').forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        const txId = (btn as HTMLElement).dataset.id;
+        const nextStatus = (btn as HTMLElement).dataset.status;
+        const { error } = await (supabase as any)
+          .from('client_transactions')
+          .update({ status_pembayaran: nextStatus })
+          .eq('id', txId);
+        if (error) {
+          toast(error.message, 'error');
+          return;
+        }
+        toast(nextStatus === 'lunas' ? 'Pembayaran diverifikasi lunas!' : 'Pembayaran ditolak.');
+        await loadAll();
+      })
+    );
+  }
+
+  const txModal = document.getElementById('txModal');
+  const txForm = document.getElementById('txForm') as HTMLFormElement | null;
+  const projSelect = document.getElementById('txProjectId') as HTMLSelectElement | null;
+
+  function updateSummaryBar(projId: string) {
+    const proj = projectsList.find((p) => p.id === projId);
+    const bar = document.getElementById('txSummaryBar');
+    if (!proj || !bar) return;
+    const paid = txList
+      .filter((t) => t.project_id === proj.id && t.status_pembayaran === 'lunas')
+      .reduce((s, t) => s + Number(t.jumlah || 0), 0);
+    const price = Number(proj.harga_akhir || 0);
+    const rem = Math.max(0, price - paid);
+    bar.innerHTML = `Harga Akhir: <strong>${fmtRp(price)}</strong> · Terbayar: <strong style="color:#34d399;">${fmtRp(paid)}</strong> · Sisa: <strong style="color:#fbbf24;">${fmtRp(rem)}</strong>`;
+  }
+
+  document.getElementById('openNewBillBtn')?.addEventListener('click', () => {
+    if (!projectsList.length) {
+      toast('Buat proyek klien terlebih dahulu di menu Proyek & Desain Klien.', 'error');
+      return;
+    }
+    if (projSelect) {
+      projSelect.innerHTML = projectsList
+        .map((p) => {
+          const owner = profilesList.find((u) => u.id === p.user_id);
+          return `<option value="${p.id}">${p.judul_proyek} (${owner?.full_name || 'Klien'})</option>`;
+        })
+        .join('');
+      updateSummaryBar(projSelect.value);
+    }
+    txModal?.classList.add('open');
+  });
+
+  projSelect?.addEventListener('change', (e) => updateSummaryBar((e.target as HTMLSelectElement).value));
+  document.getElementById('closeTxModal')?.addEventListener('click', () => txModal?.classList.remove('open'));
+  document.getElementById('cancelTxModal')?.addEventListener('click', () => txModal?.classList.remove('open'));
+
+  txForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const projId = projSelect?.value || '';
+    const proj = projectsList.find((p) => p.id === projId);
+    if (!proj) return;
+
+    const code = 'INV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
+    const payload = {
+      project_id: projId,
+      user_id: proj.user_id,
+      kode_transaksi: code,
+      termin: (document.getElementById('txTermin') as HTMLInputElement).value.trim(),
+      jumlah: Number((document.getElementById('txAmount') as HTMLInputElement).value),
+      rekening_tujuan: (document.getElementById('txRekening') as HTMLInputElement).value.trim(),
+      metode_pembayaran: (document.getElementById('txMethod') as HTMLSelectElement).value,
+      status_pembayaran: (document.getElementById('txStatus') as HTMLSelectElement).value,
+      catatan: (document.getElementById('txNote') as HTMLInputElement).value.trim() || null,
+    };
+
+    const { error } = await (supabase as any).from('client_transactions').insert([payload]);
+    if (error) {
+      toast(error.message, 'error');
+      return;
+    }
+    toast('Tagihan DP / Termin berhasil dikirim ke akun klien!');
+    txForm.reset();
+    txModal?.classList.remove('open');
+    await loadAll();
+  });
+
+  loadAll();
+</script>

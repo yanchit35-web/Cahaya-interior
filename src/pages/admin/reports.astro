@@ -1,0 +1,272 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Laporan Bisnis & Proyek" active="reports">
+  <!-- Action Bar -->
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;" class="no-print">
+    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+      <label for="reportMonthFilter" style="font-size: 13px; color: var(--text-muted);">Periode:</label>
+      <input type="month" id="reportMonthFilter" class="admin-input" style="width: auto; padding: 7px 12px;" />
+      <button type="button" class="btn-admin btn-admin-secondary" id="resetMonthFilter">Semua Periode</button>
+    </div>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+      <button type="button" class="btn-admin btn-admin-secondary" id="exportCsvBtn">
+        <i class="ri-file-excel-2-line"></i>
+        <span>Export CSV</span>
+      </button>
+      <button type="button" class="btn-admin btn-admin-primary" id="printReportBtn">
+        <i class="ri-printer-line"></i>
+        <span>Cetak / Simpan PDF</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Summary KPIs -->
+  <div class="admin-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 24px;">
+    <div class="admin-kpi-card">
+      <div class="kpi-label">Total Proyek Klien</div>
+      <div class="kpi-value" id="repTotalProjects">0</div>
+      <div class="kpi-sub" id="repDoneProjects">0 selesai</div>
+    </div>
+    <div class="admin-kpi-card">
+      <div class="kpi-label">Total Nilai Kontrak</div>
+      <div class="kpi-value" id="repTotalContract" style="font-size: 21px; color: var(--gold-light);">Rp 0</div>
+      <div class="kpi-sub">Keputusan harga akhir</div>
+    </div>
+    <div class="admin-kpi-card">
+      <div class="kpi-label">Total Pemasukan Lunas</div>
+      <div class="kpi-value" id="repTotalPaid" style="font-size: 21px; color: #34d399;">Rp 0</div>
+      <div class="kpi-sub">Terverifikasi lunas</div>
+    </div>
+    <div class="admin-kpi-card">
+      <div class="kpi-label">Sisa Piutang</div>
+      <div class="kpi-value" id="repTotalRemaining" style="font-size: 21px; color: #fbbf24;">Rp 0</div>
+      <div class="kpi-sub">Belum dilunasi</div>
+    </div>
+    <div class="admin-kpi-card">
+      <div class="kpi-label">Total Leads &amp; Deal</div>
+      <div class="kpi-value" id="repTotalLeads">0</div>
+      <div class="kpi-sub" id="repDealRate">0 deal (0%)</div>
+    </div>
+  </div>
+
+  <!-- Laporan Proyek Klien -->
+  <div class="admin-panel" style="margin-bottom: 24px;">
+    <div class="admin-panel-header">
+      <div class="admin-panel-title">
+        <i class="ri-building-4-line" style="color: var(--gold-primary);"></i>
+        <span>Laporan Rekapitulasi Proyek &amp; Pembayaran Klien</span>
+      </div>
+    </div>
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Proyek &amp; Klien</th>
+            <th>Tahap</th>
+            <th>Progres</th>
+            <th>Harga Akhir</th>
+            <th>Terbayar</th>
+            <th>Sisa</th>
+          </tr>
+        </thead>
+        <tbody id="repProjectsTbody">
+          <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">Memuat laporan...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Laporan Transaksi -->
+  <div class="admin-panel">
+    <div class="admin-panel-header">
+      <div class="admin-panel-title">
+        <i class="ri-receipt-line" style="color: var(--gold-primary);"></i>
+        <span>Laporan Rincian Transaksi Masuk</span>
+      </div>
+    </div>
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Kode</th>
+            <th>Tanggal</th>
+            <th>Klien &amp; Proyek</th>
+            <th>Termin</th>
+            <th>Nominal</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody id="repTxTbody">
+          <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">Memuat transaksi...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { supabase } from '../../lib/supabase';
+
+  let profiles: any[] = [];
+  let projects: any[] = [];
+  let txs: any[] = [];
+  let leads: any[] = [];
+  let selectedMonth = '';
+
+  const fmtRp = (v: number) =>
+    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v);
+
+  async function loadReports() {
+    const [pRes, projRes, txRes, lRes] = await Promise.all([
+      (supabase as any).from('profiles').select('id, full_name'),
+      (supabase as any).from('client_projects').select('*').order('created_at', { ascending: false }),
+      (supabase as any).from('client_transactions').select('*').order('tanggal_bayar', { ascending: false }),
+      supabase.from('leads').select('id, status, created_at'),
+    ]);
+
+    profiles = pRes.data || [];
+    projects = projRes.data || [];
+    txs = txRes.data || [];
+    leads = lRes.data || [];
+
+    renderReport();
+  }
+
+  function matchMonth(iso?: string) {
+    if (!selectedMonth) return true;
+    return String(iso || '').slice(0, 7) === selectedMonth;
+  }
+
+  function renderReport() {
+    const fProjects = projects.filter((p) => matchMonth(p.created_at));
+    const fTxs = txs.filter((t) => matchMonth(t.tanggal_bayar));
+    const fLeads = leads.filter((l) => matchMonth(l.created_at));
+
+    const doneCount = fProjects.filter((p) => p.tahap_pengerjaan === 'selesai' || p.persentase_progres >= 100).length;
+    const totalContract = fProjects.reduce((s, p) => s + Number(p.harga_akhir || 0), 0);
+    const totalPaid = fTxs.filter((t) => t.status_pembayaran === 'lunas').reduce((s, t) => s + Number(t.jumlah || 0), 0);
+    const totalRem = Math.max(0, totalContract - totalPaid);
+    const dealCount = fLeads.filter((l) => l.status === 'deal').length;
+    const dealRate = fLeads.length ? Math.round((dealCount / fLeads.length) * 100) : 0;
+
+    const setT = (id: string, val: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+
+    setT('repTotalProjects', String(fProjects.length));
+    setT('repDoneProjects', `${doneCount} selesai`);
+    setT('repTotalContract', fmtRp(totalContract));
+    setT('repTotalPaid', fmtRp(totalPaid));
+    setT('repTotalRemaining', fmtRp(totalRem));
+    setT('repTotalLeads', String(fLeads.length));
+    setT('repDealRate', `${dealCount} deal (${dealRate}%)`);
+
+    const pBody = document.getElementById('repProjectsTbody');
+    if (pBody) {
+      pBody.innerHTML = fProjects.length
+        ? fProjects
+            .map((p) => {
+              const owner = profiles.find((u) => u.id === p.user_id);
+              const paid = txs
+                .filter((t) => t.project_id === p.id && t.status_pembayaran === 'lunas')
+                .reduce((s, t) => s + Number(t.jumlah || 0), 0);
+              const price = Number(p.harga_akhir || 0);
+              const rem = Math.max(0, price - paid);
+              return `
+                <tr>
+                  <td><strong>${p.judul_proyek}</strong><div style="font-size:11.5px;color:var(--text-muted);">${owner?.full_name || 'Klien'}</div></td>
+                  <td>${p.tahap_pengerjaan}</td>
+                  <td>${p.persentase_progres}%</td>
+                  <td>${fmtRp(price)}</td>
+                  <td style="color:#34d399;">${fmtRp(paid)}</td>
+                  <td style="color:#fbbf24;">${fmtRp(rem)}</td>
+                </tr>`;
+            })
+            .join('')
+        : '<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada data proyek pada periode ini.</td></tr>';
+    }
+
+    const tBody = document.getElementById('repTxTbody');
+    if (tBody) {
+      tBody.innerHTML = fTxs.length
+        ? fTxs
+            .map((t) => {
+              const owner = profiles.find((u) => u.id === t.user_id);
+              const proj = projects.find((p) => p.id === t.project_id);
+              return `
+                <tr>
+                  <td><code>${t.kode_transaksi}</code></td>
+                  <td>${new Date(t.tanggal_bayar).toLocaleDateString('id-ID')}</td>
+                  <td><strong>${owner?.full_name || 'Klien'}</strong><div style="font-size:11.5px;color:var(--text-muted);">${proj?.judul_proyek || '-'}</div></td>
+                  <td>${t.termin}</td>
+                  <td style="color:#34d399;">${fmtRp(Number(t.jumlah))}</td>
+                  <td>${t.status_pembayaran}</td>
+                </tr>`;
+            })
+            .join('')
+        : '<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada transaksi pada periode ini.</td></tr>';
+    }
+  }
+
+  document.getElementById('reportMonthFilter')?.addEventListener('change', (e) => {
+    selectedMonth = (e.target as HTMLInputElement).value;
+    renderReport();
+  });
+
+  document.getElementById('resetMonthFilter')?.addEventListener('click', () => {
+    selectedMonth = '';
+    const inp = document.getElementById('reportMonthFilter') as HTMLInputElement | null;
+    if (inp) inp.value = '';
+    renderReport();
+  });
+
+  document.getElementById('printReportBtn')?.addEventListener('click', () => window.print());
+
+  document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
+    const rows = [
+      ['Kode', 'Tanggal', 'Klien', 'Proyek', 'Termin', 'Nominal', 'Status'],
+      ...txs
+        .filter((t) => matchMonth(t.tanggal_bayar))
+        .map((t) => {
+          const owner = profiles.find((u) => u.id === t.user_id);
+          const proj = projects.find((p) => p.id === t.project_id);
+          return [
+            t.kode_transaksi,
+            new Date(t.tanggal_bayar).toISOString().slice(0, 10),
+            owner?.full_name || 'Klien',
+            proj?.judul_proyek || '-',
+            t.termin,
+            String(t.jumlah),
+            t.status_pembayaran,
+          ];
+        }),
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `laporan-cahaya-interior-${selectedMonth || 'semua'}.csv`;
+    a.click();
+  });
+
+  loadReports();
+</script>
+
+<style>
+  @media print {
+    .admin-sidebar,
+    .admin-topbar,
+    .no-print {
+      display: none !important;
+    }
+    .admin-main {
+      margin-left: 0 !important;
+    }
+    body.admin-body {
+      background: #fff !important;
+      color: #000 !important;
+    }
+  }
+</style>

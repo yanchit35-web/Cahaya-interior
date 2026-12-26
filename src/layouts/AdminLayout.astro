@@ -4,7 +4,7 @@ import AdminToaster from '../components/AdminToaster';
 
 interface Props {
   title?: string;
-  active?: 'dashboard' | 'client-projects' | 'transactions' | 'leads' | 'estimator' | 'projects' | 'services' | 'testimonials' | 'settings';
+  active?: 'dashboard' | 'client-projects' | 'transactions' | 'leads' | 'reports' | 'estimator' | 'projects' | 'services' | 'testimonials' | 'settings';
 }
 
 const { title = "Admin Studio", active = 'dashboard' } = Astro.props;
@@ -12,8 +12,9 @@ const { title = "Admin Studio", active = 'dashboard' } = Astro.props;
 const navItems = [
   { id: 'dashboard', href: '/admin', label: 'Ringkasan', icon: 'ri-home-smile-line' },
   { id: 'client-projects', href: '/admin/client-projects', label: 'Proyek & Desain Klien', icon: 'ri-building-4-line' },
-  { id: 'transactions', href: '/admin/client-projects?view=transaksi', label: 'Transaksi & Pembayaran', icon: 'ri-bank-card-line', badgeId: 'navAdminTxCount' },
+  { id: 'transactions', href: '/admin/transactions', label: 'Transaksi & Pembayaran', icon: 'ri-bank-card-line', badgeId: 'navAdminTxCount' },
   { id: 'leads', href: '/admin/leads', label: 'Konsultasi (Leads)', icon: 'ri-file-list-3-line', badgeId: 'navAdminLeadsCount' },
+  { id: 'reports', href: '/admin/reports', label: 'Laporan', icon: 'ri-file-chart-line' },
   { id: 'estimator', href: '/admin/estimator', label: 'Tarif Estimator', icon: 'ri-calculator-line' },
   { id: 'projects', href: '/admin/projects', label: 'Portofolio', icon: 'ri-folder-image-line' },
   { id: 'services', href: '/admin/services', label: 'Layanan', icon: 'ri-service-line' },
@@ -178,31 +179,38 @@ const navItems = [
         avatarEl.textContent = displayName.charAt(0).toUpperCase();
       }
 
-      // Highlight active transaction view if ?view=transaksi
-      if (window.location.pathname.includes('/admin/client-projects') && new URLSearchParams(window.location.search).get('view') === 'transaksi') {
-        document.querySelectorAll('.admin-nav-item').forEach((el) => {
-          const id = el.getAttribute('data-nav-id');
-          if (id === 'client-projects') el.classList.remove('active');
-          if (id === 'transactions') el.classList.add('active');
-        });
-      }
-
-      // Load live pending badges (new leads & pending payment verifications)
+      // Load live unread badges (clear when the admin opens that page)
       try {
-        const [leadsCountRes, txCountRes] = await Promise.all([
-          supabase.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new'),
-          (supabase as any).from('client_transactions').select('id', { count: 'exact', head: true }).eq('status_pembayaran', 'menunggu_verifikasi'),
+        const path = window.location.pathname;
+        const [leadsRes, txRes] = await Promise.all([
+          supabase.from('leads').select('id').eq('status', 'new'),
+          (supabase as any).from('client_transactions').select('id').eq('status_pembayaran', 'menunggu_verifikasi'),
         ]);
-        const newLeads = leadsCountRes.count || 0;
-        const pendingTx = txCountRes.count || 0;
+
+        const newLeadIds: string[] = (leadsRes.data || []).map((x: any) => x.id);
+        const pendingTxIds: string[] = (txRes.data || []).map((x: any) => x.id);
+
+        if (path.startsWith('/admin/leads')) {
+          localStorage.setItem('admin_seen_leads', JSON.stringify(newLeadIds));
+        }
+        if (path.startsWith('/admin/transactions')) {
+          localStorage.setItem('admin_seen_tx', JSON.stringify(pendingTxIds));
+        }
+
+        const seenLeads: string[] = JSON.parse(localStorage.getItem('admin_seen_leads') || '[]');
+        const seenTx: string[] = JSON.parse(localStorage.getItem('admin_seen_tx') || '[]');
+
+        const unreadLeads = newLeadIds.filter((id) => !seenLeads.includes(id)).length;
+        const unreadTx = pendingTxIds.filter((id) => !seenTx.includes(id)).length;
+
         const leadsBadge = document.getElementById('navAdminLeadsCount');
         const txBadge = document.getElementById('navAdminTxCount');
-        if (leadsBadge && newLeads > 0) {
-          leadsBadge.textContent = String(newLeads);
+        if (leadsBadge && unreadLeads > 0) {
+          leadsBadge.textContent = String(unreadLeads);
           leadsBadge.style.display = 'inline-block';
         }
-        if (txBadge && pendingTx > 0) {
-          txBadge.textContent = String(pendingTx);
+        if (txBadge && unreadTx > 0) {
+          txBadge.textContent = String(unreadTx);
           txBadge.style.display = 'inline-block';
         }
       } catch {

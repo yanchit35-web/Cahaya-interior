@@ -88,16 +88,33 @@ function initApp() {
   // Back to top click
   backTop?.addEventListener("click", () => window.scrollTo({ top: 0, behavior: "smooth" }));
 
-  // Portfolio Filter
+  // Portfolio Filter (Kategori + Gaya Desain sesuai Skripsi)
+  let activeCategory = "all";
+  let activeStyle = "all";
+
+  const applyPortfolioFilter = () => {
+    document.querySelectorAll(".portfolio-item").forEach(card => {
+      const item = card as HTMLElement;
+      const matchCat = activeCategory === "all" || item.dataset.cat === activeCategory;
+      const matchStyle = activeStyle === "all" || item.dataset.style === activeStyle;
+      item.style.display = matchCat && matchStyle ? "block" : "none";
+    });
+  };
+
   const filterBtns = document.querySelectorAll(".filter");
   filterBtns.forEach(btn => btn.addEventListener("click", () => {
     filterBtns.forEach(x => x.classList.remove("active"));
     btn.classList.add("active");
-    const f = btn.getAttribute("data-filter");
-    document.querySelectorAll(".portfolio-item").forEach(card => {
-      const item = card as HTMLElement;
-      item.style.display = (f === "all" || item.dataset.cat === f) ? "block" : "none";
-    });
+    activeCategory = btn.getAttribute("data-filter") || "all";
+    applyPortfolioFilter();
+  }));
+
+  const styleFilterBtns = document.querySelectorAll(".style-filter");
+  styleFilterBtns.forEach(btn => btn.addEventListener("click", () => {
+    styleFilterBtns.forEach(x => x.classList.remove("active"));
+    btn.classList.add("active");
+    activeStyle = btn.getAttribute("data-style") || "all";
+    applyPortfolioFilter();
   }));
 
   // Lightbox
@@ -124,14 +141,46 @@ function initApp() {
 
   // Contact Form
   const form = document.getElementById("contactForm");
+  if (form) {
+    const params = new URLSearchParams(window.location.search);
+    const paramService = params.get("service");
+    const paramMin = params.get("min");
+    const paramMax = params.get("max");
+    const paramMaterial = params.get("material");
+    const paramQty = params.get("qty");
+
+    if (paramService) {
+      const serviceSelect = document.getElementById("service") as HTMLSelectElement | null;
+      if (serviceSelect) {
+        const matched = Array.from(serviceSelect.options).find(
+          o => o.value.toLowerCase() === paramService.toLowerCase()
+        );
+        if (matched) serviceSelect.value = matched.value;
+      }
+    }
+
+    if (paramMin && paramMax) {
+      const minEl = document.getElementById("estimasiMin") as HTMLInputElement | null;
+      const maxEl = document.getElementById("estimasiMax") as HTMLInputElement | null;
+      const banner = document.getElementById("estimatorSummaryBanner");
+      if (minEl) minEl.value = paramMin;
+      if (maxEl) maxEl.value = paramMax;
+      if (banner) {
+        const fmt = (v: string) =>
+          new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v));
+        banner.style.display = "block";
+        banner.innerHTML = `<strong>Hasil Interactive Estimator terlampir:</strong> ${paramService || "Proyek"} (${paramMaterial || "-"}, ${paramQty || "-"}) · Perkiraan <strong>${fmt(paramMin)} – ${fmt(paramMax)}</strong>`;
+      }
+    }
+  }
+
   form?.addEventListener("submit", async e => {
     e.preventDefault();
-    const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
-    const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
-    if (submitBtn) {
-      submitBtn.disabled = true;
-      submitBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Menghubungkan ke WhatsApp...';
-    }
+    const errorBox = document.getElementById("formError");
+    const successBox = document.getElementById("formSuccess");
+    const waDirectLink = document.getElementById("waDirectLink") as HTMLAnchorElement | null;
+    if (errorBox) errorBox.style.display = "none";
+    if (successBox) successBox.style.display = "none";
 
     const name = (document.getElementById("name") as HTMLInputElement)?.value.trim() || "";
     const phone = (document.getElementById("phone") as HTMLInputElement)?.value.trim() || "";
@@ -140,6 +189,46 @@ function initApp() {
     const budget = (document.getElementById("budget") as HTMLSelectElement)?.value || "";
     const location = (document.getElementById("location") as HTMLInputElement)?.value.trim() || "";
     const message = (document.getElementById("message") as HTMLTextAreaElement)?.value.trim() || "";
+    const consentEl = document.getElementById("consent") as HTMLInputElement | null;
+    const estimasiMinVal = (document.getElementById("estimasiMin") as HTMLInputElement)?.value;
+    const estimasiMaxVal = (document.getElementById("estimasiMax") as HTMLInputElement)?.value;
+
+    const cleanPhoneDigits = phone.replace(/[^0-9]/g, "");
+    if (!name || name.length < 2) {
+      if (errorBox) {
+        errorBox.textContent = "Nama lengkap wajib diisi (minimal 2 karakter).";
+        errorBox.style.display = "block";
+      }
+      return;
+    }
+    if (cleanPhoneDigits.length < 9 || cleanPhoneDigits.length > 15) {
+      if (errorBox) {
+        errorBox.textContent = "Nomor WhatsApp tidak valid (masukkan 9–15 digit angka).";
+        errorBox.style.display = "block";
+      }
+      return;
+    }
+    if (!message || message.length < 5) {
+      if (errorBox) {
+        errorBox.textContent = "Mohon jelaskan kebutuhan proyek Anda (minimal 5 karakter).";
+        errorBox.style.display = "block";
+      }
+      return;
+    }
+    if (consentEl && !consentEl.checked) {
+      if (errorBox) {
+        errorBox.textContent = "Silakan centang persetujuan kontak terlebih dahulu.";
+        errorBox.style.display = "block";
+      }
+      return;
+    }
+
+    const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+    const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Menyimpan & menyiapkan WhatsApp...';
+    }
 
     // Dynamic destination WhatsApp number from data attribute or fallback
     let targetWa = form.getAttribute("data-whatsapp") || "6281234567890";
@@ -156,9 +245,9 @@ function initApp() {
       referrer: document.referrer || 'direct'
     };
 
-    // Save lead to Supabase database (matching PostgreSQL schema)
+    // Save lead to Supabase database (matching PostgreSQL schema & Skripsi)
     try {
-      const { error } = await supabase.from('leads').insert([{
+      const { error } = await (supabase as any).from('leads').insert([{
         name,
         phone,
         email: email || null,
@@ -166,6 +255,9 @@ function initApp() {
         budget_range: budget || null,
         location: location || null,
         message,
+        estimasi_min: estimasiMinVal ? Number(estimasiMinVal) : null,
+        estimasi_max: estimasiMaxVal ? Number(estimasiMaxVal) : null,
+        consent_at: new Date().toISOString(),
         status: 'new',
         source: utmData.utm_source !== 'direct' ? `campaign_${utmData.utm_source}` : 'website_form',
         utm: utmData
@@ -177,6 +269,9 @@ function initApp() {
       console.warn("Could not save lead to database, proceeding to WhatsApp:", err);
     }
 
+    const fmtRp = (v: string) =>
+      new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v));
+
     // Build professional pre-filled WhatsApp message
     const lines = [
       `Halo Cahaya Interior, saya ingin konsultasi proyek interior:`,
@@ -185,6 +280,7 @@ function initApp() {
       `• *WhatsApp:* ${phone}`,
       email ? `• *Email:* ${email}` : null,
       `• *Layanan:* ${service}`,
+      estimasiMinVal && estimasiMaxVal ? `• *Simulasi Estimator:* ${fmtRp(estimasiMinVal)} – ${fmtRp(estimasiMaxVal)}` : null,
       budget ? `• *Estimasi Budget:* ${budget}` : null,
       location ? `• *Lokasi Proyek:* ${location}` : null,
       ``,
@@ -193,7 +289,11 @@ function initApp() {
     ].filter(Boolean);
 
     const text = encodeURIComponent(lines.join('\n'));
-    window.open(`https://wa.me/${targetWa}?text=${text}`, "_blank");
+    const waUrl = `https://wa.me/${targetWa}?text=${text}`;
+
+    if (waDirectLink) waDirectLink.href = waUrl;
+    if (successBox) successBox.style.display = "block";
+    window.open(waUrl, "_blank");
 
     if (submitBtn) {
       submitBtn.disabled = false;

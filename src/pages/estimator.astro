@@ -1,0 +1,76 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import InnerHero from '../components/InnerHero.astro';
+import CtaBand from '../components/CtaBand.astro';
+import InteractiveEstimator from '../components/InteractiveEstimator';
+import { getEstimatorRates, getSiteSettings } from '../lib/queries';
+
+const [rates, settings] = await Promise.all([
+  getEstimatorRates(),
+  getSiteSettings().catch(() => ({} as Record<string, any>)),
+]);
+
+const rawWa = settings.whatsapp || '+62 812-3456-7890';
+let cleanWa = rawWa.replace(/[^0-9]/g, '');
+if (cleanWa.startsWith('0')) cleanWa = '62' + cleanWa.slice(1);
+if (!cleanWa) cleanWa = '6281234567890';
+---
+<BaseLayout
+  title="Interactive Estimator — Simulasi Estimasi Biaya Interior | Cahaya Interior"
+  description="Hitung simulasi estimasi biaya kitchen set, bedroom set, TV backdrop, partisi, dan kanopi secara mandiri di Serang & Banten."
+  active="estimator"
+  isScrolledHeader={true}
+>
+  <main>
+    <InnerHero
+      bgUrl="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2200&q=85"
+      eyebrow="INTERACTIVE ESTIMATOR"
+      titleLine1="Simulasi biaya"
+      titleLine2Em="secara mandiri."
+      copy="Dapatkan gambaran awal anggaran proyek interior Anda berdasarkan jenis pekerjaan, spesifikasi material, dan ukuran ruang."
+    />
+
+    <section class="section">
+      <div class="container">
+        <InteractiveEstimator client:load rates={rates} whatsappNumber={cleanWa} />
+      </div>
+    </section>
+
+    <CtaBand />
+  </main>
+</BaseLayout>
+
+<style is:global>
+  .estimator-shell {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 32px;
+    align-items: start;
+  }
+  .estimator-result-panel {
+    border: 1px solid rgba(201, 169, 110, 0.25);
+    border-radius: 16px;
+    padding: 28px;
+    background: rgba(21, 21, 19, 0.03);
+    min-height: 320px;
+    display: flex;
+    align-items: center;
+  }
+  html.dark .estimator-result-panel {
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .estimator-placeholder {
+    text-align: center;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    opacity: 0.85;
+  }
+  @media (max-width: 900px) {
+    .estimator-shell {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

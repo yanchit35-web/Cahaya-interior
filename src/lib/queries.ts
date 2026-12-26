@@ -162,3 +162,45 @@ export async function getTeamMembers() {
   if (error) throw error;
   return data ?? [];
 }
+
+// ─────────────────────────────────────────
+// ESTIMATOR RATES
+// ─────────────────────────────────────────
+export interface EstimatorRateItem {
+  id: string;
+  jenis_pekerjaan: string;
+  material_label: string;
+  satuan: 'm2' | 'unit' | 'paket';
+  tarif_dasar: number;
+  faktor_material: number;
+  is_active: boolean;
+  berlaku_mulai?: string;
+}
+
+export const FALLBACK_ESTIMATOR_RATES: EstimatorRateItem[] = [
+  { id: 'est-1', jenis_pekerjaan: 'Kitchen Set', material_label: 'Multipleks + HPL', satuan: 'm2', tarif_dasar: 2400000, faktor_material: 1.0, is_active: true },
+  { id: 'est-2', jenis_pekerjaan: 'Kitchen Set', material_label: 'PVC Board Anti Air + HPL', satuan: 'm2', tarif_dasar: 2400000, faktor_material: 1.25, is_active: true },
+  { id: 'est-3', jenis_pekerjaan: 'Kitchen Set', material_label: 'Multipleks + Duco', satuan: 'm2', tarif_dasar: 2400000, faktor_material: 1.35, is_active: true },
+  { id: 'est-4', jenis_pekerjaan: 'Bedroom Set / Wardrobe', material_label: 'Multipleks + HPL', satuan: 'm2', tarif_dasar: 2200000, faktor_material: 1.0, is_active: true },
+  { id: 'est-5', jenis_pekerjaan: 'Bedroom Set / Wardrobe', material_label: 'Blockboard + HPL', satuan: 'm2', tarif_dasar: 2200000, faktor_material: 0.9, is_active: true },
+  { id: 'est-6', jenis_pekerjaan: 'TV Backdrop & Living Room', material_label: 'Multipleks + HPL + LED', satuan: 'm2', tarif_dasar: 1950000, faktor_material: 1.0, is_active: true },
+  { id: 'est-7', jenis_pekerjaan: 'TV Backdrop & Living Room', material_label: 'WPC Fluted Panel + HPL', satuan: 'm2', tarif_dasar: 1950000, faktor_material: 1.15, is_active: true },
+  { id: 'est-8', jenis_pekerjaan: 'Partisi & Penyekat Ruang', material_label: 'Multipleks + HPL', satuan: 'm2', tarif_dasar: 1650000, faktor_material: 1.0, is_active: true },
+  { id: 'est-9', jenis_pekerjaan: 'Partisi & Penyekat Ruang', material_label: 'Rangka Besi Hollow + Kaca/Kayu', satuan: 'm2', tarif_dasar: 1650000, faktor_material: 1.2, is_active: true },
+  { id: 'est-10', jenis_pekerjaan: 'Kanopi & Eksterior', material_label: 'Besi Hollow + Atap Alderon', satuan: 'm2', tarif_dasar: 850000, faktor_material: 1.0, is_active: true },
+  { id: 'est-11', jenis_pekerjaan: 'Custom Furniture Full Interior', material_label: 'Paket Ruang Standar', satuan: 'paket', tarif_dasar: 18000000, faktor_material: 1.0, is_active: true },
+];
+
+export async function getEstimatorRates(): Promise<EstimatorRateItem[]> {
+  try {
+    const { data, error } = await (supabase as any)
+      .from('estimator_rates')
+      .select('id, jenis_pekerjaan, material_label, satuan, tarif_dasar, faktor_material, is_active, berlaku_mulai')
+      .eq('is_active', true)
+      .order('sort', { ascending: true });
+    if (error || !data?.length) return FALLBACK_ESTIMATOR_RATES;
+    return data as EstimatorRateItem[];
+  } catch {
+    return FALLBACK_ESTIMATOR_RATES;
+  }
+}

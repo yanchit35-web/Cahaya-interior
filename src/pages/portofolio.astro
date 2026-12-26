@@ -18,23 +18,27 @@ try {
   console.warn("Using fallback data for portfolio page:", e);
 }
 
-// Fallback categories if empty
+// Fallback categories if empty (sesuai Skripsi: Kitchen Set, Rumah, Komersial)
 const displayCategories = categories.length > 0 ? categories : [
-  { slug: 'kitchen', name: 'Kitchen' },
-  { slug: 'bedroom', name: 'Bedroom' },
-  { slug: 'living', name: 'Living Room' },
+  { slug: 'kitchen', name: 'Kitchen Set' },
+  { slug: 'rumah', name: 'Rumah' },
+  { slug: 'komersial', name: 'Komersial' },
   { slug: 'furniture', name: 'Furniture' }
 ];
 
 // Fallback projects if empty
 const displayProjects = projects.length > 0 ? projects : [
-  { slug: 'warm-kitchen', title: 'Warm Modern Kitchen', category: { slug: 'kitchen', name: 'Kitchen' }, cover_image_url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85' },
-  { slug: 'contemporary-living', title: 'Contemporary Living', category: { slug: 'living', name: 'Living Room' }, cover_image_url: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=85' },
-  { slug: 'quiet-bedroom', title: 'Quiet Minimal Bedroom', category: { slug: 'bedroom', name: 'Bedroom' }, cover_image_url: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85' },
-  { slug: 'natural-wood', title: 'Natural Wood Detail', category: { slug: 'furniture', name: 'Furniture' }, cover_image_url: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=85' },
-  { slug: 'natural-kitchen', title: 'Natural Kitchen', category: { slug: 'kitchen', name: 'Kitchen' }, cover_image_url: 'https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=1400&q=85' },
-  { slug: 'soft-contemporary', title: 'Soft Contemporary', category: { slug: 'living', name: 'Living Room' }, cover_image_url: 'https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=1400&q=85' }
+  { slug: 'warm-kitchen', title: 'Warm Modern Kitchen', category: { slug: 'kitchen', name: 'Kitchen Set' }, design_style: 'Modern Minimalis', cover_image_url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'contemporary-living', title: 'Contemporary Living', category: { slug: 'rumah', name: 'Rumah' }, design_style: 'Kontemporer', cover_image_url: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'quiet-bedroom', title: 'Quiet Minimal Bedroom', category: { slug: 'rumah', name: 'Rumah' }, design_style: 'Modern Minimalis', cover_image_url: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'natural-wood', title: 'Natural Wood Detail', category: { slug: 'furniture', name: 'Furniture' }, design_style: 'Warm Wood', cover_image_url: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'natural-kitchen', title: 'Natural Kitchen', category: { slug: 'kitchen', name: 'Kitchen Set' }, design_style: 'Warm Wood', cover_image_url: 'https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'commercial-lounge', title: 'Commercial Studio Lounge', category: { slug: 'komersial', name: 'Komersial' }, design_style: 'Kontemporer', cover_image_url: 'https://images.unsplash.com/photo-1600210491892-03d54c0aaf87?auto=format&fit=crop&w=1400&q=85' }
 ];
+
+const designStyles = Array.from(
+  new Set(displayProjects.map((p) => p.design_style || 'Modern Minimalis'))
+);
 ---
 <BaseLayout
   title="Portofolio Desain Interior & Kitchen Set Serang | Cahaya Interior"
@@ -59,18 +63,26 @@ const displayProjects = projects.length > 0 ? projects : [
           ))}
         </div>
 
+        <div class="filter-row reveal" style="margin-top: -12px; margin-bottom: 28px; opacity: 0.92;">
+          <button class="style-filter filter active" data-style="all">Semua Gaya</button>
+          {designStyles.map((styleName) => (
+            <button class="style-filter filter" data-style={styleName}>{styleName}</button>
+          ))}
+        </div>
+
         <div class="portfolio-grid" id="portfolioGrid">
           {displayProjects.map((p, index) => {
             const isTall = index === 0;
             const catSlug = p.category?.slug || 'kitchen';
             const catName = p.category?.name || 'Interior';
+            const designStyle = p.design_style || 'Modern Minimalis';
             const imgUrl = p.cover_image_url || 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85';
 
             return (
-              <article class={`portfolio-item ${isTall ? 'tall' : ''} reveal`} data-cat={catSlug}>
+              <article class={`portfolio-item ${isTall ? 'tall' : ''} reveal`} data-cat={catSlug} data-style={designStyle}>
                 <img src={imgUrl} alt={p.title} />
                 <div>
-                  <small>{catName.toUpperCase()}</small>
+                  <small>{catName.toUpperCase()} · {designStyle.toUpperCase()}</small>
                   <h3>{p.title}</h3>
                   <button class="open-lightbox" data-src={imgUrl} aria-label="Perbesar gambar">
                     <i class="ri-expand-diagonal-line"></i>

@@ -73,17 +73,20 @@ const mapsEmbedUrl = settings.google_maps_embed || 'https://maps.google.com/maps
           </div>
         </div>
 
-        <form class="contact-form reveal" id="contactForm" data-whatsapp={cleanWa}>
+        <form class="contact-form reveal" id="contactForm" data-whatsapp={cleanWa} novalidate>
           <h3>Form Konsultasi</h3>
           <p>Isi formulir berikut. Data Anda otomatis tersimpan dan langsung terhubung dengan tim desainer via WhatsApp.</p>
+          <div id="estimatorSummaryBanner" style="display:none; padding: 10px 14px; border-radius: 10px; background: rgba(201,169,110,0.12); border: 1px solid rgba(201,169,110,0.35); margin-bottom: 14px; font-size: 0.9rem;"></div>
+          <input type="hidden" id="estimasiMin" value="" />
+          <input type="hidden" id="estimasiMax" value="" />
           <label>Nama Lengkap *<input id="name" required placeholder="Contoh: Bpk. Hendra / Ibu Maya"></label>
           <label>Nomor WhatsApp *<input id="phone" type="tel" required placeholder="08xxxxxxxxxx"></label>
           <label>Email (Opsional)<input id="email" type="email" placeholder="nama@email.com"></label>
           <label>Layanan yang Dibutuhkan
             <select id="service">
               <option value="Kitchen Set">Kitchen Set</option>
-              <option value="Bedroom Set">Bedroom Set</option>
-              <option value="TV Backdrop">TV Backdrop & Living Room</option>
+              <option value="Bedroom Set / Wardrobe">Bedroom Set / Wardrobe</option>
+              <option value="TV Backdrop & Living Room">TV Backdrop & Living Room</option>
               <option value="Partisi & Penyekat Ruang">Partisi & Penyekat Ruang</option>
               <option value="Kanopi & Eksterior">Kanopi & Eksterior</option>
               <option value="Custom Furniture Full Interior">Custom Furniture Full Interior</option>
@@ -100,7 +103,16 @@ const mapsEmbedUrl = settings.google_maps_embed || 'https://maps.google.com/maps
           </label>
           <label>Lokasi Proyek<input id="location" placeholder="Kecamatan / Kota di Banten (mis. Serang, Cilegon, Pandeglang)"></label>
           <label>Kebutuhan & Catatan Khusus *<textarea id="message" rows={4} required placeholder="Ceritakan gaya yang disukai (minimalis/modern), ukuran perkiraan, atau ruangan yang ingin direnovasi..."></textarea></label>
-          <button class="pill pill-gold" type="submit">Kirim ke WhatsApp <i class="ri-whatsapp-line"></i></button>
+          <label style="display:flex; align-items:flex-start; gap:10px; flex-direction:row; font-size:0.88rem; line-height:1.5; cursor:pointer;">
+            <input type="checkbox" id="consent" required style="width:18px; height:18px; margin-top:2px; flex-shrink:0;" />
+            <span>Saya menyetujui data konsultasi ini disimpan dan dihubungi oleh tim Cahaya Interior melalui WhatsApp. *</span>
+          </label>
+          <div id="formError" role="alert" style="display:none; padding: 10px 14px; border-radius: 8px; background: rgba(220,38,38,0.12); border: 1px solid rgba(220,38,38,0.35); color: #ef4444; font-size: 0.9rem; margin-bottom: 12px;"></div>
+          <div id="formSuccess" style="display:none; padding: 14px; border-radius: 10px; background: rgba(34,197,94,0.12); border: 1px solid rgba(34,197,94,0.35); margin-bottom: 14px;">
+            <p style="margin:0 0 10px; font-weight:600; color:#16a34a;">Data konsultasi berhasil disimpan!</p>
+            <a id="waDirectLink" class="pill pill-gold" href="#" target="_blank" rel="noopener noreferrer">Lanjutkan ke WhatsApp <i class="ri-whatsapp-line"></i></a>
+          </div>
+          <button class="pill pill-gold" type="submit">Kirim & Hubungi WhatsApp <i class="ri-whatsapp-line"></i></button>
         </form>
       </div>
     </section>

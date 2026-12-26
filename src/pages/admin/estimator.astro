@@ -1,0 +1,250 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Parameter Tarif Interactive Estimator" active="estimator">
+  <div class="admin-panel">
+    <div class="admin-panel-header">
+      <div class="admin-panel-title">
+        <i class="ri-calculator-line" style="color: var(--gold-primary);"></i>
+        <span>Daftar Tarif Dasar & Faktor Material (estimator_rates)</span>
+      </div>
+      <button class="btn-admin btn-admin-primary" id="openAddRateModal">
+        <i class="ri-add-line"></i>
+        <span>Tambah Tarif Baru</span>
+      </button>
+    </div>
+
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width: 50px;">Urutan</th>
+            <th>Jenis Pekerjaan</th>
+            <th>Material</th>
+            <th>Satuan</th>
+            <th>Tarif Dasar (Rp)</th>
+            <th>Faktor</th>
+            <th>Berlaku Mulai</th>
+            <th>Status</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="ratesTbody">
+          <tr>
+            <td colspan="9" style="text-align: center; padding: 40px; color: var(--text-muted);">
+              Memuat parameter tarif estimator...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL ADD / EDIT RATE -->
+  <div class="admin-modal-backdrop" id="rateModal">
+    <div class="admin-modal">
+      <div class="admin-modal-header">
+        <h3 id="modalRateTitle" style="font-size: 16px; font-weight: 600;">Tambah Tarif Estimator</h3>
+        <button class="btn-icon" id="closeRateModal"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="rateForm">
+        <input type="hidden" id="rateId" />
+        <div class="admin-modal-body">
+          <div class="admin-form-group">
+            <label for="rateJob">Jenis Pekerjaan *</label>
+            <input type="text" id="rateJob" class="admin-input" placeholder="Contoh: Kitchen Set" required />
+          </div>
+
+          <div class="admin-form-group">
+            <label for="rateMaterial">Spesifikasi Material *</label>
+            <input type="text" id="rateMaterial" class="admin-input" placeholder="Contoh: Multipleks + HPL" required />
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="admin-form-group">
+              <label for="rateUnit">Satuan *</label>
+              <select id="rateUnit" class="admin-select" required>
+                <option value="m2">m2 (Meter Persegi / Lari)</option>
+                <option value="unit">unit</option>
+                <option value="paket">paket</option>
+              </select>
+            </div>
+            <div class="admin-form-group">
+              <label for="rateBase">Tarif Dasar (Rp) *</label>
+              <input type="number" id="rateBase" class="admin-input" min="1000" step="1000" placeholder="2400000" required />
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+            <div class="admin-form-group">
+              <label for="rateFactor">Faktor Material *</label>
+              <input type="number" id="rateFactor" class="admin-input" min="0.1" max="10" step="0.05" value="1.0" required />
+            </div>
+            <div class="admin-form-group">
+              <label for="rateDate">Berlaku Mulai *</label>
+              <input type="date" id="rateDate" class="admin-input" required />
+            </div>
+            <div class="admin-form-group">
+              <label for="rateSort">Urutan</label>
+              <input type="number" id="rateSort" class="admin-input" min="0" value="1" />
+            </div>
+          </div>
+
+          <div class="admin-form-group" style="display: flex; align-items: center; gap: 10px; margin-top: 8px;">
+            <input type="checkbox" id="rateActive" checked style="width: 18px; height: 18px;" />
+            <label for="rateActive" style="margin: 0; cursor: pointer;">Aktif di Interactive Estimator publik</label>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-admin btn-admin-outline" id="cancelRateModal">Batal</button>
+          <button type="submit" class="btn-admin btn-admin-primary" id="saveRateBtn">Simpan Tarif</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { supabase } from '../../lib/supabase';
+
+  let ratesData: any[] = [];
+  const tbody = document.getElementById('ratesTbody');
+  const modal = document.getElementById('rateModal');
+  const form = document.getElementById('rateForm') as HTMLFormElement | null;
+
+  function formatRp(n: number) {
+    return new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(n);
+  }
+
+  function toast(msg: string, type: 'success' | 'error' = 'success') {
+    window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: msg, type } }));
+  }
+
+  async function loadRates() {
+    if (!tbody) return;
+    const { data, error } = await (supabase as any)
+      .from('estimator_rates')
+      .select('*')
+      .order('sort', { ascending: true });
+
+    if (error) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;color:#ef4444;padding:30px;">Gagal memuat tarif: ${error.message}</td></tr>`;
+      return;
+    }
+
+    ratesData = data || [];
+    if (!ratesData.length) {
+      tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:30px;color:var(--text-muted);">Belum ada tarif estimator.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = ratesData
+      .map(
+        (r) => `
+      <tr>
+        <td>${r.sort ?? 0}</td>
+        <td><strong>${r.jenis_pekerjaan}</strong></td>
+        <td>${r.material_label}</td>
+        <td><span class="badge-admin badge-neutral">${r.satuan}</span></td>
+        <td>${formatRp(Number(r.tarif_dasar))}</td>
+        <td>${Number(r.faktor_material).toFixed(2)}x</td>
+        <td>${r.berlaku_mulai || '-'}</td>
+        <td>
+          <span class="badge-admin ${r.is_active ? 'badge-success' : 'badge-neutral'}">
+            ${r.is_active ? 'Aktif' : 'Nonaktif'}
+          </span>
+        </td>
+        <td>
+          <div style="display:flex;gap:8px;">
+            <button class="btn-icon edit-rate" data-id="${r.id}" title="Edit"><i class="ri-edit-line"></i></button>
+            <button class="btn-icon toggle-rate" data-id="${r.id}" title="${r.is_active ? 'Nonaktifkan' : 'Aktifkan'}">
+              <i class="${r.is_active ? 'ri-pause-circle-line' : 'ri-play-circle-line'}"></i>
+            </button>
+          </div>
+        </td>
+      </tr>`
+      )
+      .join('');
+
+    tbody.querySelectorAll('.edit-rate').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const id = (btn as HTMLElement).dataset.id;
+        const item = ratesData.find((x) => x.id === id);
+        if (!item) return;
+        (document.getElementById('rateId') as HTMLInputElement).value = item.id;
+        (document.getElementById('rateJob') as HTMLInputElement).value = item.jenis_pekerjaan;
+        (document.getElementById('rateMaterial') as HTMLInputElement).value = item.material_label;
+        (document.getElementById('rateUnit') as HTMLSelectElement).value = item.satuan;
+        (document.getElementById('rateBase') as HTMLInputElement).value = String(item.tarif_dasar);
+        (document.getElementById('rateFactor') as HTMLInputElement).value = String(item.faktor_material);
+        (document.getElementById('rateDate') as HTMLInputElement).value = item.berlaku_mulai || new Date().toISOString().slice(0, 10);
+        (document.getElementById('rateSort') as HTMLInputElement).value = String(item.sort ?? 1);
+        (document.getElementById('rateActive') as HTMLInputElement).checked = Boolean(item.is_active);
+        (document.getElementById('modalRateTitle') as HTMLElement).textContent = 'Edit Tarif Estimator';
+        modal?.classList.add('open');
+      })
+    );
+
+    tbody.querySelectorAll('.toggle-rate').forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        const id = (btn as HTMLElement).dataset.id;
+        const item = ratesData.find((x) => x.id === id);
+        if (!item) return;
+        const { error: upErr } = await (supabase as any)
+          .from('estimator_rates')
+          .update({ is_active: !item.is_active })
+          .eq('id', id);
+        if (upErr) {
+          toast(upErr.message, 'error');
+        } else {
+          toast(item.is_active ? 'Tarif dinonaktifkan' : 'Tarif diaktifkan');
+          loadRates();
+        }
+      })
+    );
+  }
+
+  document.getElementById('openAddRateModal')?.addEventListener('click', () => {
+    form?.reset();
+    (document.getElementById('rateId') as HTMLInputElement).value = '';
+    (document.getElementById('rateDate') as HTMLInputElement).value = new Date().toISOString().slice(0, 10);
+    (document.getElementById('rateFactor') as HTMLInputElement).value = '1.0';
+    (document.getElementById('rateActive') as HTMLInputElement).checked = true;
+    (document.getElementById('modalRateTitle') as HTMLElement).textContent = 'Tambah Tarif Estimator';
+    modal?.classList.add('open');
+  });
+
+  const closeModal = () => modal?.classList.remove('open');
+  document.getElementById('closeRateModal')?.addEventListener('click', closeModal);
+  document.getElementById('cancelRateModal')?.addEventListener('click', closeModal);
+
+  form?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = (document.getElementById('rateId') as HTMLInputElement).value;
+    const payload = {
+      jenis_pekerjaan: (document.getElementById('rateJob') as HTMLInputElement).value.trim(),
+      material_label: (document.getElementById('rateMaterial') as HTMLInputElement).value.trim(),
+      satuan: (document.getElementById('rateUnit') as HTMLSelectElement).value,
+      tarif_dasar: Number((document.getElementById('rateBase') as HTMLInputElement).value),
+      faktor_material: Number((document.getElementById('rateFactor') as HTMLInputElement).value),
+      berlaku_mulai: (document.getElementById('rateDate') as HTMLInputElement).value,
+      sort: Number((document.getElementById('rateSort') as HTMLInputElement).value) || 0,
+      is_active: (document.getElementById('rateActive') as HTMLInputElement).checked,
+    };
+
+    const query = id
+      ? (supabase as any).from('estimator_rates').update(payload).eq('id', id)
+      : (supabase as any).from('estimator_rates').insert([payload]);
+
+    const { error } = await query;
+    if (error) {
+      toast(error.message, 'error');
+      return;
+    }
+    toast(id ? 'Tarif estimator diperbarui' : 'Tarif estimator ditambahkan');
+    closeModal();
+    loadRates();
+  });
+
+  loadRates();
+</script>

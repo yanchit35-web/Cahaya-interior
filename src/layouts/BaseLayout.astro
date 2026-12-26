@@ -47,7 +47,7 @@ const canonicalURL = new URL(Astro.url.pathname, siteUrl);
 
 const schemaOrg = {
   "@context": "https://schema.org",
-  "@type": "HomeAndConstructionBusiness",
+  "@type": ["LocalBusiness", "HomeAndConstructionBusiness"],
   "name": brandName,
   "alternateName": `${brandName} Studio Serang`,
   "description": description,
@@ -59,7 +59,7 @@ const schemaOrg = {
   "hasMap": "https://www.google.com/maps?cid=7835673848549733296",
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "kp.kayu areng, RT.001/RW.006, Parigi",
+    "streetAddress": siteAddress,
     "addressLocality": "Cikande, Kabupaten Serang",
     "addressRegion": "Banten",
     "postalCode": "42186",
@@ -81,6 +81,18 @@ const schemaOrg = {
     "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
     "opens": "08:00",
     "closes": "17:00"
+  },
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "Layanan Desain & Pengerjaan Interior",
+    "itemListElement": [
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Kitchen Set Custom", "areaServed": "Serang, Banten" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Bedroom Set & Wardrobe", "areaServed": "Serang, Banten" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "TV Backdrop & Living Room", "areaServed": "Serang, Banten" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Partisi & Penyekat Ruang", "areaServed": "Serang, Banten" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Kanopi & Eksterior", "areaServed": "Serang, Banten" } },
+      { "@type": "Offer", "itemOffered": { "@type": "Service", "name": "Custom Furniture", "areaServed": "Serang, Banten" } }
+    ]
   },
   "priceRange": "$$$",
   "sameAs": [

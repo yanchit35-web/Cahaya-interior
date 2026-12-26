@@ -31,6 +31,6 @@ const navItems = [
 </header>
 <div class="mobile-menu" id="mobileMenu">
   {navItems.map((item) => (
-    <a class={active === item.id ? 'active' : ''} href={item.href}>{item.label}</a>
+    <a href={item.href}>{item.label}</a>
   ))}
 </div>

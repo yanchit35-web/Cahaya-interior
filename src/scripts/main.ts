@@ -29,19 +29,24 @@ function initApp() {
 
   // Theme Toggle
   const theme = document.getElementById("themeToggle");
-  if (localStorage.theme === "dark") {
+  const isInitialDark = localStorage.theme === "dark" || (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark)").matches);
+  if (isInitialDark) {
     document.body.classList.add("dark");
     document.documentElement.classList.add("dark");
     theme?.querySelector("i")?.classList.replace("ri-moon-line", "ri-sun-line");
+  } else {
+    document.body.classList.remove("dark");
+    document.documentElement.classList.remove("dark");
+    theme?.querySelector("i")?.classList.replace("ri-sun-line", "ri-moon-line");
   }
+
   theme?.addEventListener("click", () => {
-    document.body.classList.toggle("dark");
-    document.documentElement.classList.toggle("dark");
-    const dark = document.body.classList.contains("dark");
-    localStorage.theme = dark ? "dark" : "light";
+    const isDark = document.documentElement.classList.toggle("dark");
+    document.body.classList.toggle("dark", isDark);
+    localStorage.theme = isDark ? "dark" : "light";
     const icon = theme.querySelector("i");
     if (icon) {
-      icon.className = dark ? "ri-sun-line" : "ri-moon-line";
+      icon.className = isDark ? "ri-sun-line" : "ri-moon-line";
     }
   });
 
@@ -121,31 +126,79 @@ function initApp() {
   const form = document.getElementById("contactForm");
   form?.addEventListener("submit", async e => {
     e.preventDefault();
-    const name = (document.getElementById("name") as HTMLInputElement)?.value || "";
-    const phone = (document.getElementById("phone") as HTMLInputElement)?.value || "";
-    const email = (document.getElementById("email") as HTMLInputElement)?.value || "";
-    const service = (document.getElementById("service") as HTMLSelectElement)?.value || "";
-    const location = (document.getElementById("location") as HTMLInputElement)?.value || "";
-    const message = (document.getElementById("message") as HTMLTextAreaElement)?.value || "";
+    const submitBtn = form.querySelector('button[type="submit"]') as HTMLButtonElement | null;
+    const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Menghubungkan ke WhatsApp...';
+    }
 
-    // Save lead to Supabase database
+    const name = (document.getElementById("name") as HTMLInputElement)?.value.trim() || "";
+    const phone = (document.getElementById("phone") as HTMLInputElement)?.value.trim() || "";
+    const email = (document.getElementById("email") as HTMLInputElement)?.value.trim() || "";
+    const service = (document.getElementById("service") as HTMLSelectElement)?.value || "";
+    const budget = (document.getElementById("budget") as HTMLSelectElement)?.value || "";
+    const location = (document.getElementById("location") as HTMLInputElement)?.value.trim() || "";
+    const message = (document.getElementById("message") as HTMLTextAreaElement)?.value.trim() || "";
+
+    // Dynamic destination WhatsApp number from data attribute or fallback
+    let targetWa = form.getAttribute("data-whatsapp") || "6281234567890";
+    targetWa = targetWa.replace(/[^0-9]/g, '');
+    if (targetWa.startsWith('0')) targetWa = '62' + targetWa.slice(1);
+
+    // Extract UTM parameters from current URL for digital marketing attribution
+    const searchParams = new URLSearchParams(window.location.search);
+    const utmData = {
+      utm_source: searchParams.get('utm_source') || 'direct',
+      utm_medium: searchParams.get('utm_medium') || 'organic',
+      utm_campaign: searchParams.get('utm_campaign') || 'none',
+      utm_content: searchParams.get('utm_content') || '',
+      referrer: document.referrer || 'direct'
+    };
+
+    // Save lead to Supabase database (matching PostgreSQL schema)
     try {
       const { error } = await supabase.from('leads').insert([{
         name,
         phone,
-        email,
-        service_interest: service,
-        city: location,
+        email: email || null,
+        service_raw: service,
+        budget_range: budget || null,
+        location: location || null,
         message,
-        status: 'new'
+        status: 'new',
+        source: utmData.utm_source !== 'direct' ? `campaign_${utmData.utm_source}` : 'website_form',
+        utm: utmData
       }]);
-      if (error) console.warn("Supabase lead insert warning:", error);
+      if (error) {
+        console.warn("Supabase lead insert warning:", error);
+      }
     } catch (err) {
       console.warn("Could not save lead to database, proceeding to WhatsApp:", err);
     }
 
-    const text = `Halo Cahaya Interior,%0A%0ANama: ${encodeURIComponent(name)}%0AWhatsApp: ${encodeURIComponent(phone)}%0AEmail: ${encodeURIComponent(email)}%0ALayanan: ${encodeURIComponent(service)}%0ALokasi: ${encodeURIComponent(location)}%0A%0AKebutuhan:%0A${encodeURIComponent(message)}`;
-    window.open(`https://wa.me/6281234567890?text=${text}`, "_blank");
+    // Build professional pre-filled WhatsApp message
+    const lines = [
+      `Halo Cahaya Interior, saya ingin konsultasi proyek interior:`,
+      ``,
+      `• *Nama:* ${name}`,
+      `• *WhatsApp:* ${phone}`,
+      email ? `• *Email:* ${email}` : null,
+      `• *Layanan:* ${service}`,
+      budget ? `• *Estimasi Budget:* ${budget}` : null,
+      location ? `• *Lokasi Proyek:* ${location}` : null,
+      ``,
+      `*Kebutuhan & Detail Ruangan:*`,
+      message
+    ].filter(Boolean);
+
+    const text = encodeURIComponent(lines.join('\n'));
+    window.open(`https://wa.me/${targetWa}?text=${text}`, "_blank");
+
+    if (submitBtn) {
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = originalBtnHtml;
+    }
   });
 }
 

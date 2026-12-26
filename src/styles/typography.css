@@ -1,11 +1,15 @@
 /* ==========================================================================
-   CAHAYA INTERIOR — TYPOGRAPHY SYSTEM & CONTRAST/READABILITY AUDIT
+   CAHAYA INTERIOR — TYPOGRAPHY SYSTEM & THEME CONTRAST AUDIT (WCAG AAA)
    - Fluid typography scales (clamp) from 320px (mobile) to 1440px+ (desktop)
    - Editorial luxury serif for titles (Playfair Display)
    - Ultra-readable modern sans-serif for body (DM Sans)
-   - High contrast ratios (WCAG AAA compliant): rich dark ink for light mode,
-     soft warm cream for dark mode, crisp text shadows on hero imagery
-   - Accessibility compliant: 16px minimum touch inputs, comfortable line-heights
+   - Zero-conflict contrast guarantees:
+     * Light mode: rich dark ink for maximum readability on warm cream surfaces
+     * Dark mode: warm off-white and luminous gold accents on obsidian surfaces
+     * Universal dark sections (.section-dark, .stats-strip, .cta-band, .map-card, .footer)
+       strictly preserved with luminous light text across ALL themes
+     * Card hover states fully synchronized so text never clashes with darkened surfaces
+     * Form inputs, selects, and options clearly visible with proper text colors and borders
    ========================================================================== */
 
 :root {
@@ -13,7 +17,7 @@
   --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
   --font-body: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 
-  /* Fluid typography scale (min-screen: 360px -> max-screen: 1280px) */
+  /* Fluid typography scale */
   --text-display: clamp(2.5rem, 6.5vw + 0.8rem, 5.75rem); /* ~40px to 92px */
   --text-heading: clamp(2rem, 4vw + 0.5rem, 3.75rem);     /* ~32px to 60px */
   --text-h2: clamp(1.65rem, 2.8vw + 0.4rem, 2.65rem);    /* ~26px to 42px */
@@ -30,16 +34,21 @@
   --lh-snug: 1.35;
   --lh-body: 1.68;
 
-  /* High Contrast Color Tokens */
+  /* Theme Color Tokens */
   --ink-primary: #171714;
-  --ink-body: #322f2b;        /* High contrast body text on light backgrounds */
-  --ink-muted: #4e4a43;       /* High contrast secondary meta text */
-  --gold-accent: #b58b55;     /* Standard gold */
-  --gold-light: #e5b97b;      /* High contrast gold for dark backgrounds */
-  --gold-dark: #9e7032;       /* High contrast gold for light backgrounds */
+  --ink-body: #2d2a25;
+  --ink-muted: #544f47;
+  --gold-accent: #b58b55;
+  --gold-light: #e5b97b;
+  --gold-dark: #9e7032;
 }
 
-/* Global Font Rendering */
+/* Global Selection & Font Smoothing */
+::selection {
+  background: #dcb375;
+  color: #11110f;
+}
+
 body {
   font-family: var(--font-body);
   font-size: var(--text-body);
@@ -48,6 +57,7 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* ==========================================================================
@@ -59,13 +69,12 @@ body {
   line-height: var(--lh-tight) !important;
   letter-spacing: -0.03em !important;
   word-break: break-word;
-  color: #ffffff;
 }
 
 .hero .display,
 .inner-hero .display {
   color: #ffffff !important;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65), 0 1px 4px rgba(0, 0, 0, 0.5) !important;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7), 0 1px 4px rgba(0, 0, 0, 0.6) !important;
 }
 
 .hero .display em,
@@ -76,29 +85,27 @@ body {
   font-style: italic;
 }
 
-/* Ensure strong gradient protection over background images */
+/* High-contrast gradient protection over hero imagery */
 .hero-shade,
 .inner-hero-shade {
   position: absolute !important;
   inset: 0 !important;
-  background: linear-gradient(135deg, rgba(17, 17, 15, 0.88) 0%, rgba(17, 17, 15, 0.68) 55%, rgba(17, 17, 15, 0.45) 100%),
-              linear-gradient(to top, rgba(17, 17, 15, 0.92) 0%, transparent 65%) !important;
+  background: linear-gradient(135deg, rgba(14, 14, 12, 0.90) 0%, rgba(14, 14, 12, 0.68) 55%, rgba(14, 14, 12, 0.45) 100%),
+              linear-gradient(to top, rgba(14, 14, 12, 0.92) 0%, transparent 65%) !important;
   z-index: 1 !important;
   pointer-events: none;
 }
 
-/* Hero paragraph copy */
 .hero-copy {
   font-size: var(--text-body) !important;
   line-height: 1.75 !important;
   max-width: 540px;
   color: #ffffff !important;
   opacity: 0.95 !important;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.7), 0 1px 3px rgba(0, 0, 0, 0.5) !important;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.75), 0 1px 3px rgba(0, 0, 0, 0.5) !important;
   font-weight: 400;
 }
 
-/* Hero metadata and orbit */
 .hero-meta {
   color: #f5f2ea !important;
   opacity: 0.95 !important;
@@ -113,38 +120,15 @@ body {
   font-weight: 600 !important;
 }
 
-/* ==========================================================================
-   SECTION HEADINGS & EYEBROWS
-   ========================================================================== */
-.heading {
-  font-family: var(--font-display) !important;
-  font-size: var(--text-heading) !important;
-  line-height: var(--lh-heading) !important;
-  letter-spacing: -0.02em !important;
-  word-break: break-word;
-  color: var(--ink-primary);
-}
-
-.heading.light {
-  color: #ffffff !important;
-  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4) !important;
-}
-
-.heading em {
-  color: var(--gold-accent) !important;
-}
-
-.heading.light em {
-  color: var(--gold-light) !important;
-}
-
-/* Eyebrows / Subtitle Tags */
+/* Eyebrows */
 .eyebrow {
   font-size: var(--text-eyebrow) !important;
   letter-spacing: 0.28em !important;
   text-transform: uppercase;
   font-weight: 700 !important;
-  color: var(--gold-dark) !important;
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
 }
 
 .eyebrow.light {
@@ -152,43 +136,957 @@ body {
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.5) !important;
 }
 
+.heading.light {
+  color: #ffffff !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4) !important;
+}
+
+.heading.light em {
+  color: var(--gold-light) !important;
+}
+
 /* ==========================================================================
-   BODY PARAGRAPHS & SECONDARY TEXT (High Legibility Boost)
+   HEADER NAVIGATION CLARITY (UNSCROLLED & SCROLLED)
    ========================================================================== */
-.body-copy,
-.split-heading > p,
-.feature-card p,
-.service-card p,
-.number-card p,
-.process-row p,
-.detail-card p {
-  font-size: var(--text-sub) !important;
-  line-height: 1.68 !important;
-  color: var(--ink-body) !important;
-  font-weight: 400;
+/* Header when at top of page (over hero image) */
+.site-header:not(.scrolled) {
+  color: #ffffff !important;
 }
 
-/* Feature card hover */
-.feature-card:hover p,
-.service-card:hover p {
-  color: #e5e2db !important;
+.site-header:not(.scrolled) .brand b {
+  color: #ffffff !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7) !important;
 }
 
-.feature-card small,
-.service-card > span {
+.site-header:not(.scrolled) .brand small {
+  color: var(--gold-light) !important;
+  opacity: 1 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7) !important;
+  font-weight: 600 !important;
+}
+
+.site-header:not(.scrolled) .desktop-nav a {
+  color: #ffffff !important;
+  opacity: 0.95 !important;
+  font-weight: 500 !important;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7) !important;
+}
+
+.site-header:not(.scrolled) .desktop-nav a:hover,
+.site-header:not(.scrolled) .desktop-nav a.active {
+  color: var(--gold-light) !important;
+  opacity: 1 !important;
+}
+
+.site-header:not(.scrolled) .icon-btn,
+.site-header:not(.scrolled) .menu-toggle {
+  color: #ffffff !important;
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  background: rgba(0, 0, 0, 0.25) !important;
+}
+
+.site-header:not(.scrolled) .pill-dark {
+  background: rgba(23, 23, 20, 0.75) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
+  color: #ffffff !important;
+  backdrop-filter: blur(8px);
+}
+
+.site-header:not(.scrolled) .pill-dark:hover {
+  background: var(--gold-accent) !important;
+  border-color: var(--gold-accent) !important;
+  color: #ffffff !important;
+}
+
+/* ==========================================================================
+   LIGHT MODE RULES (When html does NOT have class .dark)
+   ========================================================================== */
+:root:not(.dark) body,
+html:not(.dark) body {
+  background-color: #f5f3ee;
+  color: #262420;
+}
+
+:root:not(.dark) .heading:not(.light),
+html:not(.dark) .heading:not(.light) {
+  color: #171714;
+}
+
+:root:not(.dark) .heading:not(.light) em,
+html:not(.dark) .heading:not(.light) em {
+  color: var(--gold-dark) !important;
+}
+
+:root:not(.dark) .eyebrow:not(.light),
+html:not(.dark) .eyebrow:not(.light) {
+  color: var(--gold-dark) !important;
+}
+
+:root:not(.dark) .section-muted,
+html:not(.dark) .section-muted {
+  background-color: #ebe7de;
+}
+
+/* Scrolled Header in Light Mode */
+:root:not(.dark) .site-header.scrolled,
+html:not(.dark) .site-header.scrolled {
+  background-color: rgba(245, 243, 238, 0.94) !important;
+  backdrop-filter: blur(20px);
+  color: #171714 !important;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.06);
+  border-bottom: 1px solid rgba(23, 23, 20, 0.08);
+}
+
+:root:not(.dark) .site-header.scrolled .brand b,
+html:not(.dark) .site-header.scrolled .brand b {
+  color: #171714 !important;
+}
+
+:root:not(.dark) .site-header.scrolled .brand small,
+html:not(.dark) .site-header.scrolled .brand small {
   color: var(--gold-dark) !important;
   font-weight: 600 !important;
 }
 
-.feature-card:hover small,
-.service-card:hover > span {
+:root:not(.dark) .site-header.scrolled .desktop-nav a,
+html:not(.dark) .site-header.scrolled .desktop-nav a {
+  color: #171714 !important;
+  font-weight: 500 !important;
+  opacity: 0.9 !important;
+}
+
+:root:not(.dark) .site-header.scrolled .desktop-nav a:hover,
+:root:not(.dark) .site-header.scrolled .desktop-nav a.active,
+html:not(.dark) .site-header.scrolled .desktop-nav a:hover,
+html:not(.dark) .site-header.scrolled .desktop-nav a.active {
+  color: var(--gold-dark) !important;
+  opacity: 1 !important;
+}
+
+:root:not(.dark) .site-header.scrolled .desktop-nav a.active:after,
+html:not(.dark) .site-header.scrolled .desktop-nav a.active:after {
+  background-color: var(--gold-dark) !important;
+}
+
+:root:not(.dark) .site-header.scrolled .icon-btn,
+:root:not(.dark) .site-header.scrolled .menu-toggle,
+html:not(.dark) .site-header.scrolled .icon-btn,
+html:not(.dark) .site-header.scrolled .menu-toggle {
+  color: #171714 !important;
+  border-color: rgba(23, 23, 20, 0.25) !important;
+}
+
+:root:not(.dark) .site-header.scrolled .pill-dark,
+html:not(.dark) .site-header.scrolled .pill-dark {
+  background: #171714 !important;
+  color: #ffffff !important;
+}
+
+:root:not(.dark) .site-header.scrolled .pill-dark:hover,
+html:not(.dark) .site-header.scrolled .pill-dark:hover {
+  background: var(--gold-dark) !important;
+  color: #ffffff !important;
+}
+
+/* Mobile Menu in Light Mode */
+:root:not(.dark) .mobile-menu,
+html:not(.dark) .mobile-menu {
+  background: #ffffff !important;
+  border: 1px solid rgba(23, 23, 20, 0.12) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.12) !important;
+}
+
+:root:not(.dark) .mobile-menu a,
+html:not(.dark) .mobile-menu a {
+  color: #171714 !important;
+  font-weight: 500 !important;
+}
+
+:root:not(.dark) .mobile-menu a:hover,
+:root:not(.dark) .mobile-menu a.active,
+html:not(.dark) .mobile-menu a:hover,
+html:not(.dark) .mobile-menu a.active {
+  color: var(--gold-dark) !important;
+}
+
+/* Body Copy & Section text in Light Mode (outside dark sections) */
+:root:not(.dark) :not(.section-dark):not(.map-card):not(.cta-band):not(.footer) > .container .body-copy,
+html:not(.dark) :not(.section-dark):not(.map-card):not(.cta-band):not(.footer) > .container .body-copy,
+:root:not(.dark) .split-heading > p:not(.light),
+html:not(.dark) .split-heading > p:not(.light) {
+  color: #38342e !important;
+}
+
+/* Feature Cards in Standard Light Mode (Index page top) */
+:root:not(.dark) .section:not(.section-dark) .feature-card,
+html:not(.dark) .section:not(.section-dark) .feature-card {
+  border-color: rgba(23, 23, 20, 0.14) !important;
+  background-color: transparent !important;
+}
+
+:root:not(.dark) .section:not(.section-dark) .feature-card h3,
+html:not(.dark) .section:not(.section-dark) .feature-card h3 {
+  color: #171714 !important;
+}
+
+:root:not(.dark) .section:not(.section-dark) .feature-card p,
+html:not(.dark) .section:not(.section-dark) .feature-card p {
+  color: #3c3832 !important;
+}
+
+:root:not(.dark) .section:not(.section-dark) .feature-card small,
+html:not(.dark) .section:not(.section-dark) .feature-card small {
+  color: var(--gold-dark) !important;
+}
+
+:root:not(.dark) .section:not(.section-dark) .feature-card i,
+html:not(.dark) .section:not(.section-dark) .feature-card i {
+  color: var(--gold-dark) !important;
+}
+
+/* Card Hover in Light Mode: Turns dark, text MUST turn white! */
+:root:not(.dark) .section:not(.section-dark) .feature-card:hover,
+html:not(.dark) .section:not(.section-dark) .feature-card:hover {
+  background: #171714 !important;
+  color: #ffffff !important;
+}
+
+:root:not(.dark) .section:not(.section-dark) .feature-card:hover h3,
+html:not(.dark) .section:not(.section-dark) .feature-card:hover h3 {
+  color: #ffffff !important;
+}
+
+:root:not(.dark) .section:not(.section-dark) .feature-card:hover p,
+html:not(.dark) .section:not(.section-dark) .feature-card:hover p {
+  color: #e5e2db !important;
+}
+
+:root:not(.dark) .section:not(.section-dark) .feature-card:hover small,
+html:not(.dark) .section:not(.section-dark) .feature-card:hover small,
+:root:not(.dark) .section:not(.section-dark) .feature-card:hover i,
+html:not(.dark) .section:not(.section-dark) .feature-card:hover i {
   color: var(--gold-light) !important;
 }
 
-/* Dark Section (Visi & Misi, CTA band, etc.) */
+/* Service Cards in Light Mode */
+:root:not(.dark) .service-card,
+html:not(.dark) .service-card {
+  background-color: #faf8f5 !important;
+  color: #171714 !important;
+  border: 1px solid rgba(23, 23, 20, 0.08) !important;
+}
+
+:root:not(.dark) .service-card h3,
+html:not(.dark) .service-card h3 {
+  color: #171714 !important;
+}
+
+:root:not(.dark) .service-card p,
+html:not(.dark) .service-card p {
+  color: #3c3832 !important;
+}
+
+:root:not(.dark) .service-card > span,
+html:not(.dark) .service-card > span {
+  color: var(--gold-dark) !important;
+}
+
+:root:not(.dark) .service-card i,
+html:not(.dark) .service-card i {
+  color: var(--gold-dark) !important;
+}
+
+/* Service Card Hover in Light Mode */
+:root:not(.dark) .service-card:hover,
+html:not(.dark) .service-card:hover {
+  background: #171714 !important;
+  color: #ffffff !important;
+}
+
+:root:not(.dark) .service-card:hover h3,
+html:not(.dark) .service-card:hover h3 {
+  color: #ffffff !important;
+}
+
+:root:not(.dark) .service-card:hover p,
+html:not(.dark) .service-card:hover p {
+  color: #e5e2db !important;
+}
+
+:root:not(.dark) .service-card:hover > span,
+html:not(.dark) .service-card:hover > span,
+:root:not(.dark) .service-card:hover i,
+html:not(.dark) .service-card:hover i {
+  color: var(--gold-light) !important;
+}
+
+/* Detail Cards on Layanan in Light Mode */
+:root:not(.dark) .detail-card,
+html:not(.dark) .detail-card {
+  background-color: #ede9e0 !important;
+  border: 1px solid rgba(23, 23, 20, 0.08) !important;
+}
+
+:root:not(.dark) .detail-card h2,
+html:not(.dark) .detail-card h2 {
+  color: #171714 !important;
+}
+
+:root:not(.dark) .detail-card p,
+html:not(.dark) .detail-card p {
+  color: #38342e !important;
+}
+
+:root:not(.dark) .detail-card span,
+html:not(.dark) .detail-card span {
+  color: var(--gold-dark) !important;
+  font-weight: 600 !important;
+}
+
+/* Number Cards on Tentang in Light Mode */
+:root:not(.dark) .number-card,
+html:not(.dark) .number-card {
+  border-color: rgba(23, 23, 20, 0.14) !important;
+}
+
+:root:not(.dark) .number-card b,
+html:not(.dark) .number-card b {
+  color: var(--gold-dark) !important;
+}
+
+:root:not(.dark) .number-card h3,
+html:not(.dark) .number-card h3 {
+  color: #171714 !important;
+}
+
+:root:not(.dark) .number-card p,
+html:not(.dark) .number-card p {
+  color: #3c3832 !important;
+}
+
+/* Process Rows on Proses in Light Mode */
+:root:not(.dark) .process-row,
+html:not(.dark) .process-row {
+  border-bottom: 1px solid rgba(23, 23, 20, 0.14) !important;
+}
+
+:root:not(.dark) .process-row > span,
+html:not(.dark) .process-row > span {
+  color: var(--gold-dark) !important;
+  font-weight: 600 !important;
+}
+
+:root:not(.dark) .process-icon,
+html:not(.dark) .process-icon {
+  border-color: var(--gold-dark) !important;
+  color: var(--gold-dark) !important;
+}
+
+:root:not(.dark) .process-row h2,
+html:not(.dark) .process-row h2 {
+  color: #171714 !important;
+}
+
+:root:not(.dark) .process-row p,
+html:not(.dark) .process-row p {
+  color: #38342e !important;
+}
+
+/* Reviews on Testimoni in Light Mode */
+:root:not(.dark) .review-card,
+html:not(.dark) .review-card {
+  background-color: #ede9e0 !important;
+  border: 1px solid rgba(23, 23, 20, 0.08) !important;
+}
+
+:root:not(.dark) .review-card p,
+html:not(.dark) .review-card p {
+  color: #171714 !important;
+}
+
+:root:not(.dark) .review-card b,
+html:not(.dark) .review-card b {
+  color: #171714 !important;
+}
+
+:root:not(.dark) .review-card small,
+html:not(.dark) .review-card small {
+  color: #524d45 !important;
+}
+
+:root:not(.dark) .stars,
+html:not(.dark) .stars {
+  color: var(--gold-dark) !important;
+}
+
+:root:not(.dark) .rating,
+html:not(.dark) .rating {
+  color: var(--gold-dark) !important;
+}
+
+:root:not(.dark) .rating span,
+html:not(.dark) .rating span {
+  color: #38342e !important;
+}
+
+/* Contact List & Form in Light Mode */
+:root:not(.dark) .contact-list > a,
+:root:not(.dark) .contact-list > div,
+html:not(.dark) .contact-list > a,
+html:not(.dark) .contact-list > div {
+  border-bottom: 1px solid rgba(23, 23, 20, 0.14) !important;
+}
+
+:root:not(.dark) .contact-list b,
+html:not(.dark) .contact-list b {
+  color: #171714 !important;
+}
+
+:root:not(.dark) .contact-list small,
+html:not(.dark) .contact-list small {
+  color: #524d45 !important;
+}
+
+:root:not(.dark) .contact-list i,
+html:not(.dark) .contact-list i {
+  color: var(--gold-dark) !important;
+}
+
+:root:not(.dark) .contact-form,
+html:not(.dark) .contact-form {
+  background-color: #ede9e0 !important;
+  border: 1px solid rgba(23, 23, 20, 0.08) !important;
+}
+
+:root:not(.dark) .contact-form h3,
+html:not(.dark) .contact-form h3 {
+  color: #171714 !important;
+}
+
+:root:not(.dark) .contact-form > p,
+html:not(.dark) .contact-form > p {
+  color: #38342e !important;
+}
+
+:root:not(.dark) .contact-form label,
+html:not(.dark) .contact-form label {
+  color: #262420 !important;
+  font-weight: 600 !important;
+}
+
+:root:not(.dark) .contact-form input,
+:root:not(.dark) .contact-form textarea,
+:root:not(.dark) .contact-form select,
+html:not(.dark) .contact-form input,
+html:not(.dark) .contact-form textarea,
+html:not(.dark) .contact-form select {
+  color: #171714 !important;
+  border-bottom: 1px solid rgba(23, 23, 20, 0.3) !important;
+  background: transparent !important;
+}
+
+:root:not(.dark) .contact-form input:focus,
+:root:not(.dark) .contact-form textarea:focus,
+:root:not(.dark) .contact-form select:focus,
+html:not(.dark) .contact-form input:focus,
+html:not(.dark) .contact-form textarea:focus,
+html:not(.dark) .contact-form select:focus {
+  border-bottom-color: var(--gold-dark) !important;
+  box-shadow: 0 1px 0 var(--gold-dark) !important;
+}
+
+:root:not(.dark) .contact-form input::placeholder,
+:root:not(.dark) .contact-form textarea::placeholder,
+html:not(.dark) .contact-form input::placeholder,
+html:not(.dark) .contact-form textarea::placeholder {
+  color: rgba(23, 23, 20, 0.45) !important;
+}
+
+:root:not(.dark) select,
+html:not(.dark) select {
+  color-scheme: light;
+}
+
+:root:not(.dark) select option,
+html:not(.dark) select option {
+  background-color: #ffffff !important;
+  color: #171714 !important;
+}
+
+/* Portfolio Filters in Light Mode */
+:root:not(.dark) .filter,
+html:not(.dark) .filter {
+  border: 1px solid rgba(23, 23, 20, 0.22) !important;
+  color: #171714 !important;
+  background: transparent !important;
+}
+
+:root:not(.dark) .filter.active,
+:root:not(.dark) .filter:hover,
+html:not(.dark) .filter.active,
+html:not(.dark) .filter:hover {
+  background: #171714 !important;
+  color: #ffffff !important;
+  border-color: #171714 !important;
+}
+
+/* Text Links in Light Mode */
+:root:not(.dark) .text-link,
+html:not(.dark) .text-link {
+  color: #171714 !important;
+  border-bottom-color: #171714 !important;
+}
+
+:root:not(.dark) .text-link:hover,
+html:not(.dark) .text-link:hover {
+  color: var(--gold-dark) !important;
+  border-bottom-color: var(--gold-dark) !important;
+}
+
+/* ==========================================================================
+   DARK THEME HIGH-CONTRAST RULES (html.dark or body.dark)
+   ========================================================================== */
+html.dark body,
+body.dark {
+  background-color: #11110f !important;
+  color: #ece8df !important;
+}
+
+/* Headings & Eyebrows in Dark Mode */
+html.dark .heading:not(.light),
+body.dark .heading:not(.light) {
+  color: #faf7f0 !important;
+}
+
+html.dark .heading em,
+body.dark .heading em,
+html.dark .display em,
+body.dark .display em {
+  color: #dcb375 !important;
+}
+
+html.dark .eyebrow,
+body.dark .eyebrow {
+  color: #dcb375 !important;
+}
+
+/* Scrolled Header in Dark Mode */
+html.dark .site-header.scrolled,
+body.dark .site-header.scrolled {
+  background-color: rgba(17, 17, 15, 0.95) !important;
+  color: #faf7f0 !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5) !important;
+}
+
+html.dark .site-header.scrolled .brand b,
+body.dark .site-header.scrolled .brand b {
+  color: #faf7f0 !important;
+}
+
+html.dark .site-header.scrolled .brand small,
+body.dark .site-header.scrolled .brand small {
+  color: #dcb375 !important;
+}
+
+html.dark .site-header.scrolled .desktop-nav a,
+body.dark .site-header.scrolled .desktop-nav a {
+  color: #faf7f0 !important;
+  font-weight: 500 !important;
+}
+
+html.dark .site-header.scrolled .desktop-nav a:hover,
+html.dark .site-header.scrolled .desktop-nav a.active,
+body.dark .site-header.scrolled .desktop-nav a:hover,
+body.dark .site-header.scrolled .desktop-nav a.active {
+  color: #dcb375 !important;
+}
+
+html.dark .site-header.scrolled .desktop-nav a.active:after,
+body.dark .site-header.scrolled .desktop-nav a.active:after {
+  background-color: #dcb375 !important;
+}
+
+html.dark .site-header.scrolled .icon-btn,
+html.dark .site-header.scrolled .menu-toggle,
+body.dark .site-header.scrolled .icon-btn,
+body.dark .site-header.scrolled .menu-toggle {
+  color: #faf7f0 !important;
+  border-color: rgba(255, 255, 255, 0.25) !important;
+}
+
+/* Konsultasi Button in Dark Mode: Radiant Gold Pill */
+html.dark .site-header .pill-dark,
+body.dark .site-header .pill-dark,
+html.dark .pill-dark,
+body.dark .pill-dark {
+  background: #dcb375 !important;
+  color: #11110f !important;
+  font-weight: 700 !important;
+  border: none !important;
+}
+
+html.dark .site-header .pill-dark:hover,
+body.dark .site-header .pill-dark:hover,
+html.dark .pill-dark:hover,
+body.dark .pill-dark:hover {
+  background: #f0c78a !important;
+  box-shadow: 0 10px 25px rgba(220, 179, 117, 0.35) !important;
+}
+
+/* Mobile Menu in Dark Mode */
+html.dark .mobile-menu,
+body.dark .mobile-menu {
+  background-color: #191915 !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7) !important;
+}
+
+html.dark .mobile-menu a,
+body.dark .mobile-menu a {
+  color: #faf7f0 !important;
+  font-weight: 500 !important;
+}
+
+html.dark .mobile-menu a:hover,
+html.dark .mobile-menu a.active,
+body.dark .mobile-menu a:hover,
+body.dark .mobile-menu a.active {
+  color: #dcb375 !important;
+}
+
+/* Section Muted in Dark Mode */
+html.dark .section-muted,
+body.dark .section-muted {
+  background-color: #171714 !important;
+}
+
+/* Body Copy & General Paragraphs in Dark Mode */
+html.dark .body-copy,
+body.dark .body-copy,
+html.dark .split-heading > p,
+body.dark .split-heading > p {
+  color: #c8c3b7 !important;
+}
+
+/* Service Cards in Dark Mode */
+html.dark .service-card,
+body.dark .service-card {
+  background-color: #191915 !important;
+  color: #ece8df !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark .service-card h3,
+body.dark .service-card h3 {
+  color: #faf7f0 !important;
+}
+
+html.dark .service-card p,
+body.dark .service-card p {
+  color: #c8c3b7 !important;
+}
+
+html.dark .service-card > span,
+body.dark .service-card > span,
+html.dark .service-card i,
+body.dark .service-card i {
+  color: #dcb375 !important;
+}
+
+html.dark .service-card:hover,
+body.dark .service-card:hover {
+  background-color: #24241f !important;
+  border-color: #dcb375 !important;
+  transform: translateY(-7px);
+}
+
+html.dark .service-card:hover h3,
+body.dark .service-card:hover h3 {
+  color: #ffffff !important;
+}
+
+html.dark .service-card:hover p,
+body.dark .service-card:hover p {
+  color: #f5f2ea !important;
+}
+
+/* Feature Cards & Number Cards in Dark Mode */
+html.dark .feature-card,
+body.dark .feature-card,
+html.dark .number-card,
+body.dark .number-card {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  background-color: #171714 !important;
+}
+
+html.dark .feature-card h3,
+body.dark .feature-card h3,
+html.dark .number-card h3,
+body.dark .number-card h3 {
+  color: #faf7f0 !important;
+}
+
+html.dark .feature-card p,
+body.dark .feature-card p,
+html.dark .number-card p,
+body.dark .number-card p {
+  color: #c8c3b7 !important;
+}
+
+html.dark .feature-card small,
+body.dark .feature-card small,
+html.dark .feature-card i,
+body.dark .feature-card i,
+html.dark .number-card b,
+body.dark .number-card b {
+  color: #dcb375 !important;
+}
+
+html.dark .feature-card:hover,
+body.dark .feature-card:hover {
+  background-color: #22221d !important;
+  border-color: #dcb375 !important;
+}
+
+html.dark .feature-card:hover h3,
+body.dark .feature-card:hover h3 {
+  color: #ffffff !important;
+}
+
+html.dark .feature-card:hover p,
+body.dark .feature-card:hover p {
+  color: #f5f2ea !important;
+}
+
+/* Detail Cards on Layanan in Dark Mode */
+html.dark .detail-card,
+body.dark .detail-card {
+  background-color: #191915 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+html.dark .detail-card h2,
+body.dark .detail-card h2 {
+  color: #faf7f0 !important;
+}
+
+html.dark .detail-card p,
+body.dark .detail-card p {
+  color: #c8c3b7 !important;
+}
+
+html.dark .detail-card span,
+body.dark .detail-card span {
+  color: #dcb375 !important;
+  font-weight: 600 !important;
+}
+
+/* Process Rows on Proses in Dark Mode */
+html.dark .process-row,
+body.dark .process-row {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark .process-row h2,
+body.dark .process-row h2 {
+  color: #faf7f0 !important;
+}
+
+html.dark .process-row p,
+body.dark .process-row p {
+  color: #c8c3b7 !important;
+}
+
+html.dark .process-row > span,
+body.dark .process-row > span {
+  color: #dcb375 !important;
+  font-weight: 600 !important;
+}
+
+html.dark .process-icon,
+body.dark .process-icon {
+  border-color: #dcb375 !important;
+  color: #dcb375 !important;
+}
+
+/* Review Cards on Testimoni in Dark Mode */
+html.dark .review-card,
+body.dark .review-card {
+  background-color: #191915 !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+}
+
+html.dark .review-card p,
+body.dark .review-card p {
+  color: #faf7f0 !important;
+}
+
+html.dark .review-card b,
+body.dark .review-card b {
+  color: #ffffff !important;
+}
+
+html.dark .review-card small,
+body.dark .review-card small {
+  color: #b5b0a5 !important;
+}
+
+html.dark .rating,
+body.dark .rating {
+  color: #dcb375 !important;
+}
+
+html.dark .rating span,
+body.dark .rating span {
+  color: #c8c3b7 !important;
+}
+
+/* Text Links & Filters in Dark Mode */
+html.dark .text-link,
+body.dark .text-link {
+  color: #dcb375 !important;
+  border-bottom-color: #dcb375 !important;
+}
+
+html.dark .filter,
+body.dark .filter {
+  border-color: rgba(255, 255, 255, 0.22) !important;
+  background-color: rgba(255, 255, 255, 0.04) !important;
+  color: #ece8df !important;
+}
+
+html.dark .filter.active,
+html.dark .filter:hover,
+body.dark .filter.active,
+body.dark .filter:hover {
+  background-color: #dcb375 !important;
+  color: #11110f !important;
+  border-color: #dcb375 !important;
+  font-weight: 700 !important;
+}
+
+/* Contact List & Form in Dark Mode */
+html.dark .contact-list > a,
+html.dark .contact-list > div,
+body.dark .contact-list > a,
+body.dark .contact-list > div {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+}
+
+html.dark .contact-list b,
+body.dark .contact-list b {
+  color: #ffffff !important;
+}
+
+html.dark .contact-list small,
+body.dark .contact-list small {
+  color: #b5b0a5 !important;
+}
+
+html.dark .contact-list i,
+body.dark .contact-list i {
+  color: #dcb375 !important;
+}
+
+html.dark .contact-form,
+body.dark .contact-form {
+  background-color: #191915 !important;
+  border: 1px solid rgba(255, 255, 255, 0.1) !important;
+  color: #ece8df !important;
+}
+
+html.dark .contact-form h3,
+body.dark .contact-form h3 {
+  color: #faf7f0 !important;
+}
+
+html.dark .contact-form > p,
+body.dark .contact-form > p {
+  color: #c8c3b7 !important;
+}
+
+html.dark .contact-form label,
+body.dark .contact-form label {
+  color: #ece8df !important;
+  font-weight: 600 !important;
+}
+
+html.dark .contact-form input,
+html.dark .contact-form textarea,
+html.dark .contact-form select,
+body.dark .contact-form input,
+body.dark .contact-form textarea,
+body.dark .contact-form select {
+  color: #ffffff !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.25) !important;
+  background: transparent !important;
+}
+
+html.dark .contact-form input:focus,
+html.dark .contact-form textarea:focus,
+html.dark .contact-form select:focus,
+body.dark .contact-form input:focus,
+body.dark .contact-form textarea:focus,
+body.dark .contact-form select:focus {
+  border-bottom-color: #dcb375 !important;
+  box-shadow: 0 1px 0 #dcb375 !important;
+}
+
+html.dark .contact-form input::placeholder,
+html.dark .contact-form textarea::placeholder,
+body.dark .contact-form input::placeholder,
+body.dark .contact-form textarea::placeholder {
+  color: rgba(255, 255, 255, 0.45) !important;
+}
+
+html.dark select,
+body.dark select {
+  color-scheme: dark !important;
+}
+
+html.dark select option,
+body.dark select option {
+  background-color: #191915 !important;
+  color: #ffffff !important;
+}
+
+/* Back to Top High Contrast */
+html.dark .back-top,
+body.dark .back-top {
+  background-color: #dcb375 !important;
+  color: #11110f !important;
+}
+
+/* ==========================================================================
+   UNIVERSAL DARK SECTIONS (STRICT LIGHT TEXT IN BOTH LIGHT & DARK THEMES)
+   Sections like .section-dark, .stats-strip, .cta-band, .map-card, .footer
+   must NEVER have their text turned into dark ink by light-theme selectors!
+   ========================================================================== */
 .section-dark {
   background: #151513 !important;
   color: #ffffff !important;
+}
+
+.section-dark .heading,
+.section-dark .heading.light,
+.section-dark h2 {
+  color: #ffffff !important;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.4) !important;
+}
+
+.section-dark .heading em,
+.section-dark .heading.light em {
+  color: var(--gold-light) !important;
+}
+
+.section-dark .eyebrow,
+.section-dark .eyebrow.light {
+  color: var(--gold-light) !important;
+}
+
+.section-dark p {
+  color: #e2ded7 !important;
 }
 
 .section-dark .clean-list li {
@@ -197,9 +1095,46 @@ body {
   line-height: 1.65 !important;
 }
 
-/* Stats Section */
+/* Feature cards inside .section-dark (Index page Jaminan Kualitas) */
+.section-dark .feature-card {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+  color: #ffffff !important;
+}
+
+.section-dark .feature-card h3 {
+  color: #ffffff !important;
+}
+
+.section-dark .feature-card p {
+  color: #ded9d0 !important;
+}
+
+.section-dark .feature-card small {
+  color: var(--gold-light) !important;
+}
+
+.section-dark .feature-card i {
+  color: var(--gold-light) !important;
+}
+
+.section-dark .feature-card:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--gold-light) !important;
+}
+
+.section-dark .feature-card:hover h3 {
+  color: #ffffff !important;
+}
+
+.section-dark .feature-card:hover p {
+  color: #ffffff !important;
+}
+
+/* Stats Strip */
 .stats-strip {
   background: #151513 !important;
+  color: #ffffff !important;
 }
 
 .stats-grid strong {
@@ -216,12 +1151,75 @@ body {
   letter-spacing: 2px !important;
 }
 
-/* ==========================================================================
-   FOOTER READABILITY
-   ========================================================================== */
+/* CTA Band */
+.cta-band {
+  background: #151513 !important;
+  color: #ffffff !important;
+}
+
+.cta-band .heading,
+.cta-band .heading.light {
+  color: #ffffff !important;
+}
+
+.cta-band .heading em,
+.cta-band .heading.light em {
+  color: var(--gold-light) !important;
+}
+
+.cta-band .eyebrow,
+.cta-band .eyebrow.light {
+  color: var(--gold-light) !important;
+}
+
+/* Map Card */
+.map-card {
+  background: #151513 !important;
+  color: #ffffff !important;
+}
+
+.map-card .heading,
+.map-card .heading.light {
+  color: #ffffff !important;
+}
+
+.map-card .heading em,
+.map-card .heading.light em {
+  color: var(--gold-light) !important;
+}
+
+.map-card .eyebrow,
+.map-card .eyebrow.light {
+  color: var(--gold-light) !important;
+}
+
+.map-card p {
+  color: #ded9d0 !important;
+}
+
+.map-card .pill-outline {
+  border: 1px solid rgba(255, 255, 255, 0.4) !important;
+  color: #ffffff !important;
+}
+
+.map-card .pill-outline:hover {
+  background: #ffffff !important;
+  color: #11110f !important;
+}
+
+/* Footer Readability */
 .footer {
   background: #11110f !important;
   color: #ffffff !important;
+}
+
+.footer .brand b {
+  color: #ffffff !important;
+}
+
+.footer .brand small {
+  color: var(--gold-light) !important;
+  opacity: 1 !important;
 }
 
 .footer-grid p {
@@ -254,9 +1252,7 @@ body {
   font-weight: 500 !important;
 }
 
-/* ==========================================================================
-   PORTFOLIO & MOSAIC CARD CAPTIONS
-   ========================================================================== */
+/* Portfolio & Mosaic Card Overlays */
 .project-card:after,
 .portfolio-item:after {
   background: linear-gradient(to top, rgba(12, 12, 10, 0.94) 0%, rgba(12, 12, 10, 0.55) 45%, transparent 85%) !important;
@@ -275,215 +1271,6 @@ body {
   font-size: 10.5px !important;
   letter-spacing: 2px !important;
   text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8) !important;
-}
-
-/* ==========================================================================
-   PRELOADER VISIBILITY
-   ========================================================================== */
-.preloader-mark span {
-  color: #ffffff !important;
-  letter-spacing: 8px !important;
-  font-weight: 700 !important;
-  font-size: 22px !important;
-}
-
-.preloader-mark small {
-  color: var(--gold-light) !important;
-  letter-spacing: 6px !important;
-  font-size: 9.5px !important;
-  opacity: 0.9 !important;
-  font-weight: 600 !important;
-}
-
-@keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.72; }
-}
-
-/* ==========================================================================
-   HEADER NAVIGATION CLARITY
-   ========================================================================== */
-.site-header:not(.scrolled) .desktop-nav a {
-  color: #ffffff !important;
-  opacity: 0.95 !important;
-  font-weight: 500 !important;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7) !important;
-}
-
-.site-header:not(.scrolled) .brand b {
-  color: #ffffff !important;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7) !important;
-}
-
-.site-header:not(.scrolled) .brand small {
-  color: var(--gold-light) !important;
-  opacity: 1 !important;
-  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.7) !important;
-  font-weight: 600 !important;
-}
-
-/* Scrolled header brand and links */
-.site-header.scrolled .brand small {
-  color: var(--gold-dark) !important;
-  font-weight: 600 !important;
-  opacity: 1 !important;
-}
-
-.site-header.scrolled .desktop-nav a {
-  color: var(--ink-primary) !important;
-  opacity: 0.9 !important;
-  font-weight: 500 !important;
-}
-
-.site-header.scrolled .desktop-nav a:hover,
-.site-header.scrolled .desktop-nav a.active {
-  color: var(--ink-primary) !important;
-  opacity: 1 !important;
-}
-
-/* ==========================================================================
-   CONTACT FORM & PROCESS LIST READABILITY
-   ========================================================================== */
-.contact-form label {
-  font-size: 11px !important;
-  letter-spacing: 2px !important;
-  font-weight: 600 !important;
-  color: var(--ink-primary) !important;
-}
-
-.contact-form > p {
-  color: var(--ink-muted) !important;
-  font-size: 13.5px !important;
-}
-
-.contact-form input,
-.contact-form textarea,
-.contact-form select {
-  font-size: 16px !important;
-  color: var(--ink-primary) !important;
-  font-weight: 500;
-}
-
-.contact-list small {
-  color: var(--ink-muted) !important;
-  font-weight: 600 !important;
-}
-
-.contact-list b {
-  color: var(--ink-primary) !important;
-}
-
-.review-card small {
-  color: var(--ink-muted) !important;
-  font-weight: 500 !important;
-  font-size: 11.5px !important;
-}
-
-.rating span {
-  color: var(--ink-muted) !important;
-  font-weight: 500 !important;
-}
-
-/* ==========================================================================
-   DARK THEME ENHANCEMENTS (html.dark or body.dark)
-   ========================================================================== */
-html.dark body,
-body.dark {
-  background: #11110f !important;
-  color: #e5e2db !important;
-}
-
-html.dark .heading,
-body.dark .heading {
-  color: #f7f4ee !important;
-}
-
-html.dark .body-copy,
-html.dark .split-heading > p,
-html.dark .feature-card p,
-html.dark .service-card p,
-html.dark .number-card p,
-html.dark .process-row p,
-html.dark .detail-card p,
-body.dark .body-copy,
-body.dark .split-heading > p,
-body.dark .feature-card p,
-body.dark .service-card p,
-body.dark .number-card p,
-body.dark .process-row p,
-body.dark .detail-card p {
-  color: #dcd7ce !important;
-}
-
-html.dark .eyebrow,
-body.dark .eyebrow {
-  color: var(--gold-light) !important;
-}
-
-html.dark .heading em,
-body.dark .heading em {
-  color: var(--gold-light) !important;
-}
-
-html.dark .site-header.scrolled,
-body.dark .site-header.scrolled {
-  background: rgba(20, 20, 18, 0.88) !important;
-  color: #f7f4ee !important;
-}
-
-html.dark .site-header.scrolled .desktop-nav a,
-body.dark .site-header.scrolled .desktop-nav a {
-  color: #f7f4ee !important;
-}
-
-html.dark .site-header.scrolled .brand small,
-body.dark .site-header.scrolled .brand small {
-  color: var(--gold-light) !important;
-}
-
-html.dark .contact-form label,
-body.dark .contact-form label {
-  color: #e5e2db !important;
-}
-
-html.dark .contact-form > p,
-body.dark .contact-form > p {
-  color: #bcb7ad !important;
-}
-
-html.dark .contact-form input,
-html.dark .contact-form textarea,
-html.dark .contact-form select,
-body.dark .contact-form input,
-body.dark .contact-form textarea,
-body.dark .contact-form select {
-  color: #ffffff !important;
-}
-
-html.dark .contact-list small,
-body.dark .contact-list small {
-  color: #bcb7ad !important;
-}
-
-html.dark .contact-list b,
-body.dark .contact-list b {
-  color: #ffffff !important;
-}
-
-html.dark .review-card small,
-body.dark .review-card small,
-html.dark .rating span,
-body.dark .rating span {
-  color: #bcb7ad !important;
-}
-
-select {
-  color-scheme: dark;
-}
-
-select option {
-  background-color: #171714;
-  color: #ede8d0;
 }
 
 /* Accessible tap-targets for interactive controls */

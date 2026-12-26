@@ -108,7 +108,15 @@ export async function getProcessSteps() {
     .eq('is_active', true)
     .order('sort');
   if (error) throw error;
-  return data ?? [];
+
+  // Deduplicate by title to ensure clean steps
+  const seen = new Set<string>();
+  return (data ?? []).filter((item) => {
+    const key = (item.title || '').trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 // ─────────────────────────────────────────
@@ -121,7 +129,15 @@ export async function getTestimonials() {
     .eq('is_active', true)
     .order('sort');
   if (error) throw error;
-  return data ?? [];
+
+  // Deduplicate by client name
+  const seen = new Set<string>();
+  return (data ?? []).filter((item) => {
+    const key = (item.name || '').trim().toLowerCase();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 }
 
 export async function getTestimonialRatingAvg() {

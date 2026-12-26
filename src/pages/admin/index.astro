@@ -190,17 +190,28 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             let cleanPhone = String(lead.phone || '').replace(/[^0-9]/g, '');
             if (cleanPhone.startsWith('0')) cleanPhone = '62' + cleanPhone.slice(1);
 
-            const waMessage = encodeURIComponent(`Halo ${lead.name}, terima kasih telah menghubungi Cahaya Interior. Saya ingin menindaklanjuti pesan Anda terkait interior.`);
+            const waMessage = encodeURIComponent(`Halo ${lead.name}, terima kasih telah menghubungi Cahaya Interior. Saya ingin menindaklanjuti pesan Anda terkait konsultasi interior.`);
             const waUrl = `https://wa.me/${cleanPhone}?text=${waMessage}`;
+
+            const statusMap: Record<string, { label: string; class: string }> = {
+              new: { label: 'Baru', class: 'baru' },
+              contacted: { label: 'Dihubungi', class: 'dihubungi' },
+              survey: { label: 'Survei', class: 'survei' },
+              deal: { label: 'Deal', class: 'deal' },
+              lost: { label: 'Batal', class: 'batal' },
+              baru: { label: 'Baru', class: 'baru' }
+            };
+            const currentStatus = statusMap[lead.status] || { label: lead.status || 'Baru', class: 'baru' };
+            const serviceName = lead.service_raw || lead.service_interest || '-';
 
             return `
               <tr>
                 <td style="color: var(--text-muted); font-size: 12px;">${date}</td>
                 <td><b>${lead.name}</b></td>
                 <td>${lead.phone}</td>
-                <td>${lead.service_interest || '-'}</td>
+                <td>${serviceName}</td>
                 <td>${lead.budget_range || '-'}</td>
-                <td><span class="status-badge ${lead.status || 'baru'}">${lead.status || 'baru'}</span></td>
+                <td><span class="status-badge ${currentStatus.class}">${currentStatus.label}</span></td>
                 <td>
                   <a href="${waUrl}" target="_blank" rel="noopener noreferrer" class="btn-admin btn-admin-wa" style="padding: 4px 10px; font-size: 11px;">
                     <i class="ri-whatsapp-line"></i> Chat WA

@@ -7,6 +7,7 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import FloatingWA from '../components/FloatingWA.astro';
 import BackToTop from '../components/BackToTop.astro';
+import { getSiteSettings } from '../lib/queries';
 
 interface Props {
   title?: string;
@@ -16,9 +17,26 @@ interface Props {
   image?: string;
 }
 
+let settings: Record<string, any> = {};
+try {
+  settings = await getSiteSettings();
+} catch (e) {
+  // safe fallback
+}
+
+const rawWa = settings.whatsapp || '+62 812-3456-7890';
+let cleanWa = rawWa.replace(/[^0-9]/g, '');
+if (cleanWa.startsWith('0')) cleanWa = '62' + cleanWa.slice(1);
+if (!cleanWa) cleanWa = '6281234567890';
+
+const brandName = settings.brand_name || 'Cahaya Interior';
+const siteEmail = settings.email || 'hello@cahayainterior.id';
+const siteAddress = settings.address || 'kp.kayu areng, RT.001/RW.006, Parigi, Kec. Cikande, Kabupaten Serang, Banten 42186';
+const analyticsCode = settings.analytics_code || '';
+
 const {
-  title = "Cahaya Interior — Premium Interior Studio",
-  description = "Cahaya Interior — studio desain interior & custom furniture di Serang Banten. Melayani kitchen set, bedroom set, TV backdrop, partisi, dan kanopi.",
+  title = "Jasa Desain Interior & Kitchen Set Custom Serang Banten | Cahaya Interior",
+  description = "Cahaya Interior — studio desain interior & custom furniture di Serang Banten. Melayani kitchen set, bedroom set, TV backdrop, partisi, dan kanopi dengan material berkualitas.",
   active = "beranda",
   isScrolledHeader = false,
   image = "https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=90",
@@ -30,21 +48,29 @@ const canonicalURL = new URL(Astro.url.pathname, siteUrl);
 const schemaOrg = {
   "@context": "https://schema.org",
   "@type": "HomeAndConstructionBusiness",
-  "name": "Cahaya Interior",
-  "alternateName": "Cahaya Interior Studio",
+  "name": brandName,
+  "alternateName": `${brandName} Studio Serang`,
   "description": description,
   "url": siteUrl,
   "logo": `${siteUrl}/favicon.svg`,
   "image": image,
-  "telephone": "+6281234567890",
-  "email": "hello@cahayainterior.id",
+  "telephone": `+${cleanWa}`,
+  "email": siteEmail,
+  "hasMap": "https://www.google.com/maps?cid=7835673848549733296",
   "address": {
     "@type": "PostalAddress",
-    "streetAddress": "Jl. Raya Serang - Pandeglang",
-    "addressLocality": "Serang",
+    "streetAddress": "kp.kayu areng, RT.001/RW.006, Parigi",
+    "addressLocality": "Cikande, Kabupaten Serang",
     "addressRegion": "Banten",
+    "postalCode": "42186",
     "addressCountry": "ID"
   },
+  "areaServed": [
+    { "@type": "City", "name": "Serang" },
+    { "@type": "City", "name": "Cilegon" },
+    { "@type": "AdministrativeArea", "name": "Pandeglang" },
+    { "@type": "AdministrativeArea", "name": "Banten" }
+  ],
   "geo": {
     "@type": "GeoCoordinates",
     "latitude": -6.1200,
@@ -58,7 +84,7 @@ const schemaOrg = {
   },
   "priceRange": "$$$",
   "sameAs": [
-    "https://instagram.com/cahayainterior.id"
+    settings.instagram_url || "https://instagram.com/cahayainterior.id"
   ]
 };
 ---
@@ -96,10 +122,15 @@ const schemaOrg = {
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/remixicon@4.6.0/fonts/remixicon.css" rel="stylesheet">
   <script is:inline>
-    if (localStorage.theme === "dark") {
+    if (localStorage.theme === "dark" || (!("theme" in localStorage) && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
       document.documentElement.classList.add("dark");
+    } else {
+      document.documentElement.classList.remove("dark");
     }
   </script>
+
+  <!-- Dynamic Analytics / Tracking Code (GA4 / Meta Pixel) -->
+  {analyticsCode && <Fragment set:html={analyticsCode} />}
 </head>
 <body>
   <Preloader />

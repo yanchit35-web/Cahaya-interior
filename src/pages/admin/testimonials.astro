@@ -126,14 +126,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
       tbody.innerHTML = testimonials.map((t) => {
         const stars = '⭐'.repeat(t.rating || 5);
+        const name = t.name || t.client_name || '-';
+        const role = t.project_label || t.client_role_or_location || '-';
+        const content = t.content || t.quote || '';
         return `
           <tr>
             <td style="color: var(--text-muted); font-size: 12px; font-weight: 600;">${t.sort}</td>
-            <td><b style="font-size: 14px;">${t.client_name}</b></td>
-            <td style="color: var(--text-muted); font-size: 12.5px;">${t.client_role_or_location || '-'}</td>
+            <td><b style="font-size: 14px;">${name}</b></td>
+            <td style="color: var(--text-muted); font-size: 12.5px;">${role}</td>
             <td><span style="font-size: 13px;">${stars}</span></td>
             <td style="color: var(--text-muted); font-size: 12.5px; max-width: 320px; font-style: italic;">
-              "${t.quote}"
+              "${content}"
             </td>
             <td>
               <span class="status-badge ${t.is_active ? 'deal' : 'batal'}">
@@ -190,10 +193,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       if (t) {
         if (titleEl) titleEl.textContent = 'Edit Testimoni';
         idInput.value = t.id;
-        nameInput.value = t.client_name;
-        roleInput.value = t.client_role_or_location || '';
+        nameInput.value = t.name || t.client_name || '';
+        roleInput.value = t.project_label || t.client_role_or_location || '';
         ratingInput.value = String(t.rating || 5);
-        quoteInput.value = t.quote;
+        quoteInput.value = t.content || t.quote || '';
         sortInput.value = t.sort || 1;
         activeInput.checked = !!t.is_active;
       } else {
@@ -220,10 +223,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
       const id = (document.getElementById('testimonialId') as HTMLInputElement).value;
       const payload: any = {
-        client_name: (document.getElementById('clientName') as HTMLInputElement).value,
-        client_role_or_location: (document.getElementById('clientRole') as HTMLInputElement).value,
+        name: (document.getElementById('clientName') as HTMLInputElement).value,
+        project_label: (document.getElementById('clientRole') as HTMLInputElement).value,
         rating: parseInt((document.getElementById('clientRating') as HTMLSelectElement).value, 10) || 5,
-        quote: (document.getElementById('testimonialQuote') as HTMLTextAreaElement).value,
+        content: (document.getElementById('testimonialQuote') as HTMLTextAreaElement).value,
         sort: parseInt((document.getElementById('testimonialSort') as HTMLInputElement).value, 10) || 1,
         is_active: (document.getElementById('testimonialActive') as HTMLInputElement).checked
       };

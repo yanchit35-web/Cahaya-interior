@@ -18,43 +18,63 @@ try {
 }
 
 const displayTestimonials = testimonials.length > 0 ? testimonials : [
-  { client_name: 'Andi Pratama', client_role_or_location: 'Residential Project', rating: 5, quote: 'Hasilnya sangat sesuai dengan konsep yang kami inginkan. Tim komunikatif dan pengerjaannya rapi.' },
-  { client_name: 'Rina S.', client_role_or_location: 'Kitchen Set Project, Serang', rating: 5, quote: 'Kitchen set terlihat premium dan prosesnya jelas dari awal sampai pemasangan.' },
-  { client_name: 'Dimas', client_role_or_location: 'Custom Furniture', rating: 5, quote: 'Desainnya modern, detailnya bagus, dan hasil akhir sangat memuaskan.' }
+  { name: 'Mela Wati', project_label: 'Google Review · Kitchen Set & Interior', rating: 5, content: 'Kwalitas oke dan tepat waktu' },
+  { name: 'Baharudin 13', project_label: 'Google Review · Custom Furniture', rating: 5, content: 'Hasil pengerjaan rapi sesuai keinginan konsumen.' },
+  { name: 'Sori endah saputra', project_label: 'Google Review · Proyek Interior Cikande', rating: 5, content: 'Sukses terus buat cahaya interior Cikande..' }
 ];
+
+const googleMapsReviewsUrl = "https://maps.google.com/?cid=7835673848549733296";
 ---
 <BaseLayout
-  title="Testimoni | Cahaya Interior"
-  description="Cahaya Interior — ulasan dan testimoni kepuasan klien interior dan custom furniture."
+  title="Ulasan & Testimoni Pelanggan Google | Cahaya Interior Serang"
+  description="Ulasan nyata dan pengalaman kepuasan pelanggan atas pengerjaan kitchen set, interior rumah, dan furniture custom Cahaya Interior di Cikande Serang Banten dengan rating 5.0 di Google Maps."
   active="testimoni"
   isScrolledHeader={true}
 >
   <main>
     <InnerHero
       bgUrl="https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=2200&q=85"
-      eyebrow="TESTIMONI"
-      titleLine1="Cerita dari"
+      eyebrow="TESTIMONI PELANGGAN"
+      titleLine1="Cerita nyata dari"
       titleLine2Em="klien kami."
+      copy="Kepuasan dan kepercayaan nyata yang diberikan oleh klien atas ketelitian pengerjaan serta kualitas hasil akhir studio kami."
     />
 
     <section class="section">
       <div class="container review-layout">
         <div class="review-intro reveal">
-          <div class="eyebrow"><span></span> REVIEW PELANGGAN</div>
-          <h2 class="heading">Kepercayaan dibangun dari <em>pengalaman.</em></h2>
-          <p class="body-copy">Kepuasan klien adalah komitmen utama kami dalam setiap detail desain, material, hingga instalasi akhir.</p>
-          <div class="rating">★★★★★ <span>{ratingAvg.toFixed(1)} / 5</span></div>
+          <div class="eyebrow"><span></span> ULASAN GOOGLE MAPS</div>
+          <h2 class="heading">Kepercayaan nyata dibangun dari <em>kualitas kerja.</em></h2>
+          <p class="body-copy">Kepuasan klien adalah komitmen utama kami dalam setiap detail desain, material, ketepatan waktu, hingga instalasi akhir. Ulasan di bawah ini diambil langsung dari profil bisnis resmi Google Maps Cahaya Interior.</p>
+          
+          <div class="rating">
+            ★★★★★ <span>{ratingAvg.toFixed(1)} / 5 (18 Ulasan Google)</span>
+          </div>
+
+          <div style="margin-top: 28px;">
+            <a class="pill pill-gold" href={googleMapsReviewsUrl} target="_blank" rel="noopener noreferrer">
+              <i class="ri-google-fill"></i> Buka Ulasan di Google Maps <i class="ri-external-link-line"></i>
+            </a>
+          </div>
         </div>
 
         <div class="reviews">
           {displayTestimonials.map((t) => {
             const stars = '★'.repeat(t.rating || 5);
+            const name = t.name || t.client_name || 'Pelanggan';
+            const role = t.project_label || t.client_role_or_location || 'Google Review';
+            const quote = (t.content || t.quote || '').replace(/^["“”]+|["“”]+$/g, '');
             return (
               <article class="review-card reveal">
-                <div class="stars">{stars}</div>
-                <p>“{t.quote}”</p>
-                <b>{t.client_name}</b>
-                <small>{t.client_role_or_location || 'Klien Cahaya Interior'}</small>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+                  <div class="stars">{stars}</div>
+                  <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: #1a73e8; font-weight: 600; background: rgba(26, 115, 232, 0.08); padding: 3px 8px; border-radius: 999px;">
+                    <i class="ri-google-fill"></i> Google Review
+                  </span>
+                </div>
+                <p>“{quote}”</p>
+                <b>{name}</b>
+                <small>{role}</small>
               </article>
             );
           })}

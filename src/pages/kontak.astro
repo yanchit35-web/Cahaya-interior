@@ -16,21 +16,24 @@ if (cleanWa.startsWith('0')) cleanWa = '62' + cleanWa.slice(1);
 if (!cleanWa) cleanWa = '6281234567890';
 
 const email = settings.email || 'hello@cahayainterior.id';
-const address = settings.address || 'Jl. Raya Serang - Pandeglang, Serang, Banten';
+const address = settings.address || 'kp.kayu areng, RT.001/RW.006, Parigi, Kec. Cikande, Kabupaten Serang, Banten 42186';
 const operatingHours = settings.operating_hours || 'Senin–Sabtu · 08.00–17.00 WIB';
+const mapsUrl = 'https://www.google.com/maps?cid=7835673848549733296';
+const mapsEmbedUrl = settings.google_maps_embed || 'https://maps.google.com/maps?q=Cahaya+Interior,+kp.kayu+areng,+Parigi,+Kec.+Cikande,+Kabupaten+Serang,+Banten+42186&t=&z=15&ie=UTF8&iwloc=&output=embed';
 ---
 <BaseLayout
-  title="Kontak | Cahaya Interior"
-  description="Cahaya Interior — hubungi studio interior dan custom furniture kami di Serang, Banten."
+  title="Hubungi Kami — Konsultasi Interior & Kitchen Set Serang | Cahaya Interior"
+  description="Konsultasi gratis jasa desain interior dan custom furniture di Serang, Cilegon, Pandeglang, Banten. Hubungi via WhatsApp atau kunjungi studio kami."
   active="kontak"
   isScrolledHeader={true}
 >
   <main>
     <InnerHero
       bgUrl="https://images.unsplash.com/photo-1600607688969-a5bfcd646154?auto=format&fit=crop&w=2200&q=85"
-      eyebrow="KONTAK"
+      eyebrow="KONTAK & KONSULTASI"
       titleLine1="Mari wujudkan"
       titleLine2Em="ruang impian."
+      copy="Dapatkan konsultasi awal dan estimasi kebutuhan proyek interior Anda bersama tim spesialis kami."
     />
 
     <section class="section">
@@ -42,21 +45,21 @@ const operatingHours = settings.operating_hours || 'Senin–Sabtu · 08.00–17.
             <a href={`https://wa.me/${cleanWa}`} target="_blank" rel="noopener noreferrer">
               <i class="ri-whatsapp-line"></i>
               <div>
-                <small>WHATSAPP</small>
+                <small>WHATSAPP KONSULTASI CEPAT</small>
                 <b>{rawWa}</b>
               </div>
             </a>
             <a href={`mailto:${email}`}>
               <i class="ri-mail-line"></i>
               <div>
-                <small>EMAIL</small>
+                <small>EMAIL RESMI</small>
                 <b>{email}</b>
               </div>
             </a>
             <div>
               <i class="ri-map-pin-line"></i>
               <div>
-                <small>ALAMAT</small>
+                <small>WORKSHOP & STUDIO</small>
                 <b>{address}</b>
               </div>
             </div>
@@ -70,24 +73,33 @@ const operatingHours = settings.operating_hours || 'Senin–Sabtu · 08.00–17.
           </div>
         </div>
 
-        <form class="contact-form reveal" id="contactForm">
+        <form class="contact-form reveal" id="contactForm" data-whatsapp={cleanWa}>
           <h3>Form Konsultasi</h3>
-          <p>Isi detail singkat, formulir akan otomatis tersimpan dan terhubung ke WhatsApp.</p>
-          <label>Nama<input id="name" required placeholder="Nama lengkap"></label>
-          <label>WhatsApp<input id="phone" required placeholder="08xxxxxxxxxx"></label>
-          <label>Email<input id="email" type="email" placeholder="nama@email.com"></label>
-          <label>Layanan
+          <p>Isi formulir berikut. Data Anda otomatis tersimpan dan langsung terhubung dengan tim desainer via WhatsApp.</p>
+          <label>Nama Lengkap *<input id="name" required placeholder="Contoh: Bpk. Hendra / Ibu Maya"></label>
+          <label>Nomor WhatsApp *<input id="phone" type="tel" required placeholder="08xxxxxxxxxx"></label>
+          <label>Email (Opsional)<input id="email" type="email" placeholder="nama@email.com"></label>
+          <label>Layanan yang Dibutuhkan
             <select id="service">
-              <option>Kitchen Set</option>
-              <option>Bedroom Set</option>
-              <option>TV Backdrop</option>
-              <option>Partisi</option>
-              <option>Kanopi</option>
-              <option>Custom Furniture</option>
+              <option value="Kitchen Set">Kitchen Set</option>
+              <option value="Bedroom Set">Bedroom Set</option>
+              <option value="TV Backdrop">TV Backdrop & Living Room</option>
+              <option value="Partisi & Penyekat Ruang">Partisi & Penyekat Ruang</option>
+              <option value="Kanopi & Eksterior">Kanopi & Eksterior</option>
+              <option value="Custom Furniture Full Interior">Custom Furniture Full Interior</option>
             </select>
           </label>
-          <label>Lokasi Proyek<input id="location" placeholder="Kota / Kecamatan di Banten"></label>
-          <label>Kebutuhan / Budget<textarea id="message" rows={4} required placeholder="Ceritakan kebutuhan dan ukuran jika sudah ada..."></textarea></label>
+          <label>Perkiraan Budget
+            <select id="budget">
+              <option value="">Pilih kisaran budget (opsional)</option>
+              <option value="Di bawah Rp 20 Juta">&lt; Rp 20 Juta</option>
+              <option value="Rp 20 - 50 Juta">Rp 20 Juta – Rp 50 Juta</option>
+              <option value="Rp 50 - 100 Juta">Rp 50 Juta – Rp 100 Juta</option>
+              <option value="Di atas Rp 100 Juta">&gt; Rp 100 Juta</option>
+            </select>
+          </label>
+          <label>Lokasi Proyek<input id="location" placeholder="Kecamatan / Kota di Banten (mis. Serang, Cilegon, Pandeglang)"></label>
+          <label>Kebutuhan & Catatan Khusus *<textarea id="message" rows={4} required placeholder="Ceritakan gaya yang disukai (minimalis/modern), ukuran perkiraan, atau ruangan yang ingin direnovasi..."></textarea></label>
           <button class="pill pill-gold" type="submit">Kirim ke WhatsApp <i class="ri-whatsapp-line"></i></button>
         </form>
       </div>
@@ -97,13 +109,24 @@ const operatingHours = settings.operating_hours || 'Senin–Sabtu · 08.00–17.
       <div class="container">
         <div class="map-card">
           <div>
-            <div class="eyebrow"><span></span> WORKSHOP & STUDIO</div>
-            <h2 class="heading">Kunjungi studio<br><em>kami.</em></h2>
-            <p>{address}</p>
+            <div class="eyebrow light"><span></span> WORKSHOP & STUDIO</div>
+            <h2 class="heading light">Kunjungi studio<br><em>kami.</em></h2>
+            <p style="margin: 16px 0 24px; color: rgba(255,255,255,0.75); line-height: 1.7;">{address}</p>
+            <a class="pill pill-outline" href={mapsUrl} target="_blank" rel="noopener noreferrer">
+              Buka di Google Maps <i class="ri-external-link-line"></i>
+            </a>
           </div>
-          <div class="map-placeholder">
-            <i class="ri-map-pin-line"></i>
-            <span>Google Maps</span>
+          <div style="height: 280px; border-radius: 14px; overflow: hidden; border: 1px solid rgba(255,255,255,0.15); position: relative; background: #000;">
+            <iframe
+              src={mapsEmbedUrl}
+              width="100%"
+              height="100%"
+              style="border:0;"
+              allowfullscreen=""
+              loading="lazy"
+              referrerpolicy="no-referrer-when-downgrade"
+              title="Peta Lokasi Cahaya Interior - Parigi Cikande Serang Banten"
+            ></iframe>
           </div>
         </div>
       </div>

@@ -6,11 +6,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     <div class="admin-panel-header">
       <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="filterContainer">
         <button class="btn-admin btn-admin-primary filter-btn active" data-status="all">Semua</button>
-        <button class="btn-admin btn-admin-secondary filter-btn" data-status="baru">Baru</button>
-        <button class="btn-admin btn-admin-secondary filter-btn" data-status="dihubungi">Dihubungi</button>
-        <button class="btn-admin btn-admin-secondary filter-btn" data-status="survei">Survei</button>
+        <button class="btn-admin btn-admin-secondary filter-btn" data-status="new">Baru</button>
+        <button class="btn-admin btn-admin-secondary filter-btn" data-status="contacted">Dihubungi</button>
+        <button class="btn-admin btn-admin-secondary filter-btn" data-status="survey">Survei</button>
         <button class="btn-admin btn-admin-secondary filter-btn" data-status="deal">Deal</button>
-        <button class="btn-admin btn-admin-secondary filter-btn" data-status="batal">Batal</button>
+        <button class="btn-admin btn-admin-secondary filter-btn" data-status="lost">Batal</button>
       </div>
 
       <div style="width: 260px;">
@@ -161,6 +161,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
         const waUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(`Halo ${lead.name}, kami dari Cahaya Interior ingin mendiskusikan kebutuhan interior Anda.`)}`;
 
+        const serviceName = lead.service_raw || lead.service_interest || 'Umum';
+        const locationName = lead.location || lead.city || 'Serang';
+        const budgetRange = lead.budget_range || '-';
+
         return `
           <tr>
             <td style="color: var(--text-muted); font-size: 12px; white-space: nowrap;">${date}</td>
@@ -169,19 +173,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               <div style="font-size: 12px; color: var(--text-muted);">${lead.phone} · ${lead.email || '-'}</div>
             </td>
             <td>
-              <span style="color: var(--gold-light); font-weight: 500;">${lead.service_interest || 'Umum'}</span>
+              <span style="color: var(--gold-light); font-weight: 500;">${serviceName}</span>
             </td>
             <td>
-              <div>${lead.budget_range || '-'}</div>
-              <div style="font-size: 11px; color: var(--text-dim);">${lead.city || 'Serang'}</div>
+              <div>${budgetRange}</div>
+              <div style="font-size: 11px; color: var(--text-dim);">${locationName}</div>
             </td>
             <td>
               <select class="admin-select lead-status-select" data-id="${lead.id}" style="padding: 4px 8px; font-size: 12px; width: auto;">
-                <option value="baru" ${lead.status === 'baru' ? 'selected' : ''}>Baru</option>
-                <option value="dihubungi" ${lead.status === 'dihubungi' ? 'selected' : ''}>Dihubungi</option>
-                <option value="survei" ${lead.status === 'survei' ? 'selected' : ''}>Survei</option>
+                <option value="new" ${lead.status === 'new' ? 'selected' : ''}>Baru</option>
+                <option value="contacted" ${lead.status === 'contacted' ? 'selected' : ''}>Dihubungi</option>
+                <option value="survey" ${lead.status === 'survey' ? 'selected' : ''}>Survei</option>
                 <option value="deal" ${lead.status === 'deal' ? 'selected' : ''}>Deal</option>
-                <option value="batal" ${lead.status === 'batal' ? 'selected' : ''}>Batal</option>
+                <option value="lost" ${lead.status === 'lost' ? 'selected' : ''}>Batal</option>
               </select>
             </td>
             <td>
@@ -206,7 +210,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           const newStatus = target.value;
 
           try {
-            await supabase.from('leads').update({ status: newStatus }).eq('id', leadId);
+            const { error } = await supabase.from('leads').update({ status: newStatus }).eq('id', leadId);
+            if (error) throw error;
             const lead = allLeads.find((l) => l.id === leadId);
             if (lead) lead.status = newStatus;
           } catch (err) {
@@ -230,11 +235,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const body = document.getElementById('leadModalBody');
       if (!modal || !body) return;
 
+      const utmInfo = lead.utm?.utm_source
+        ? `<div style="font-size: 12px; color: var(--gold-light); margin-top: 4px;">Sumber Kampanye: <b>${lead.utm.utm_source}</b> (${lead.utm.utm_medium || 'direct'})</div>`
+        : `<div style="font-size: 12px; color: var(--text-dim); margin-top: 4px;">Sumber: <b>${lead.source || 'Form Website'}</b></div>`;
+
       body.innerHTML = `
         <div style="display: flex; flex-direction: column; gap: 16px;">
           <div>
             <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Nama Lengkap</label>
             <div style="font-size: 16px; font-weight: 600;">${lead.name}</div>
+            ${utmInfo}
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
             <div>
@@ -249,7 +259,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
             <div>
               <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Layanan Diminati</label>
-              <div style="font-size: 13.5px; color: var(--gold-light);">${lead.service_interest || '-'}</div>
+              <div style="font-size: 13.5px; color: var(--gold-light); font-weight: 500;">${lead.service_raw || lead.service_interest || '-'}</div>
             </div>
             <div>
               <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Estimasi Anggaran</label>
@@ -258,7 +268,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           </div>
           <div>
             <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Kota / Lokasi Proyek</label>
-            <div style="font-size: 13.5px;">${lead.city || '-'}</div>
+            <div style="font-size: 13.5px;">${lead.location || lead.city || 'Serang, Banten'}</div>
           </div>
           <div>
             <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 4px;">Pesan Klien</label>

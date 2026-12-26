@@ -36,11 +36,12 @@ const displaySteps = steps.length > 0 ? steps : [
     <section class="section">
       <div class="container process-list">
         {displaySteps.map((step, index) => {
-          const num = String(step.step_number || index + 1).padStart(2, '0');
+          const num = String(step.sort || step.step_number || index + 1).padStart(2, '0');
+          const iconClass = step.icon || step.icon_class || 'ri-checkbox-circle-line';
           return (
             <div class="process-row reveal">
               <span>{num}</span>
-              <div class="process-icon"><i class={step.icon_class || 'ri-checkbox-circle-line'}></i></div>
+              <div class="process-icon"><i class={iconClass}></i></div>
               <div>
                 <h2>{step.title}</h2>
                 <p>{step.description}</p>

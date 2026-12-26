@@ -10,12 +10,12 @@ try {
   console.warn("Using fallback settings for contact page:", e);
 }
 
-const rawWa = settings.whatsapp || '+62 812-3456-7890';
+const rawWa = settings.whatsapp || '081319985708';
 let cleanWa = rawWa.replace(/[^0-9]/g, '');
 if (cleanWa.startsWith('0')) cleanWa = '62' + cleanWa.slice(1);
-if (!cleanWa) cleanWa = '6281234567890';
+if (!cleanWa) cleanWa = '6281319985708';
 
-const email = settings.email || 'hello@cahayainterior.id';
+const email = settings.email || 'cahayainterior356@gmail.com';
 const address = settings.address || 'kp.kayu areng, RT.001/RW.006, Parigi, Kec. Cikande, Kabupaten Serang, Banten 42186';
 const operatingHours = settings.operating_hours || 'Senin–Sabtu · 08.00–17.00 WIB';
 const mapsUrl = 'https://www.google.com/maps?cid=7835673848549733296';

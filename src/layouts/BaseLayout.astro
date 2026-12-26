@@ -24,13 +24,13 @@ try {
   // safe fallback
 }
 
-const rawWa = settings.whatsapp || '+62 812-3456-7890';
+const rawWa = settings.whatsapp || '081319985708';
 let cleanWa = rawWa.replace(/[^0-9]/g, '');
 if (cleanWa.startsWith('0')) cleanWa = '62' + cleanWa.slice(1);
-if (!cleanWa) cleanWa = '6281234567890';
+if (!cleanWa) cleanWa = '6281319985708';
 
 const brandName = settings.brand_name || 'Cahaya Interior';
-const siteEmail = settings.email || 'hello@cahayainterior.id';
+const siteEmail = settings.email || 'cahayainterior356@gmail.com';
 const siteAddress = settings.address || 'kp.kayu areng, RT.001/RW.006, Parigi, Kec. Cikande, Kabupaten Serang, Banten 42186';
 const analyticsCode = settings.analytics_code || '';
 

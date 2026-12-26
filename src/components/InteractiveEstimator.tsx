@@ -14,7 +14,7 @@ function formatRupiah(value: number): string {
   }).format(Math.round(value));
 }
 
-export default function InteractiveEstimator({ rates, whatsappNumber = '6281234567890' }: Props) {
+export default function InteractiveEstimator({ rates, whatsappNumber = '6281319985708' }: Props) {
   const jobTypes = useMemo(() => {
     const unique: string[] = [];
     for (const r of rates) {

@@ -8,12 +8,12 @@ try {
   // safe fallback
 }
 
-const rawWa = settings.whatsapp || '+62 812-3456-7890';
+const rawWa = settings.whatsapp || '081319985708';
 let cleanWa = rawWa.replace(/[^0-9]/g, '');
 if (cleanWa.startsWith('0')) cleanWa = '62' + cleanWa.slice(1);
-if (!cleanWa) cleanWa = '6281234567890';
+if (!cleanWa) cleanWa = '6281319985708';
 
-const email = settings.email || 'hello@cahayainterior.id';
+const email = settings.email || 'cahayainterior356@gmail.com';
 const address = settings.address || 'kp.kayu areng, Cikande, Serang, Banten 42186';
 const brand = settings.brand_name || 'Cahaya Interior';
 ---

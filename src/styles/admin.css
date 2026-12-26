@@ -818,6 +818,30 @@ select option {
     padding: 7px 11px;
     font-size: 12px;
   }
+  .admin-panel-header {
+    padding: 14px 16px;
+    gap: 10px;
+  }
+  .admin-panel-title {
+    font-size: 14.5px;
+  }
+  .admin-table th,
+  .admin-table td {
+    padding: 10px 12px;
+    font-size: 12.5px;
+  }
+  .admin-modal-header,
+  .admin-modal-body,
+  .admin-modal-footer {
+    padding: 16px;
+  }
+  .admin-modal-footer {
+    flex-wrap: wrap;
+  }
+  .admin-modal-body [style*="grid-template-columns"],
+  .admin-content form [style*="grid-template-columns"] {
+    grid-template-columns: 1fr !important;
+  }
 }
 
 /* ==========================================================================

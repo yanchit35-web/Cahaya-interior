@@ -163,14 +163,16 @@ const navItems = [
         return;
       }
 
-      // Display authenticated admin's email & initial
+      // Display authenticated admin's name/email & initial
       const emailEl = document.getElementById('adminUserEmail');
       const avatarEl = document.getElementById('adminUserAvatar');
-      if (session.user?.email && emailEl) {
-        emailEl.textContent = session.user.email;
-        if (avatarEl) {
-          avatarEl.textContent = (profile?.full_name || session.user.email).charAt(0).toUpperCase();
-        }
+      const displayName = profile?.full_name || session.user.email?.split('@')[0] || 'Admin';
+      if (emailEl) {
+        emailEl.textContent = displayName;
+        if (session.user?.email) emailEl.setAttribute('title', session.user.email);
+      }
+      if (avatarEl) {
+        avatarEl.textContent = displayName.charAt(0).toUpperCase();
       }
     }
 

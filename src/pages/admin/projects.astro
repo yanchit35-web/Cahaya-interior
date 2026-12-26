@@ -213,7 +213,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       }
 
       tbody.innerHTML = projects.map((p) => {
-        const coverImg = p.cover_image_url || 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=200&q=80';
+        const coverImg = p.cover_path || p.cover_image_url || '/images/services/kitchen-set.jpg';
         return `
           <tr>
             <td>
@@ -367,15 +367,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         if (styleInput) styleInput.value = project.design_style || 'Modern Minimalis';
         locInput.value = project.location || '';
         yearInput.value = project.year || '2026';
-        imageUrlInput.value = project.cover_image_url || '';
+        const activeCover = project.cover_path || project.cover_image_url || '';
+        imageUrlInput.value = activeCover;
         summaryInput.value = project.summary || '';
         statusInput.value = project.status || 'published';
         featInput.checked = !!project.is_featured;
 
-        if (project.cover_image_url && previewContainer && previewImg && previewName && uploadStatus) {
+        if (activeCover && previewContainer && previewImg && previewName && uploadStatus) {
           previewContainer.style.display = 'flex';
-          previewImg.src = project.cover_image_url;
-          previewName.textContent = project.cover_image_url;
+          previewImg.src = activeCover;
+          previewName.textContent = activeCover;
           uploadStatus.textContent = 'Gambar aktif';
           uploadStatus.style.color = 'var(--gold-light)';
         }
@@ -425,7 +426,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         design_style: (document.getElementById('projectDesignStyle') as HTMLSelectElement)?.value || 'Modern Minimalis',
         location: (document.getElementById('projectLocation') as HTMLInputElement).value,
         year: parseInt((document.getElementById('projectYear') as HTMLInputElement).value, 10) || 2026,
-        cover_image_url: (document.getElementById('projectImageUrl') as HTMLInputElement).value,
+        cover_path: (document.getElementById('projectImageUrl') as HTMLInputElement).value,
         summary: (document.getElementById('projectSummary') as HTMLTextAreaElement).value,
         status: (document.getElementById('projectStatus') as HTMLSelectElement).value,
         is_featured: (document.getElementById('projectFeatured') as HTMLInputElement).checked

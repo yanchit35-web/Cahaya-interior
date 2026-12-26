@@ -46,7 +46,8 @@ const serviceImages: Record<string, string> = {
       <div class="container service-detail-grid">
         {displayServices.map((service, index) => {
           const num = String(index + 1).padStart(2, '0');
-          const img = (service.image_url && !service.image_url.includes('unsplash.com')) ? service.image_url : (serviceImages[service.slug] || '/images/services/kitchen-set.jpg');
+          const rawServiceImg = service.image_path || service.image_url;
+const img = (rawServiceImg && !rawServiceImg.includes('unsplash.com')) ? rawServiceImg : (serviceImages[service.slug] || '/images/services/kitchen-set.jpg');
           return (
             <article id={service.slug} class="detail-card reveal">
               <div class="detail-image">

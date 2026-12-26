@@ -33,11 +33,20 @@ const displayServices = services.length > 0 ? services : [
 
 // Fallback projects if database empty
 const displayProjects = featuredProjects.length > 0 ? featuredProjects : [
-  { title: 'Warm Modern Kitchen', category: { name: 'Kitchen' }, cover_image_url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85' },
-  { title: 'Contemporary Living', category: { name: 'Living Room' }, cover_image_url: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1200&q=85' },
-  { title: 'Quiet Minimal Bedroom', category: { name: 'Bedroom' }, cover_image_url: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1200&q=85' },
-  { title: 'Natural Wood Detail', category: { name: 'Furniture' }, cover_image_url: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1200&q=85' }
+  { slug: 'warm-kitchen', title: 'Warm Modern Kitchen', category: { slug: 'kitchen', name: 'Kitchen' }, cover_path: '/images/services/kitchen-set.jpg' },
+  { slug: 'contemporary-living', title: 'Contemporary Living', category: { slug: 'living', name: 'Living Room' }, cover_path: '/images/services/tv-backdrop.jpg' },
+  { slug: 'quiet-bedroom', title: 'Quiet Minimal Bedroom', category: { slug: 'bedroom', name: 'Bedroom' }, cover_path: '/images/services/bedroom-set.jpg' },
+  { slug: 'natural-wood', title: 'Natural Wood Detail', category: { slug: 'furniture', name: 'Furniture' }, cover_path: '/images/services/custom-furniture.jpg' }
 ];
+
+const indexProjectImgBySlug: Record<string, string> = {
+  'warm-kitchen': '/images/services/kitchen-set.jpg',
+  'contemporary-living': '/images/services/tv-backdrop.jpg',
+  'quiet-bedroom': '/images/services/bedroom-set.jpg',
+  'natural-wood': '/images/services/custom-furniture.jpg',
+  'natural-kitchen': '/images/services/partisi.jpg',
+  'soft-contemporary': '/images/services/tv-backdrop.jpg'
+};
 
 const yearsExp = settings.years_experience || 12;
 const projectsCount = settings.projects_completed || 150;
@@ -136,9 +145,13 @@ const exclusiveConcepts = settings.exclusive_concepts || 30;
           {displayProjects.map((p, index) => {
             const isTall = index === 0;
             const categoryName = p.category?.name || 'Interior';
-            return (
+            const rawImg = p.cover_path || p.cover_image_url;
+const cardImg = (rawImg && !rawImg.includes('unsplash.com'))
+  ? rawImg
+  : (indexProjectImgBySlug[p.slug] || '/images/services/kitchen-set.jpg');
+return (
               <a class={`project-card ${isTall ? 'project-tall' : ''} reveal`} href="/portofolio">
-                <img src={p.cover_image_url || 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=85'} alt={p.title} />
+                <img src={cardImg} alt={p.title} />
                 <div>
                   <small>{categoryName.toUpperCase()}</small>
                   <h3>{p.title}</h3>

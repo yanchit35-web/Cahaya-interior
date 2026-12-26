@@ -140,22 +140,35 @@ const navItems = [
       });
     }
 
-    // Auth Protection Check
+    // Auth & Role Protection Check (Admin Only)
+    const ADMIN_ROLES = ['super_admin', 'admin', 'editor'];
     async function checkAuth() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
-        // Redirect to login if unauthenticated
-        window.location.href = '/admin/login';
+        window.location.href = '/login?tab=admin';
         return;
       }
 
-      // Display authenticated user's email
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role, full_name')
+        .eq('id', session.user.id)
+        .single();
+
+      const role = String(profile?.role || 'user');
+      if (!ADMIN_ROLES.includes(role)) {
+        // Regular user attempted to access /admin -> redirect to customer portal
+        window.location.href = '/akun';
+        return;
+      }
+
+      // Display authenticated admin's email & initial
       const emailEl = document.getElementById('adminUserEmail');
       const avatarEl = document.getElementById('adminUserAvatar');
       if (session.user?.email && emailEl) {
         emailEl.textContent = session.user.email;
         if (avatarEl) {
-          avatarEl.textContent = session.user.email.charAt(0).toUpperCase();
+          avatarEl.textContent = (profile?.full_name || session.user.email).charAt(0).toUpperCase();
         }
       }
     }

@@ -26,6 +26,7 @@ const navItems = [
   </nav>
   <div class="header-tools">
     <button class="icon-btn" id="themeToggle" aria-label="Tema"><i class="ri-moon-line"></i></button>
+    <a class="icon-btn" id="headerAuthLink" href="/login" aria-label="Masuk Akun" title="Masuk / Daftar Akun"><i class="ri-user-line"></i></a>
     <a class="pill pill-dark" href="/kontak">Konsultasi <i class="ri-arrow-up-right-line"></i></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Buka Menu"><i class="ri-menu-4-line"></i></button>
   </div>
@@ -34,4 +35,5 @@ const navItems = [
   {navItems.map((item) => (
     <a href={item.href}>{item.label}</a>
   ))}
+  <a id="mobileAuthLink" href="/login">Masuk / Daftar Akun</a>
 </div>

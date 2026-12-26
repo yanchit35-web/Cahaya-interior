@@ -250,11 +250,23 @@ import '../../styles/admin.css';
   <script>
     import { supabase } from '../../lib/supabase';
 
-    // Auto-redirect if already logged in
+    const ADMIN_ROLES = ['super_admin', 'admin', 'editor'];
+
+    async function getRole(userId: string): Promise<string> {
+      const { data } = await supabase
+        .from('profiles')
+        .select('role')
+        .eq('id', userId)
+        .single();
+      return String(data?.role || 'user');
+    }
+
+    // Auto-redirect if already logged in as admin
     async function checkSession() {
       const { data: { session } } = await supabase.auth.getSession();
       if (session) {
-        window.location.href = '/admin';
+        const role = await getRole(session.user.id);
+        window.location.href = ADMIN_ROLES.includes(role) ? '/admin' : '/akun';
       }
     }
     checkSession();
@@ -286,6 +298,15 @@ import '../../styles/admin.css';
           }
 
           if (data.session) {
+            const role = await getRole(data.session.user.id);
+            if (!ADMIN_ROLES.includes(role)) {
+              await supabase.auth.signOut();
+              alertBox.textContent = 'Akses ditolak: akun ini terdaftar sebagai Klien/User, bukan Admin Studio.';
+              alertBox.style.display = 'block';
+              btnSubmit.disabled = false;
+              btnText.textContent = 'Masuk ke Dashboard';
+              return;
+            }
             btnText.textContent = 'Berhasil! Mengalihkan...';
             window.location.href = '/admin';
           }

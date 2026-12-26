@@ -247,7 +247,9 @@ function initApp() {
 
     // Save lead to Supabase database (matching PostgreSQL schema & Skripsi)
     try {
+      const { data: { session } } = await supabase.auth.getSession();
       const { error } = await (supabase as any).from('leads').insert([{
+        user_id: session?.user?.id || null,
         name,
         phone,
         email: email || null,
@@ -300,6 +302,56 @@ function initApp() {
       submitBtn.innerHTML = originalBtnHtml;
     }
   });
+  // Sync Header/Mobile Auth Link & Prefill Kontak Form if logged in
+  (async () => {
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+
+      const { data: profile } = await supabase
+        .from('profiles')
+        .select('role, full_name, phone')
+        .eq('id', session.user.id)
+        .single();
+
+      const role = String(profile?.role || 'user');
+      const isAdmin = ['super_admin', 'admin', 'editor'].includes(role);
+      const targetHref = isAdmin ? '/admin' : '/akun';
+      const targetLabel = isAdmin ? 'Dashboard Admin' : 'Akun Saya';
+      const targetIcon = isAdmin ? 'ri-dashboard-3-line' : 'ri-user-smile-line';
+
+      const headerLink = document.getElementById('headerAuthLink') as HTMLAnchorElement | null;
+      if (headerLink) {
+        headerLink.href = targetHref;
+        headerLink.title = targetLabel;
+        headerLink.setAttribute('aria-label', targetLabel);
+        const icon = headerLink.querySelector('i');
+        if (icon) icon.className = targetIcon;
+      }
+
+      const mobileLink = document.getElementById('mobileAuthLink') as HTMLAnchorElement | null;
+      if (mobileLink) {
+        mobileLink.href = targetHref;
+        mobileLink.textContent = targetLabel;
+      }
+
+      // Prefill consultation form if empty
+      const nameInput = document.getElementById('name') as HTMLInputElement | null;
+      const phoneInput = document.getElementById('phone') as HTMLInputElement | null;
+      const emailInput = document.getElementById('email') as HTMLInputElement | null;
+      if (nameInput && !nameInput.value && profile?.full_name) {
+        nameInput.value = profile.full_name;
+      }
+      if (phoneInput && !phoneInput.value && profile?.phone) {
+        phoneInput.value = profile.phone;
+      }
+      if (emailInput && !emailInput.value && session.user.email) {
+        emailInput.value = session.user.email;
+      }
+    } catch {
+      // safe no-op if unauthenticated or offline
+    }
+  })();
 }
 
 if (document.readyState === "loading") {

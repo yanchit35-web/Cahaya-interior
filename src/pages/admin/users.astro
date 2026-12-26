@@ -2,14 +2,41 @@
 import AdminLayout from '../../layouts/AdminLayout.astro';
 ---
 <AdminLayout title="Kelola Akun Klien" active="users">
+  <!-- Ringkasan Status Akun -->
+  <div class="kpi-grid" style="margin-bottom: 20px;">
+    <div class="kpi-card">
+      <div class="kpi-label">Total Akun Terdaftar</div>
+      <div class="kpi-value" id="uKpiTotal">0</div>
+      <div class="kpi-sub">Semua akun di sistem</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Akun Klien Bisa Login</div>
+      <div class="kpi-value" id="uKpiCanLogin" style="color: #34d399;">0</div>
+      <div class="kpi-sub">Akun aktif siap akses</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Klien Sedang Login</div>
+      <div class="kpi-value" id="uKpiActiveSessions" style="color: var(--gold-light);">0</div>
+      <div class="kpi-sub">Memiliki sesi aktif saat ini</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-label">Akun Admin Studio</div>
+      <div class="kpi-value" id="uKpiAdminCount">0</div>
+      <div class="kpi-sub">Pengelola CMS</div>
+    </div>
+  </div>
+
   <div class="admin-panel">
     <div class="admin-panel-header" style="flex-wrap: wrap; gap: 12px;">
       <div class="admin-panel-title">
         <i class="ri-user-settings-line" style="color: var(--gold-primary);"></i>
-        <span>Daftar Akun Klien &amp; Pengelolaan Password / Hapus Akun</span>
+        <span>Daftar Akun Klien, Status Login &amp; Kelola Akses</span>
       </div>
       <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
-        <input type="text" id="userSearchInput" class="admin-input" placeholder="Cari nama / email / HP..." style="width: 220px; padding: 7px 12px; font-size: 12.5px;" />
+        <input type="text" id="userSearchInput" class="admin-input" placeholder="Cari nama / email / HP..." style="width: 210px; padding: 7px 12px; font-size: 12.5px;" />
+        <button type="button" class="btn-admin btn-admin-secondary" id="refreshUsersBtn" style="font-size: 12px; padding: 7px 12px;">
+          <i class="ri-refresh-line"></i> Refresh
+        </button>
         <button type="button" class="btn-admin btn-admin-secondary" id="deleteSelectedUsersBtn" style="display: none; color: #f87171; border-color: rgba(248,113,113,0.4);">
           <i class="ri-delete-bin-line"></i> Hapus Terpilih (<span id="selectedUsersCount">0</span>)
         </button>
@@ -25,9 +52,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <tr>
             <th style="width: 36px;"><input type="checkbox" id="selectAllUsersCb" title="Pilih Semua Akun Klien" /></th>
             <th>Nama &amp; Role</th>
-            <th>Email</th>
-            <th>No. WhatsApp</th>
-            <th>Terdaftar</th>
+            <th>Email &amp; WhatsApp</th>
+            <th>Status Akses / Login</th>
+            <th>Terakhir Login</th>
             <th>Aksi</th>
           </tr>
         </thead>
@@ -46,13 +73,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <div class="admin-modal-backdrop" id="resetPassModal">
     <div class="admin-modal" style="max-width: 440px;">
       <div class="admin-modal-header">
-        <h3 style="font-size: 16px; font-weight: 600;">Ganti Password Akun</h3>
+        <h3 style="font-size: 16px; font-weight: 600;">Ganti Password &amp; Logout Paksa</h3>
         <button class="btn-icon" id="closeResetPassModal"><i class="ri-close-line"></i></button>
       </div>
       <form id="resetPassForm">
         <input type="hidden" id="rpUserId" />
         <div class="admin-modal-body">
-          <div id="rpUserInfo" style="font-size: 13px; color: var(--gold-light); margin-bottom: 14px; font-weight: 600;"></div>
+          <div id="rpUserInfo" style="font-size: 13px; color: var(--gold-light); margin-bottom: 10px; font-weight: 600;"></div>
+          <div style="padding: 9px 12px; border-radius: 8px; background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.28); font-size: 12px; color: #fde68a; margin-bottom: 14px;">
+            <i class="ri-shield-keyhole-line"></i> Mengganti password akan langsung mengeluarkan (logout) klien dari sesi aktifnya.
+          </div>
           <div class="admin-form-group">
             <label for="rpNewPassword">Password Baru (Minimal 6 karakter) *</label>
             <input type="password" id="rpNewPassword" class="admin-input" minlength="6" required placeholder="Masukkan password baru..." />
@@ -65,7 +95,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         <div class="admin-modal-footer">
           <button type="button" class="btn-admin btn-admin-outline" id="cancelResetPassModal">Batal</button>
           <button type="submit" class="btn-admin btn-admin-primary" id="saveResetPassBtn">
-            <i class="ri-key-2-line"></i> Simpan Password Baru
+            <i class="ri-key-2-line"></i> Simpan &amp; Logout Klien
           </button>
         </div>
       </form>
@@ -93,7 +123,24 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       return;
     }
     allAccounts = data || [];
+    renderKpis();
     renderUsers();
+  }
+
+  function renderKpis() {
+    const clientAccounts = allAccounts.filter((u) => !['super_admin', 'admin', 'editor'].includes(u.role));
+    const adminAccounts = allAccounts.filter((u) => ['super_admin', 'admin', 'editor'].includes(u.role));
+    const canLoginCount = clientAccounts.filter((u) => u.can_login !== false).length;
+    const activeClientsCount = clientAccounts.filter((u) => Number(u.active_sessions || 0) > 0).length;
+
+    const setT = (id: string, v: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = v;
+    };
+    setT('uKpiTotal', String(allAccounts.length));
+    setT('uKpiCanLogin', String(canLoginCount));
+    setT('uKpiActiveSessions', String(activeClientsCount));
+    setT('uKpiAdminCount', String(adminAccounts.length));
   }
 
   function updateBulkButtons() {
@@ -126,7 +173,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       .map((u) => {
         const isAdminRole = ['super_admin', 'admin', 'editor'].includes(u.role);
         const isSelf = u.id === currentAdminId;
-        const date = new Date(u.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        const activeSessions = Number(u.active_sessions || 0);
+        const canLogin = u.can_login !== false;
+        const regDate = new Date(u.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        const lastLogin = u.last_sign_in_at
+          ? new Date(u.last_sign_in_at).toLocaleString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+          : 'Belum pernah login';
+
+        const statusBadge = !canLogin
+          ? '<span class="badge-admin badge-batal">Tidak Bisa Login</span>'
+          : activeSessions > 0
+            ? `<span class="badge-admin badge-deal">Sedang Login (${activeSessions} sesi)</span>`
+            : '<span class="badge-admin badge-dihubungi">Bisa Login (Offline)</span>';
+
         return `
           <tr>
             <td>
@@ -136,17 +195,22 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               <div style="font-weight:600;">${u.full_name || 'Tanpa Nama'}</div>
               <span class="badge-admin ${isAdminRole ? 'badge-baru' : 'badge-deal'}" style="font-size:10.5px;">${isAdminRole ? 'ADMIN' : 'KLIEN'}</span>
             </td>
-            <td>${u.email || '-'}</td>
-            <td>${u.phone || '-'}</td>
-            <td style="font-size:12px;color:var(--text-muted);">${date}</td>
+            <td>
+              <div>${u.email || '-'}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);">${u.phone || '-'} · Daftar ${regDate}</div>
+            </td>
+            <td>
+              ${statusBadge}
+            </td>
+            <td style="font-size:12px;color:var(--text-muted);">${lastLogin}</td>
             <td>
               <div style="display:flex;gap:8px;flex-wrap:wrap;">
                 <button type="button" class="btn-admin btn-admin-secondary btn-sm reset-pass-btn" data-id="${u.id}" style="font-size:11.5px;padding:5px 10px;">
                   <i class="ri-key-2-line"></i> Ganti Password
                 </button>
                 ${
-                  !isSelf
-                    ? `<button type="button" class="btn-icon delete-user-btn" data-id="${u.id}" title="Hapus Akun" style="color:#f87171;">
+                  !isSelf && !isAdminRole
+                    ? `<button type="button" class="btn-icon delete-user-btn" data-id="${u.id}" title="Hapus Akun Permanen" style="color:#f87171;">
                          <i class="ri-delete-bin-line"></i>
                        </button>`
                     : ''
@@ -180,17 +244,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       btn.addEventListener('click', async () => {
         const id = (btn as HTMLElement).dataset.id;
         const u = allAccounts.find((x) => x.id === id);
-        if (!id || !confirm(`Yakin ingin menghapus akun ${u?.email || ''} secara permanen?`)) return;
+        if (!id || !confirm(`Yakin ingin menghapus akun ${u?.email || ''} secara permanen? Klien akan otomatis logout dan tidak bisa login lagi.`)) return;
         const { error } = await (supabase as any).rpc('admin_delete_client_account', { target_user_id: id });
         if (error) {
           toast('Gagal menghapus akun: ' + error.message, 'error');
           return;
         }
-        toast('Akun berhasil dihapus!');
+        toast('Akun berhasil dihapus permanen dan sesinya dicabut!');
         await loadUsers();
       })
     );
   }
+
+  document.getElementById('refreshUsersBtn')?.addEventListener('click', loadUsers);
 
   document.getElementById('selectAllUsersCb')?.addEventListener('change', (e) => {
     const checked = (e.target as HTMLInputElement).checked;
@@ -253,8 +319,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       toast('Gagal mengganti password: ' + error.message, 'error');
       return;
     }
-    toast('Password akun berhasil diperbarui!');
+    toast('Password diperbarui & klien otomatis logout dari sesi sebelumnya!');
     rpModal?.classList.remove('open');
+    await loadUsers();
   });
 
   loadUsers();

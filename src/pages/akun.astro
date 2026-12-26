@@ -1622,23 +1622,50 @@ if (!cleanWa) cleanWa = '6283895811375';
       });
     });
 
-    async function forceClearAndRedirect() {
+    function getJwtIssuedAtMs(token?: string): number {
+      try {
+        if (!token) return 0;
+        const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+        return Number(payload.iat || 0) * 1000;
+      } catch {
+        return 0;
+      }
+    }
+
+    async function forceClearAndRedirect(reason: 'deleted' | 'revoked' = 'deleted') {
       try { await supabase.auth.signOut({ scope: 'local' }); } catch {}
       Object.keys(localStorage).forEach((k) => { if (k.startsWith('sb-')) localStorage.removeItem(k); });
       Object.keys(sessionStorage).forEach((k) => { if (k.startsWith('sb-')) sessionStorage.removeItem(k); });
-      window.location.replace('/login');
+      window.location.replace(`/login?reason=${reason}`);
     }
 
     async function ensureActiveAccount(): Promise<boolean> {
-      const { data: { user }, error } = await supabase.auth.getUser();
-      if (error || !user) {
-        await forceClearAndRedirect();
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) {
+        window.location.replace('/login');
         return false;
       }
-      const { data: prof } = await supabase.from('profiles').select('id').eq('id', user.id).single();
-      if (!prof) {
-        await forceClearAndRedirect();
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error || !user) {
+        await forceClearAndRedirect('deleted');
         return false;
+      }
+      const { data: prof } = await (supabase as any)
+        .from('profiles')
+        .select('id, session_revoked_at')
+        .eq('id', user.id)
+        .single();
+      if (!prof) {
+        await forceClearAndRedirect('deleted');
+        return false;
+      }
+      if (prof.session_revoked_at) {
+        const revokedMs = new Date(prof.session_revoked_at).getTime();
+        const iatMs = getJwtIssuedAtMs(session.access_token);
+        if (revokedMs - 1000 > iatMs) {
+          await forceClearAndRedirect('revoked');
+          return false;
+        }
       }
       return true;
     }
@@ -1679,15 +1706,23 @@ if (!cleanWa) cleanWa = '6283895811375';
       currentUserId = user.id;
       currentUserEmail = user.email || '';
 
-      const { data: profile, error: profErr } = await supabase
+      const { data: profile, error: profErr } = await (supabase as any)
         .from('profiles')
-        .select('full_name, phone, role')
+        .select('full_name, phone, role, session_revoked_at')
         .eq('id', currentUserId)
         .single();
 
       if (profErr || !profile) {
-        await forceClearAndRedirect();
+        await forceClearAndRedirect('deleted');
         return;
+      }
+      if (profile.session_revoked_at) {
+        const revokedMs = new Date(profile.session_revoked_at).getTime();
+        const iatMs = getJwtIssuedAtMs(session.access_token);
+        if (revokedMs - 1000 > iatMs) {
+          await forceClearAndRedirect('revoked');
+          return;
+        }
       }
 
       const fullName = profile?.full_name || session.user.user_metadata?.full_name || currentUserEmail.split('@')[0] || 'Klien';
@@ -2168,12 +2203,18 @@ if (!cleanWa) cleanWa = '6283895811375';
 
     initPortal();
 
-    // Auto-sync when client switches back to this tab
+    // Auto-sync & auto-logout check when client switches back to this tab or periodically
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && currentUserId) {
         loadPortalData();
       }
     });
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible' && currentUserId) {
+        ensureActiveAccount();
+      }
+    }, 10000);
   </script>
 
   <style is:global>

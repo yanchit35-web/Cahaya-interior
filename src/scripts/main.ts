@@ -389,11 +389,35 @@ function initApp() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
 
-      const { data: profile } = await supabase
+      const { data: { user }, error: userErr } = await supabase.auth.getUser();
+      if (userErr || !user) {
+        try { await supabase.auth.signOut({ scope: 'local' }); } catch {}
+        Object.keys(localStorage).forEach((k) => { if (k.startsWith('sb-')) localStorage.removeItem(k); });
+        return;
+      }
+
+      const { data: profile } = await (supabase as any)
         .from('profiles')
-        .select('role, full_name, phone')
-        .eq('id', session.user.id)
+        .select('role, full_name, phone, session_revoked_at')
+        .eq('id', user.id)
         .single();
+
+      if (!profile) {
+        try { await supabase.auth.signOut({ scope: 'local' }); } catch {}
+        Object.keys(localStorage).forEach((k) => { if (k.startsWith('sb-')) localStorage.removeItem(k); });
+        return;
+      }
+      if (profile.session_revoked_at) {
+        try {
+          const payload = JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')));
+          const iatMs = Number(payload.iat || 0) * 1000;
+          if (new Date(profile.session_revoked_at).getTime() - 1000 > iatMs) {
+            try { await supabase.auth.signOut({ scope: 'local' }); } catch {}
+            Object.keys(localStorage).forEach((k) => { if (k.startsWith('sb-')) localStorage.removeItem(k); });
+            return;
+          }
+        } catch {}
+      }
 
       const role = String(profile?.role || 'user');
       const isAdmin = ['super_admin', 'admin', 'editor'].includes(role);

@@ -85,7 +85,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </div>
           </div>
 
-          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+            <div class="admin-form-group">
+              <label for="projectDesignStyle">Gaya Desain</label>
+              <select id="projectDesignStyle" class="admin-select">
+                <option value="Modern Minimalis">Modern Minimalis</option>
+                <option value="Kontemporer">Kontemporer</option>
+                <option value="Warm Wood">Warm Wood</option>
+                <option value="Industrial">Industrial</option>
+                <option value="Klasik Modern">Klasik Modern</option>
+              </select>
+            </div>
             <div class="admin-form-group">
               <label for="projectLocation">Lokasi Proyek</label>
               <input type="text" id="projectLocation" class="admin-input" placeholder="Serang, Banten" />
@@ -341,6 +351,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       const titleInput = document.getElementById('projectTitle') as HTMLInputElement;
       const slugInput = document.getElementById('projectSlug') as HTMLInputElement;
       const catInput = document.getElementById('projectCategory') as HTMLSelectElement;
+      const styleInput = document.getElementById('projectDesignStyle') as HTMLSelectElement;
       const locInput = document.getElementById('projectLocation') as HTMLInputElement;
       const yearInput = document.getElementById('projectYear') as HTMLInputElement;
       const summaryInput = document.getElementById('projectSummary') as HTMLTextAreaElement;
@@ -353,6 +364,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         titleInput.value = project.title;
         slugInput.value = project.slug;
         catInput.value = project.category_id || categories[0]?.id;
+        if (styleInput) styleInput.value = project.design_style || 'Modern Minimalis';
         locInput.value = project.location || '';
         yearInput.value = project.year || '2026';
         imageUrlInput.value = project.cover_image_url || '';
@@ -410,6 +422,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         title: (document.getElementById('projectTitle') as HTMLInputElement).value,
         slug: (document.getElementById('projectSlug') as HTMLInputElement).value,
         category_id: (document.getElementById('projectCategory') as HTMLSelectElement).value,
+        design_style: (document.getElementById('projectDesignStyle') as HTMLSelectElement)?.value || 'Modern Minimalis',
         location: (document.getElementById('projectLocation') as HTMLInputElement).value,
         year: parseInt((document.getElementById('projectYear') as HTMLInputElement).value, 10) || 2026,
         cover_image_url: (document.getElementById('projectImageUrl') as HTMLInputElement).value,

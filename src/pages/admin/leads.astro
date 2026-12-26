@@ -163,7 +163,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
         const serviceName = lead.service_raw || lead.service_interest || 'Umum';
         const locationName = lead.location || lead.city || 'Serang';
-        const budgetRange = lead.budget_range || '-';
+        const fmtRp = (v: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v);
+        const estText = lead.estimasi_min && lead.estimasi_max
+          ? `${fmtRp(Number(lead.estimasi_min))} – ${fmtRp(Number(lead.estimasi_max))}`
+          : null;
+        const budgetRange = estText || lead.budget_range || '-';
 
         return `
           <tr>

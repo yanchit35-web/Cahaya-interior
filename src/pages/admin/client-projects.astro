@@ -8,16 +8,25 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         <i class="ri-building-4-line" style="color: var(--gold-primary);"></i>
         <span>Progres Pengerjaan, Keputusan Harga &amp; Model Desain Klien</span>
       </div>
-      <button class="btn-admin btn-admin-primary" id="openAddClientProjModal">
-        <i class="ri-add-line"></i>
-        <span>Tambah Proyek Klien</span>
-      </button>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn-admin btn-admin-secondary" id="deleteSelectedCpBtn" style="display: none; font-size: 12px; color: #f87171; border-color: rgba(248,113,113,0.4);">
+          <i class="ri-delete-bin-line"></i> Hapus Terpilih (<span id="selectedCpCount">0</span>)
+        </button>
+        <button type="button" class="btn-admin btn-admin-secondary" id="deleteAllCpBtn" style="font-size: 12px; color: #f87171; border-color: rgba(248,113,113,0.4);">
+          <i class="ri-delete-bin-2-line"></i> Hapus Semua
+        </button>
+        <button class="btn-admin btn-admin-primary" id="openAddClientProjModal">
+          <i class="ri-add-line"></i>
+          <span>Tambah Proyek Klien</span>
+        </button>
+      </div>
     </div>
 
     <div class="admin-table-container">
       <table class="admin-table">
         <thead>
           <tr>
+            <th style="width: 36px;"><input type="checkbox" id="selectAllCpCb" title="Pilih Semua" /></th>
             <th>Klien &amp; Proyek</th>
             <th>Tahap &amp; Progres</th>
             <th>Keputusan Harga Akhir</th>
@@ -272,7 +281,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     if (!tbody) return;
 
     if (!projectsList.length) {
-      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted);">Belum ada proyek klien. Klik "Tambah Proyek Klien" untuk memulai.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text-muted);">Belum ada proyek klien. Klik "Tambah Proyek Klien" untuk memulai.</td></tr>`;
       return;
     }
 
@@ -294,6 +303,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
         return `
           <tr>
+            <td><input type="checkbox" class="cp-row-cb" data-id="${p.id}" /></td>
             <td>
               <div style="font-weight:600;">${p.judul_proyek}</div>
               <div style="font-size:12px;color:var(--text-muted);">${owner?.full_name || 'Klien'} · ${p.jenis_layanan}</div>
@@ -384,6 +394,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       b.addEventListener('click', () => openCpModal(projectsList.find((x) => x.id === (b as HTMLElement).dataset.id)))
     );
 
+    const updateCpBulk = () => {
+      const cnt = tbody.querySelectorAll('.cp-row-cb:checked').length;
+      const btn = document.getElementById('deleteSelectedCpBtn');
+      const cEl = document.getElementById('selectedCpCount');
+      if (cEl) cEl.textContent = String(cnt);
+      if (btn) btn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+    };
+    const selAllCpCb = document.getElementById('selectAllCpCb') as HTMLInputElement | null;
+    if (selAllCpCb) selAllCpCb.checked = false;
+    updateCpBulk();
+    tbody.querySelectorAll('.cp-row-cb').forEach((cb) => cb.addEventListener('change', updateCpBulk));
+
     tbody.querySelectorAll('.delete-cp').forEach((b) =>
       b.addEventListener('click', async () => {
         const id = (b as HTMLElement).dataset.id;
@@ -469,6 +491,34 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   });
 
   document.getElementById('openAddClientProjModal')?.addEventListener('click', () => openCpModal());
+
+  document.getElementById('selectAllCpCb')?.addEventListener('change', (e) => {
+    const ch = (e.target as HTMLInputElement).checked;
+    document.querySelectorAll('.cp-row-cb').forEach((cb) => ((cb as HTMLInputElement).checked = ch));
+    const cnt = ch ? document.querySelectorAll('.cp-row-cb').length : 0;
+    const btn = document.getElementById('deleteSelectedCpBtn');
+    const cEl = document.getElementById('selectedCpCount');
+    if (cEl) cEl.textContent = String(cnt);
+    if (btn) btn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+  });
+
+  document.getElementById('deleteSelectedCpBtn')?.addEventListener('click', async () => {
+    const ids = Array.from(document.querySelectorAll('.cp-row-cb:checked')).map((cb) => (cb as HTMLElement).dataset.id || '').filter(Boolean);
+    if (!ids.length || !confirm(`Yakin ingin menghapus ${ids.length} proyek klien terpilih?`)) return;
+    const { error } = await (supabase as any).from('client_projects').delete().in('id', ids);
+    if (error) { toast('Gagal menghapus: ' + error.message, 'error'); return; }
+    toast(`${ids.length} proyek klien dihapus.`);
+    await loadAll();
+  });
+
+  document.getElementById('deleteAllCpBtn')?.addEventListener('click', async () => {
+    if (!projectsList.length || !confirm(`PERINGATAN: Hapus SEMUA (${projectsList.length}) proyek klien?`)) return;
+    const ids = projectsList.map((p) => p.id);
+    const { error } = await (supabase as any).from('client_projects').delete().in('id', ids);
+    if (error) { toast('Gagal menghapus: ' + error.message, 'error'); return; }
+    toast('Semua proyek klien dihapus.');
+    await loadAll();
+  });
   document.getElementById('closeCpModal')?.addEventListener('click', () => cpModal?.classList.remove('open'));
   document.getElementById('cancelCpModal')?.addEventListener('click', () => cpModal?.classList.remove('open'));
 

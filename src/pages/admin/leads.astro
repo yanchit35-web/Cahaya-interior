@@ -13,14 +13,20 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         <button class="btn-admin btn-admin-secondary filter-btn" data-status="lost">Batal</button>
       </div>
 
-      <div style="width: 260px;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
         <input
           type="text"
           id="searchLead"
           class="admin-input"
           placeholder="Cari nama / WhatsApp..."
-          style="padding: 8px 12px; font-size: 13px;"
+          style="width: 220px; padding: 8px 12px; font-size: 13px;"
         />
+        <button type="button" class="btn-admin btn-admin-secondary" id="deleteSelectedLeadsBtn" style="display: none; font-size: 12px; color: #f87171; border-color: rgba(248,113,113,0.4);">
+          <i class="ri-delete-bin-line"></i> Hapus Terpilih (<span id="selectedLeadsCount">0</span>)
+        </button>
+        <button type="button" class="btn-admin btn-admin-secondary" id="deleteAllLeadsBtn" style="font-size: 12px; color: #f87171; border-color: rgba(248,113,113,0.4);">
+          <i class="ri-delete-bin-2-line"></i> Hapus Semua
+        </button>
       </div>
     </div>
 
@@ -28,6 +34,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       <table class="admin-table">
         <thead>
           <tr>
+            <th style="width: 36px;"><input type="checkbox" id="selectAllLeadsCb" title="Pilih Semua" /></th>
             <th>Waktu</th>
             <th>Nama & Kontak</th>
             <th>Layanan</th>
@@ -139,7 +146,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       if (filtered.length === 0) {
         tbody.innerHTML = `
           <tr>
-            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-dim);">
+            <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-dim);">
               Tidak ada data calon klien yang sesuai.
             </td>
           </tr>
@@ -173,6 +180,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
         return `
           <tr>
+            <td><input type="checkbox" class="lead-row-cb" data-id="${lead.id}" /></td>
             <td style="color: var(--text-muted); font-size: 12px; white-space: nowrap;">${date}</td>
             <td>
               <div style="font-weight: 600;">${lead.name}</div>
@@ -244,7 +252,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         });
       });
 
-      // Delete lead
+      // Delete lead & bulk handlers
+      const updateLeadsBulk = () => {
+        const cnt = document.querySelectorAll('.lead-row-cb:checked').length;
+        const btn = document.getElementById('deleteSelectedLeadsBtn');
+        const cEl = document.getElementById('selectedLeadsCount');
+        if (cEl) cEl.textContent = String(cnt);
+        if (btn) btn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+      };
+      const selAllCb = document.getElementById('selectAllLeadsCb') as HTMLInputElement | null;
+      if (selAllCb) selAllCb.checked = false;
+      updateLeadsBulk();
+      document.querySelectorAll('.lead-row-cb').forEach((cb) => cb.addEventListener('change', updateLeadsBulk));
+
       document.querySelectorAll('.delete-lead-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           const id = btn.getAttribute('data-id');
@@ -401,6 +421,42 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     // Search Input
     document.getElementById('searchLead')?.addEventListener('input', () => {
       renderLeads();
+    });
+
+    document.getElementById('selectAllLeadsCb')?.addEventListener('change', (e) => {
+      const ch = (e.target as HTMLInputElement).checked;
+      document.querySelectorAll('.lead-row-cb').forEach((cb) => ((cb as HTMLInputElement).checked = ch));
+      const cnt = ch ? document.querySelectorAll('.lead-row-cb').length : 0;
+      const btn = document.getElementById('deleteSelectedLeadsBtn');
+      const cEl = document.getElementById('selectedLeadsCount');
+      if (cEl) cEl.textContent = String(cnt);
+      if (btn) btn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+    });
+
+    document.getElementById('deleteSelectedLeadsBtn')?.addEventListener('click', async () => {
+      const ids = Array.from(document.querySelectorAll('.lead-row-cb:checked')).map((cb) => (cb as HTMLElement).dataset.id || '').filter(Boolean);
+      if (!ids.length || !confirm(`Yakin ingin menghapus ${ids.length} data calon klien terpilih?`)) return;
+      const { error } = await supabase.from('leads').delete().in('id', ids);
+      if (error) {
+        window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: 'Gagal menghapus: ' + error.message, type: 'error' } }));
+        return;
+      }
+      allLeads = allLeads.filter((l) => !ids.includes(l.id));
+      renderLeads();
+      window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: `${ids.length} calon klien dihapus`, type: 'success' } }));
+    });
+
+    document.getElementById('deleteAllLeadsBtn')?.addEventListener('click', async () => {
+      if (!allLeads.length || !confirm(`PERINGATAN: Hapus SEMUA (${allLeads.length}) data calon klien?`)) return;
+      const ids = allLeads.map((l) => l.id);
+      const { error } = await supabase.from('leads').delete().in('id', ids);
+      if (error) {
+        window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: 'Gagal menghapus: ' + error.message, type: 'error' } }));
+        return;
+      }
+      allLeads = [];
+      renderLeads();
+      window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: 'Semua data calon klien dihapus', type: 'success' } }));
     });
 
     fetchLeads();

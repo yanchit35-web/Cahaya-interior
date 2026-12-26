@@ -1,0 +1,253 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Kelola Akun Klien" active="users">
+  <div class="admin-panel">
+    <div class="admin-panel-header" style="flex-wrap: wrap; gap: 12px;">
+      <div class="admin-panel-title">
+        <i class="ri-user-settings-line" style="color: var(--gold-primary);"></i>
+        <span>Daftar Akun Klien &amp; Pengelolaan Password / Hapus Akun</span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+        <input type="text" id="userSearchInput" class="admin-input" placeholder="Cari nama / email / HP..." style="width: 220px; padding: 7px 12px; font-size: 12.5px;" />
+        <button type="button" class="btn-admin btn-admin-secondary" id="deleteSelectedUsersBtn" style="display: none; color: #f87171; border-color: rgba(248,113,113,0.4);">
+          <i class="ri-delete-bin-line"></i> Hapus Terpilih (<span id="selectedUsersCount">0</span>)
+        </button>
+        <button type="button" class="btn-admin btn-admin-secondary" id="deleteAllUsersBtn" style="color: #f87171; border-color: rgba(248,113,113,0.4);">
+          <i class="ri-delete-bin-2-line"></i> Hapus Semua Akun Klien
+        </button>
+      </div>
+    </div>
+
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th style="width: 36px;"><input type="checkbox" id="selectAllUsersCb" title="Pilih Semua Akun Klien" /></th>
+            <th>Nama &amp; Role</th>
+            <th>Email</th>
+            <th>No. WhatsApp</th>
+            <th>Terdaftar</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="usersTbody">
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+              Memuat daftar akun...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL GANTI PASSWORD KLIEN -->
+  <div class="admin-modal-backdrop" id="resetPassModal">
+    <div class="admin-modal" style="max-width: 440px;">
+      <div class="admin-modal-header">
+        <h3 style="font-size: 16px; font-weight: 600;">Ganti Password Akun</h3>
+        <button class="btn-icon" id="closeResetPassModal"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="resetPassForm">
+        <input type="hidden" id="rpUserId" />
+        <div class="admin-modal-body">
+          <div id="rpUserInfo" style="font-size: 13px; color: var(--gold-light); margin-bottom: 14px; font-weight: 600;"></div>
+          <div class="admin-form-group">
+            <label for="rpNewPassword">Password Baru (Minimal 6 karakter) *</label>
+            <input type="password" id="rpNewPassword" class="admin-input" minlength="6" required placeholder="Masukkan password baru..." />
+          </div>
+          <div class="admin-form-group">
+            <label for="rpConfirmPassword">Ulangi Password Baru *</label>
+            <input type="password" id="rpConfirmPassword" class="admin-input" minlength="6" required placeholder="Ulangi password baru..." />
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-admin btn-admin-outline" id="cancelResetPassModal">Batal</button>
+          <button type="submit" class="btn-admin btn-admin-primary" id="saveResetPassBtn">
+            <i class="ri-key-2-line"></i> Simpan Password Baru
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { supabase } from '../../lib/supabase';
+
+  let allAccounts: any[] = [];
+  let currentAdminId = '';
+
+  function toast(msg: string, type: 'success' | 'error' = 'success') {
+    window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: msg, type } }));
+  }
+
+  async function loadUsers() {
+    const { data: { session } } = await supabase.auth.getSession();
+    currentAdminId = session?.user?.id || '';
+
+    const { data, error } = await (supabase as any).rpc('admin_list_client_accounts');
+    if (error) {
+      toast('Gagal memuat akun: ' + error.message, 'error');
+      return;
+    }
+    allAccounts = data || [];
+    renderUsers();
+  }
+
+  function updateBulkButtons() {
+    const checked = document.querySelectorAll('.user-row-cb:checked');
+    const delBtn = document.getElementById('deleteSelectedUsersBtn');
+    const countEl = document.getElementById('selectedUsersCount');
+    if (countEl) countEl.textContent = String(checked.length);
+    if (delBtn) delBtn.style.display = checked.length > 0 ? 'inline-flex' : 'none';
+  }
+
+  function renderUsers() {
+    const tbody = document.getElementById('usersTbody');
+    if (!tbody) return;
+
+    const q = ((document.getElementById('userSearchInput') as HTMLInputElement)?.value || '').toLowerCase();
+    const filtered = allAccounts.filter(
+      (u) =>
+        !q ||
+        (u.full_name || '').toLowerCase().includes(q) ||
+        (u.email || '').toLowerCase().includes(q) ||
+        (u.phone || '').toLowerCase().includes(q)
+    );
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:36px;color:var(--text-muted);">Tidak ada akun yang sesuai.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map((u) => {
+        const isAdminRole = ['super_admin', 'admin', 'editor'].includes(u.role);
+        const isSelf = u.id === currentAdminId;
+        const date = new Date(u.created_at).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+        return `
+          <tr>
+            <td>
+              ${!isSelf && !isAdminRole ? `<input type="checkbox" class="user-row-cb" data-id="${u.id}" />` : ''}
+            </td>
+            <td>
+              <div style="font-weight:600;">${u.full_name || 'Tanpa Nama'}</div>
+              <span class="badge-admin ${isAdminRole ? 'badge-baru' : 'badge-deal'}" style="font-size:10.5px;">${isAdminRole ? 'ADMIN' : 'KLIEN'}</span>
+            </td>
+            <td>${u.email || '-'}</td>
+            <td>${u.phone || '-'}</td>
+            <td style="font-size:12px;color:var(--text-muted);">${date}</td>
+            <td>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn-admin btn-admin-secondary btn-sm reset-pass-btn" data-id="${u.id}" style="font-size:11.5px;padding:5px 10px;">
+                  <i class="ri-key-2-line"></i> Ganti Password
+                </button>
+                ${
+                  !isSelf
+                    ? `<button type="button" class="btn-icon delete-user-btn" data-id="${u.id}" title="Hapus Akun" style="color:#f87171;">
+                         <i class="ri-delete-bin-line"></i>
+                       </button>`
+                    : ''
+                }
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    const selectAllCb = document.getElementById('selectAllUsersCb') as HTMLInputElement | null;
+    if (selectAllCb) selectAllCb.checked = false;
+    updateBulkButtons();
+
+    tbody.querySelectorAll('.user-row-cb').forEach((cb) => cb.addEventListener('change', updateBulkButtons));
+
+    tbody.querySelectorAll('.reset-pass-btn').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const u = allAccounts.find((x) => x.id === (btn as HTMLElement).dataset.id);
+        if (!u) return;
+        (document.getElementById('rpUserId') as HTMLInputElement).value = u.id;
+        (document.getElementById('rpUserInfo') as HTMLElement).textContent = `${u.full_name || 'Akun'} (${u.email})`;
+        (document.getElementById('rpNewPassword') as HTMLInputElement).value = '';
+        (document.getElementById('rpConfirmPassword') as HTMLInputElement).value = '';
+        document.getElementById('resetPassModal')?.classList.add('open');
+      })
+    );
+
+    tbody.querySelectorAll('.delete-user-btn').forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        const id = (btn as HTMLElement).dataset.id;
+        const u = allAccounts.find((x) => x.id === id);
+        if (!id || !confirm(`Yakin ingin menghapus akun ${u?.email || ''} secara permanen?`)) return;
+        const { error } = await (supabase as any).rpc('admin_delete_client_account', { target_user_id: id });
+        if (error) {
+          toast('Gagal menghapus akun: ' + error.message, 'error');
+          return;
+        }
+        toast('Akun berhasil dihapus!');
+        await loadUsers();
+      })
+    );
+  }
+
+  document.getElementById('selectAllUsersCb')?.addEventListener('change', (e) => {
+    const checked = (e.target as HTMLInputElement).checked;
+    document.querySelectorAll('.user-row-cb').forEach((cb) => ((cb as HTMLInputElement).checked = checked));
+    updateBulkButtons();
+  });
+
+  document.getElementById('deleteSelectedUsersBtn')?.addEventListener('click', async () => {
+    const ids = Array.from(document.querySelectorAll('.user-row-cb:checked')).map((cb) => (cb as HTMLElement).dataset.id || '').filter(Boolean);
+    if (!ids.length || !confirm(`Yakin ingin menghapus ${ids.length} akun klien terpilih?`)) return;
+    for (const id of ids) {
+      await (supabase as any).rpc('admin_delete_client_account', { target_user_id: id });
+    }
+    toast(`${ids.length} akun klien berhasil dihapus.`);
+    await loadUsers();
+  });
+
+  document.getElementById('deleteAllUsersBtn')?.addEventListener('click', async () => {
+    const clientUsers = allAccounts.filter((u) => !['super_admin', 'admin', 'editor'].includes(u.role) && u.id !== currentAdminId);
+    if (!clientUsers.length) {
+      toast('Tidak ada akun klien untuk dihapus.', 'error');
+      return;
+    }
+    if (!confirm(`PERINGATAN: Hapus SEMUA (${clientUsers.length}) akun klien secara permanen? Akun Admin tidak akan terhapus.`)) return;
+    for (const u of clientUsers) {
+      await (supabase as any).rpc('admin_delete_client_account', { target_user_id: u.id });
+    }
+    toast(`Semua (${clientUsers.length}) akun klien berhasil dihapus.`);
+    await loadUsers();
+  });
+
+  document.getElementById('userSearchInput')?.addEventListener('input', renderUsers);
+
+  const rpModal = document.getElementById('resetPassModal');
+  document.getElementById('closeResetPassModal')?.addEventListener('click', () => rpModal?.classList.remove('open'));
+  document.getElementById('cancelResetPassModal')?.addEventListener('click', () => rpModal?.classList.remove('open'));
+
+  document.getElementById('resetPassForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const uid = (document.getElementById('rpUserId') as HTMLInputElement).value;
+    const p1 = (document.getElementById('rpNewPassword') as HTMLInputElement).value;
+    const p2 = (document.getElementById('rpConfirmPassword') as HTMLInputElement).value;
+    if (p1 !== p2) {
+      toast('Konfirmasi password tidak cocok!', 'error');
+      return;
+    }
+    const { error } = await (supabase as any).rpc('admin_reset_client_password', {
+      target_user_id: uid,
+      new_password: p1,
+    });
+    if (error) {
+      toast('Gagal mengganti password: ' + error.message, 'error');
+      return;
+    }
+    toast('Password akun berhasil diperbarui!');
+    rpModal?.classList.remove('open');
+  });
+
+  loadUsers();
+</script>

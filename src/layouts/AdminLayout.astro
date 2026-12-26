@@ -4,7 +4,7 @@ import AdminToaster from '../components/AdminToaster';
 
 interface Props {
   title?: string;
-  active?: 'dashboard' | 'client-projects' | 'transactions' | 'leads' | 'reports' | 'estimator' | 'projects' | 'services' | 'testimonials' | 'settings';
+  active?: 'dashboard' | 'client-projects' | 'transactions' | 'leads' | 'reports' | 'users' | 'estimator' | 'projects' | 'services' | 'testimonials' | 'settings';
 }
 
 const { title = "Admin Studio", active = 'dashboard' } = Astro.props;
@@ -15,6 +15,7 @@ const navItems = [
   { id: 'transactions', href: '/admin/transactions', label: 'Transaksi & Pembayaran', icon: 'ri-bank-card-line', badgeId: 'navAdminTxCount' },
   { id: 'leads', href: '/admin/leads', label: 'Konsultasi (Leads)', icon: 'ri-file-list-3-line', badgeId: 'navAdminLeadsCount' },
   { id: 'reports', href: '/admin/reports', label: 'Laporan', icon: 'ri-file-chart-line' },
+  { id: 'users', href: '/admin/users', label: 'Kelola Akun Klien', icon: 'ri-user-settings-line' },
   { id: 'estimator', href: '/admin/estimator', label: 'Tarif Estimator', icon: 'ri-calculator-line' },
   { id: 'projects', href: '/admin/projects', label: 'Portofolio', icon: 'ri-folder-image-line' },
   { id: 'services', href: '/admin/services', label: 'Layanan', icon: 'ri-service-line' },
@@ -216,12 +217,13 @@ const navItems = [
         const allProjs = projRes.data || [];
         const allTxs = allTxRes.data || [];
         const isDone = (p: any) => p.tahap_pengerjaan === 'selesai' || Number(p.persentase_progres || 0) >= 100;
-        const activeCount = allProjs.filter((p: any) => !isDone(p)).length;
+        const activeProjs = allProjs.filter((p: any) => !isDone(p));
         const doneCount = allProjs.filter((p: any) => isDone(p)).length;
         let paidTotal = 0;
         let lunasProjCount = 0;
         let followupCount = 0;
-        const remTotal = allProjs.reduce((s: number, p: any) => {
+        // Only active (unfinished) projects are counted in monitoring KPIs; completed projects move to Laporan
+        const remTotal = activeProjs.reduce((s: number, p: any) => {
           const price = Number(p.harga_akhir || 0) + Number(p.ongkos_kirim || 0);
           const paid = allTxs
             .filter((t: any) => t.project_id === p.id && t.status_pembayaran === 'lunas')
@@ -232,16 +234,17 @@ const navItems = [
           if (price <= 0) return s;
           return s + Math.max(0, price - paid);
         }, 0);
-        const verifyCount = (txRes.data || []).length;
+        const activeProjIds = new Set(activeProjs.map((p: any) => p.id));
+        const verifyCount = allTxs.filter((t: any) => t.status_pembayaran === 'menunggu_verifikasi' && activeProjIds.has(t.project_id)).length;
         const newLeadsCount = (leadsRes.data || []).length;
         const fmtRp = (v: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v);
         const setGs = (id: string, val: string) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-        setGs('gsActiveProj', String(activeCount));
-        setGs('gsDoneProjSub', `Total proyek selesai: ${doneCount}`);
+        setGs('gsActiveProj', String(activeProjs.length));
+        setGs('gsDoneProjSub', `Masuk Laporan: ${doneCount} selesai`);
         setGs('gsTotalPaid', fmtRp(paidTotal));
-        setGs('gsLunasSub', `${lunasProjCount} proyek lunas`);
+        setGs('gsLunasSub', `${lunasProjCount} proyek aktif lunas`);
         setGs('gsRemPay', fmtRp(remTotal));
-        setGs('gsFollowupSub', `${followupCount} perlu ditagih`);
+        setGs('gsFollowupSub', `${followupCount} proyek aktif perlu ditagih`);
         setGs('gsVerifyLeads', `${verifyCount + newLeadsCount} Perlu Aksi`);
         setGs('gsVerifyLeadsSub', `${verifyCount} tunggu verifikasi · ${newLeadsCount} leads baru`);
 

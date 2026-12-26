@@ -197,7 +197,18 @@ if (!cleanWa) cleanWa = '6283895811375';
 
         <!-- TAB 2: PROGRES PENGERJAAN, KEPUTUSAN HARGA & MODEL DESAIN -->
         <section class="client-tab-panel" id="tab-progres">
-          <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--text-muted);cursor:pointer;">
+                <input type="checkbox" id="selectAllMyProjsCb" /> Pilih Semua
+              </label>
+              <button type="button" class="btn-admin btn-admin-secondary" id="deleteSelectedMyProjsBtn" style="display:none;font-size:12px;color:#f87171;border-color:rgba(248,113,113,0.4);">
+                <i class="ri-delete-bin-line"></i> Hapus Terpilih (<span id="selectedMyProjsCount">0</span>)
+              </button>
+              <button type="button" class="btn-admin btn-admin-secondary" id="deleteAllMyProjsBtn" style="font-size:12px;color:#f87171;border-color:rgba(248,113,113,0.4);">
+                <i class="ri-delete-bin-2-line"></i> Hapus Semua
+              </button>
+            </div>
             <button type="button" class="btn-admin btn-admin-secondary refresh-portal-btn" style="font-size:12.5px;">
               <i class="ri-refresh-line"></i> Perbarui Progres
             </button>
@@ -253,11 +264,20 @@ if (!cleanWa) cleanWa = '6283895811375';
                 <i class="ri-receipt-line" style="color: var(--gold-primary);"></i>
                 <span>Daftar Riwayat Transaksi</span>
               </div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button type="button" class="btn-admin btn-admin-secondary" id="deleteSelectedMyTxBtn" style="display:none;font-size:12px;color:#f87171;border-color:rgba(248,113,113,0.4);">
+                  <i class="ri-delete-bin-line"></i> Hapus Terpilih (<span id="selectedMyTxCount">0</span>)
+                </button>
+                <button type="button" class="btn-admin btn-admin-secondary" id="deleteAllMyTxBtn" style="font-size:12px;color:#f87171;border-color:rgba(248,113,113,0.4);">
+                  <i class="ri-delete-bin-2-line"></i> Hapus Semua Tagihan
+                </button>
+              </div>
             </div>
             <div class="admin-table-container">
               <table class="admin-table">
                 <thead>
                   <tr>
+                    <th style="width:36px;"><input type="checkbox" id="selectAllMyTxCb" title="Pilih Semua" /></th>
                     <th>Kode Transaksi</th>
                     <th>Tanggal</th>
                     <th>Proyek &amp; Termin</th>
@@ -269,7 +289,7 @@ if (!cleanWa) cleanWa = '6283895811375';
                 </thead>
                 <tbody id="clientTxTbody">
                   <tr>
-                    <td colspan="7" style="text-align: center; padding: 32px; color: var(--text-muted);">Memuat riwayat transaksi...</td>
+                    <td colspan="8" style="text-align: center; padding: 32px; color: var(--text-muted);">Memuat riwayat transaksi...</td>
                   </tr>
                 </tbody>
               </table>
@@ -285,13 +305,24 @@ if (!cleanWa) cleanWa = '6283895811375';
                 <i class="ri-file-list-3-line" style="color: var(--gold-primary);"></i>
                 <span>Riwayat Pengajuan Konsultasi</span>
               </div>
-              <div class="client-filter-row" id="leadFilterPills">
-                <button type="button" class="client-filter-btn active" data-status="all">Semua</button>
-                <button type="button" class="client-filter-btn" data-status="new">Baru</button>
-                <button type="button" class="client-filter-btn" data-status="contacted">Dihubungi</button>
-                <button type="button" class="client-filter-btn" data-status="survey">Survei</button>
-                <button type="button" class="client-filter-btn" data-status="deal">Deal</button>
-                <button type="button" class="client-filter-btn" data-status="lost">Batal</button>
+              <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+                <div class="client-filter-row" id="leadFilterPills">
+                  <button type="button" class="client-filter-btn active" data-status="all">Semua</button>
+                  <button type="button" class="client-filter-btn" data-status="new">Baru</button>
+                  <button type="button" class="client-filter-btn" data-status="contacted">Dihubungi</button>
+                  <button type="button" class="client-filter-btn" data-status="survey">Survei</button>
+                  <button type="button" class="client-filter-btn" data-status="deal">Deal</button>
+                  <button type="button" class="client-filter-btn" data-status="lost">Batal</button>
+                </div>
+                <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--text-muted);cursor:pointer;">
+                  <input type="checkbox" id="selectAllMyLeadsCb" /> Pilih Semua
+                </label>
+                <button type="button" class="btn-admin btn-admin-secondary" id="deleteSelectedMyLeadsBtn" style="display:none;font-size:12px;color:#f87171;border-color:rgba(248,113,113,0.4);">
+                  <i class="ri-delete-bin-line"></i> Hapus Terpilih (<span id="selectedMyLeadsCount">0</span>)
+                </button>
+                <button type="button" class="btn-admin btn-admin-secondary" id="deleteAllMyLeadsBtn" style="font-size:12px;color:#f87171;border-color:rgba(248,113,113,0.4);">
+                  <i class="ri-delete-bin-2-line"></i> Hapus Semua
+                </button>
               </div>
             </div>
             <div id="myLeadsContainer" style="padding: 20px 22px;"></div>
@@ -716,7 +747,8 @@ if (!cleanWa) cleanWa = '6283895811375';
       let totalPaid = 0;
       let totalRemaining = 0;
 
-      const projectSummaries = allMyProjects.map((p) => {
+      // Monitoring KPIs only count active (unfinished) projects; completed projects reset to 0 and move to Laporan
+      activeProjects.forEach((p) => {
         const pPaid = allMyTx
           .filter((t) => t.project_id === p.id && t.status_pembayaran === 'lunas')
           .reduce((s, t) => s + Number(t.jumlah || 0), 0);
@@ -725,6 +757,14 @@ if (!cleanWa) cleanWa = '6283895811375';
         totalFinalPrice += pPrice;
         totalPaid += pPaid;
         totalRemaining += pRem;
+      });
+
+      const projectSummaries = allMyProjects.map((p) => {
+        const pPaid = allMyTx
+          .filter((t) => t.project_id === p.id && t.status_pembayaran === 'lunas')
+          .reduce((s, t) => s + Number(t.jumlah || 0), 0);
+        const pPrice = Number(p.harga_akhir || 0) + Number(p.ongkos_kirim || 0);
+        const pRem = pPrice > 0 ? Math.max(0, pPrice - pPaid) : 0;
         return { p, pPaid, pPrice, pRem, done: isProjectDone(p) };
       });
 
@@ -873,6 +913,7 @@ if (!cleanWa) cleanWa = '6283895811375';
             <div class="admin-panel">
               <div class="admin-panel-header" style="flex-wrap: wrap; gap: 10px;">
                 <div class="admin-panel-title">
+                  <input type="checkbox" class="my-proj-cb" data-id="${p.id}" title="Pilih Proyek" />
                   <i class="ri-building-4-line" style="color: var(--gold-primary);"></i>
                   <span>${p.judul_proyek}</span>
                 </div>
@@ -1182,6 +1223,18 @@ if (!cleanWa) cleanWa = '6283895811375';
       );
 
       // Client deletes their own project
+      const updateMyProjBulk = () => {
+        const cnt = container.querySelectorAll('.my-proj-cb:checked').length;
+        const btn = document.getElementById('deleteSelectedMyProjsBtn');
+        const cEl = document.getElementById('selectedMyProjsCount');
+        if (cEl) cEl.textContent = String(cnt);
+        if (btn) btn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+      };
+      const selAllProjCb = document.getElementById('selectAllMyProjsCb') as HTMLInputElement | null;
+      if (selAllProjCb) selAllProjCb.checked = false;
+      updateMyProjBulk();
+      container.querySelectorAll('.my-proj-cb').forEach((cb) => cb.addEventListener('change', updateMyProjBulk));
+
       container.querySelectorAll('.delete-my-proj-btn').forEach((btn) =>
         btn.addEventListener('click', async () => {
           const id = (btn as HTMLElement).dataset.id;
@@ -1288,7 +1341,7 @@ if (!cleanWa) cleanWa = '6283895811375';
       if (!tbody) return;
 
       if (!allMyTx.length) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:36px;color:var(--text-muted);">Belum ada riwayat transaksi pembayaran pada akun Anda.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:36px;color:var(--text-muted);">Belum ada riwayat transaksi pembayaran pada akun Anda.</td></tr>`;
         return;
       }
 
@@ -1301,9 +1354,11 @@ if (!cleanWa) cleanWa = '6283895811375';
             year: 'numeric',
           });
           const st = TX_STATUS_MAP[t.status_pembayaran] || TX_STATUS_MAP.lunas;
+          const canDel = t.status_pembayaran === 'menunggu_pembayaran' || t.status_pembayaran === 'dibatalkan';
 
           return `
             <tr>
+              <td>${canDel ? `<input type="checkbox" class="my-tx-cb" data-id="${t.id}" />` : ''}</td>
               <td><code style="color:var(--gold-light);">${t.kode_transaksi}</code></td>
               <td style="white-space:nowrap;">${date}</td>
               <td>
@@ -1330,6 +1385,18 @@ if (!cleanWa) cleanWa = '6283895811375';
           `;
         })
         .join('');
+
+      const updateMyTxBulk = () => {
+        const cnt = tbody.querySelectorAll('.my-tx-cb:checked').length;
+        const btn = document.getElementById('deleteSelectedMyTxBtn');
+        const cEl = document.getElementById('selectedMyTxCount');
+        if (cEl) cEl.textContent = String(cnt);
+        if (btn) btn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+      };
+      const selAllTxCb = document.getElementById('selectAllMyTxCb') as HTMLInputElement | null;
+      if (selAllTxCb) selAllTxCb.checked = false;
+      updateMyTxBulk();
+      tbody.querySelectorAll('.my-tx-cb').forEach((cb) => cb.addEventListener('change', updateMyTxBulk));
 
       tbody.querySelectorAll('.delete-my-tx-btn').forEach((btn) =>
         btn.addEventListener('click', async () => {
@@ -1486,7 +1553,10 @@ if (!cleanWa) cleanWa = '6283895811375';
       return `
         <div class="client-lead-card">
           <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
-            <strong style="font-size:15px;color:var(--text-main);">${lead.service_raw || 'Konsultasi Interior'}</strong>
+            <label style="display:inline-flex;align-items:center;gap:8px;cursor:pointer;">
+              <input type="checkbox" class="my-lead-cb" data-id="${lead.id}" />
+              <strong style="font-size:15px;color:var(--text-main);">${lead.service_raw || 'Konsultasi Interior'}</strong>
+            </label>
             <span class="badge-admin ${st.cls}">${st.label}</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--text-muted);">
@@ -1516,6 +1586,18 @@ if (!cleanWa) cleanWa = '6283895811375';
         listEl.innerHTML = `<div style="text-align:center;padding:32px 12px;color:var(--text-muted);"><p>Belum ada data konsultasi pada status ini.</p></div>`;
       } else {
         listEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">${filtered.map(renderLeadCard).join('')}</div>`;
+        const updateMyLeadsBulk = () => {
+          const cnt = listEl.querySelectorAll('.my-lead-cb:checked').length;
+          const btn = document.getElementById('deleteSelectedMyLeadsBtn');
+          const cEl = document.getElementById('selectedMyLeadsCount');
+          if (cEl) cEl.textContent = String(cnt);
+          if (btn) btn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+        };
+        const selAllLCb = document.getElementById('selectAllMyLeadsCb') as HTMLInputElement | null;
+        if (selAllLCb) selAllLCb.checked = false;
+        updateMyLeadsBulk();
+        listEl.querySelectorAll('.my-lead-cb').forEach((cb) => cb.addEventListener('change', updateMyLeadsBulk));
+
         listEl.querySelectorAll('.delete-my-lead-btn').forEach((btn) =>
           btn.addEventListener('click', async () => {
             const id = (btn as HTMLElement).dataset.id;
@@ -1970,6 +2052,83 @@ if (!cleanWa) cleanWa = '6283895811375';
     document.getElementById('confirmLogoutBtn')?.addEventListener('click', async () => {
       await supabase.auth.signOut();
       window.location.href = '/login';
+    });
+
+    // Bulk Delete Handlers for Client Portal
+    document.getElementById('selectAllMyProjsCb')?.addEventListener('change', (e) => {
+      const ch = (e.target as HTMLInputElement).checked;
+      document.querySelectorAll('.my-proj-cb').forEach((cb) => ((cb as HTMLInputElement).checked = ch));
+      const cnt = ch ? document.querySelectorAll('.my-proj-cb').length : 0;
+      const btn = document.getElementById('deleteSelectedMyProjsBtn');
+      const cEl = document.getElementById('selectedMyProjsCount');
+      if (cEl) cEl.textContent = String(cnt);
+      if (btn) btn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+    });
+    document.getElementById('deleteSelectedMyProjsBtn')?.addEventListener('click', async () => {
+      const ids = Array.from(document.querySelectorAll('.my-proj-cb:checked')).map((cb) => (cb as HTMLElement).dataset.id || '').filter(Boolean);
+      if (!ids.length || !confirm(`Yakin ingin menghapus ${ids.length} proyek terpilih?`)) return;
+      const { error } = await (supabase as any).from('client_projects').delete().in('id', ids);
+      if (error) alert('Gagal menghapus: ' + error.message);
+      else await loadPortalData();
+    });
+    document.getElementById('deleteAllMyProjsBtn')?.addEventListener('click', async () => {
+      if (!allMyProjects.length || !confirm(`Hapus SEMUA (${allMyProjects.length}) proyek Anda?`)) return;
+      const ids = allMyProjects.map((p) => p.id);
+      const { error } = await (supabase as any).from('client_projects').delete().in('id', ids);
+      if (error) alert('Gagal menghapus: ' + error.message);
+      else await loadPortalData();
+    });
+
+    document.getElementById('selectAllMyTxCb')?.addEventListener('change', (e) => {
+      const ch = (e.target as HTMLInputElement).checked;
+      document.querySelectorAll('.my-tx-cb').forEach((cb) => ((cb as HTMLInputElement).checked = ch));
+      const cnt = ch ? document.querySelectorAll('.my-tx-cb').length : 0;
+      const btn = document.getElementById('deleteSelectedMyTxBtn');
+      const cEl = document.getElementById('selectedMyTxCount');
+      if (cEl) cEl.textContent = String(cnt);
+      if (btn) btn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+    });
+    document.getElementById('deleteSelectedMyTxBtn')?.addEventListener('click', async () => {
+      const ids = Array.from(document.querySelectorAll('.my-tx-cb:checked')).map((cb) => (cb as HTMLElement).dataset.id || '').filter(Boolean);
+      if (!ids.length || !confirm(`Yakin ingin menghapus ${ids.length} tagihan terpilih?`)) return;
+      const { error } = await (supabase as any).from('client_transactions').delete().in('id', ids);
+      if (error) alert('Gagal menghapus: ' + error.message);
+      else await loadPortalData();
+    });
+    document.getElementById('deleteAllMyTxBtn')?.addEventListener('click', async () => {
+      const delIds = allMyTx.filter((t) => t.status_pembayaran === 'menunggu_pembayaran' || t.status_pembayaran === 'dibatalkan').map((t) => t.id);
+      if (!delIds.length) {
+        alert('Tidak ada tagihan belum lunas / dibatalkan yang bisa dihapus.');
+        return;
+      }
+      if (!confirm(`Hapus SEMUA (${delIds.length}) tagihan belum lunas / dibatalkan?`)) return;
+      const { error } = await (supabase as any).from('client_transactions').delete().in('id', delIds);
+      if (error) alert('Gagal menghapus: ' + error.message);
+      else await loadPortalData();
+    });
+
+    document.getElementById('selectAllMyLeadsCb')?.addEventListener('change', (e) => {
+      const ch = (e.target as HTMLInputElement).checked;
+      document.querySelectorAll('.my-lead-cb').forEach((cb) => ((cb as HTMLInputElement).checked = ch));
+      const cnt = ch ? document.querySelectorAll('.my-lead-cb').length : 0;
+      const btn = document.getElementById('deleteSelectedMyLeadsBtn');
+      const cEl = document.getElementById('selectedMyLeadsCount');
+      if (cEl) cEl.textContent = String(cnt);
+      if (btn) btn.style.display = cnt > 0 ? 'inline-flex' : 'none';
+    });
+    document.getElementById('deleteSelectedMyLeadsBtn')?.addEventListener('click', async () => {
+      const ids = Array.from(document.querySelectorAll('.my-lead-cb:checked')).map((cb) => (cb as HTMLElement).dataset.id || '').filter(Boolean);
+      if (!ids.length || !confirm(`Yakin ingin menghapus ${ids.length} konsultasi terpilih?`)) return;
+      const { error } = await (supabase as any).from('leads').delete().in('id', ids);
+      if (error) alert('Gagal menghapus: ' + error.message);
+      else await loadPortalData();
+    });
+    document.getElementById('deleteAllMyLeadsBtn')?.addEventListener('click', async () => {
+      if (!allMyLeads.length || !confirm(`Hapus SEMUA (${allMyLeads.length}) riwayat konsultasi Anda?`)) return;
+      const ids = allMyLeads.map((l) => l.id);
+      const { error } = await (supabase as any).from('leads').delete().in('id', ids);
+      if (error) alert('Gagal menghapus: ' + error.message);
+      else await loadPortalData();
     });
 
     initPortal();

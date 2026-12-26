@@ -179,10 +179,17 @@ const navItems = [
         return;
       }
 
+      const { data: { user }, error: userErr } = await supabase.auth.getUser();
+      if (userErr || !user) {
+        await supabase.auth.signOut();
+        window.location.href = '/login';
+        return;
+      }
+
       const { data: profile } = await supabase
         .from('profiles')
         .select('role, full_name')
-        .eq('id', session.user.id)
+        .eq('id', user.id)
         .single();
 
       const role = String(profile?.role || 'user');

@@ -1622,7 +1622,20 @@ if (!cleanWa) cleanWa = '6283895811375';
       });
     });
 
+    async function ensureActiveAccount(): Promise<boolean> {
+      const { data: { user }, error } = await supabase.auth.getUser();
+      if (error || !user) {
+        await supabase.auth.signOut();
+        window.location.href = '/login';
+        return false;
+      }
+      return true;
+    }
+
     async function loadPortalData() {
+      const ok = await ensureActiveAccount();
+      if (!ok) return;
+
       const [projRes, txRes, leadsRes] = await Promise.all([
         (supabase as any).from('client_projects').select('*').eq('user_id', currentUserId).order('created_at', { ascending: false }),
         (supabase as any).from('client_transactions').select('*').eq('user_id', currentUserId).order('tanggal_bayar', { ascending: false }),
@@ -1646,14 +1659,27 @@ if (!cleanWa) cleanWa = '6283895811375';
         return;
       }
 
-      currentUserId = session.user.id;
-      currentUserEmail = session.user.email || '';
+      const { data: { user }, error: userErr } = await supabase.auth.getUser();
+      if (userErr || !user) {
+        await supabase.auth.signOut();
+        window.location.href = '/login';
+        return;
+      }
 
-      const { data: profile } = await supabase
+      currentUserId = user.id;
+      currentUserEmail = user.email || '';
+
+      const { data: profile, error: profErr } = await supabase
         .from('profiles')
         .select('full_name, phone, role')
         .eq('id', currentUserId)
         .single();
+
+      if (profErr || !profile) {
+        await supabase.auth.signOut();
+        window.location.href = '/login';
+        return;
+      }
 
       const fullName = profile?.full_name || session.user.user_metadata?.full_name || currentUserEmail.split('@')[0] || 'Klien';
       const phone = profile?.phone || session.user.user_metadata?.phone || '';

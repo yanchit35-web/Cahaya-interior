@@ -321,15 +321,16 @@ if (!cleanWa) cleanWa = '6283895811375';
                   <input type="tel" id="cPhone" class="admin-input" required placeholder="08xxxxxxxxxx" />
                 </div>
                 <div class="admin-form-group">
-                  <label for="cService">Jenis Layanan *</label>
-                  <select id="cService" class="admin-select" required>
-                    <option value="Kitchen Set">Kitchen Set</option>
-                    <option value="Bedroom Set / Wardrobe">Bedroom Set / Wardrobe</option>
-                    <option value="TV Backdrop & Living Room">TV Backdrop &amp; Living Room</option>
-                    <option value="Partisi & Penyekat Ruang">Partisi &amp; Penyekat Ruang</option>
-                    <option value="Kanopi & Eksterior">Kanopi &amp; Eksterior</option>
-                    <option value="Custom Furniture Full Interior">Custom Furniture Full Interior</option>
-                  </select>
+                  <label for="cService">Jenis Layanan / Yang Ingin Dibuat *</label>
+                  <input type="text" id="cService" class="admin-input" list="cServiceSuggestions" required placeholder="Ketik yang ingin dibuat (mis. Kitchen Set L, Lemari Baju, Meja Kasir...)" />
+                  <datalist id="cServiceSuggestions">
+                    <option value="Kitchen Set" />
+                    <option value="Bedroom Set / Wardrobe" />
+                    <option value="TV Backdrop & Living Room" />
+                    <option value="Partisi & Penyekat Ruang" />
+                    <option value="Kanopi & Eksterior" />
+                    <option value="Custom Furniture Full Interior" />
+                  </datalist>
                 </div>
                 <div class="admin-form-group">
                   <label for="cBudget">Budget Pembayaran Manual (Rp, Opsional)</label>
@@ -344,6 +345,11 @@ if (!cleanWa) cleanWa = '6283895811375';
                     </button>
                   </div>
                   <small id="cShareLocStatus" style="display:none;font-size:11.5px;color:#34d399;margin-top:4px;"></small>
+                </div>
+                <div class="admin-form-group" style="grid-column: 1 / -1;">
+                  <label for="cDesignFile">Kirim Contoh / Referensi Desain Anda (Opsional · PDF / JPG / PNG, maks 10MB)</label>
+                  <input type="file" id="cDesignFile" class="admin-input" accept=".pdf,image/jpeg,image/png,image/webp" />
+                  <small id="cDesignFileHint" style="display:block;font-size:11.5px;color:var(--text-muted);margin-top:4px;"></small>
                 </div>
                 <div class="admin-form-group" style="grid-column: 1 / -1;">
                   <label for="cMessage">Kebutuhan &amp; Catatan Ruangan *</label>
@@ -1509,8 +1515,6 @@ if (!cleanWa) cleanWa = '6283895811375';
       (document.getElementById('profileFullName') as HTMLInputElement).value = fullName;
       (document.getElementById('profilePhone') as HTMLInputElement).value = phone;
       (document.getElementById('profileEmailReadonly') as HTMLInputElement).value = currentUserEmail;
-      (document.getElementById('cName') as HTMLInputElement).value = fullName;
-      (document.getElementById('cPhone') as HTMLInputElement).value = phone;
 
       const loadingEl = document.getElementById('portalLoading');
       const bodyEl = document.getElementById('portalBody');
@@ -1606,12 +1610,8 @@ if (!cleanWa) cleanWa = '6283895811375';
           (document.getElementById('cEstMin') as HTMLInputElement).value = String(min);
           (document.getElementById('cEstMax') as HTMLInputElement).value = String(max);
 
-          const cService = document.getElementById('cService') as HTMLSelectElement;
-          const matched = Array.from(cService.options).find((o) =>
-            o.value.toLowerCase().includes(rate.jenis_pekerjaan.toLowerCase()) ||
-            rate.jenis_pekerjaan.toLowerCase().includes(o.value.toLowerCase())
-          );
-          if (matched) cService.value = matched.value;
+          const cService = document.getElementById('cService') as HTMLInputElement;
+          if (cService) cService.value = rate.jenis_pekerjaan;
 
           const banner = document.getElementById('consultEstBanner');
           if (banner) {
@@ -1675,7 +1675,7 @@ if (!cleanWa) cleanWa = '6283895811375';
 
       const name = (document.getElementById('cName') as HTMLInputElement).value.trim();
       const phone = (document.getElementById('cPhone') as HTMLInputElement).value.trim();
-      const service = (document.getElementById('cService') as HTMLSelectElement).value;
+      const service = (document.getElementById('cService') as HTMLInputElement).value.trim();
       const budgetRaw = (document.getElementById('cBudget') as HTMLInputElement).value.trim();
       const budgetNum = budgetRaw ? Number(budgetRaw) : null;
       const location = (document.getElementById('cLocation') as HTMLTextAreaElement).value.trim();
@@ -1684,13 +1684,25 @@ if (!cleanWa) cleanWa = '6283895811375';
       const message = (document.getElementById('cMessage') as HTMLTextAreaElement).value.trim();
       const estMin = (document.getElementById('cEstMin') as HTMLInputElement).value;
       const estMax = (document.getElementById('cEstMax') as HTMLInputElement).value;
+      const designFileInput = document.getElementById('cDesignFile') as HTMLInputElement | null;
+      const designFile = designFileInput?.files?.[0] || null;
+      const designHint = document.getElementById('cDesignFileHint');
 
       const digits = phone.replace(/[^0-9]/g, '');
-      if (name.length < 2 || digits.length < 9 || location.length < 5 || message.length < 5) {
+      if (name.length < 2 || digits.length < 9 || service.length < 2 || location.length < 5 || message.length < 5) {
         if (alertEl) {
           alertEl.style.display = 'block';
           alertEl.className = 'client-alert client-alert-error';
-          alertEl.textContent = 'Pastikan Nama, Nomor WhatsApp, Alamat / Sharlok, dan Kebutuhan Ruangan terisi dengan benar.';
+          alertEl.textContent = 'Pastikan Nama, Nomor WhatsApp, Jenis Layanan, Alamat / Sharlok, dan Kebutuhan Ruangan terisi dengan benar.';
+        }
+        return;
+      }
+
+      if (designFile && designFile.size > 10 * 1024 * 1024) {
+        if (alertEl) {
+          alertEl.style.display = 'block';
+          alertEl.className = 'client-alert client-alert-error';
+          alertEl.textContent = 'Ukuran file desain maksimal 10 MB.';
         }
         return;
       }
@@ -1698,6 +1710,31 @@ if (!cleanWa) cleanWa = '6283895811375';
       if (btn) {
         btn.disabled = true;
         btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> <span>Mengirim...</span>';
+      }
+
+      let clientDesignUrl: string | null = null;
+      let clientDesignName: string | null = null;
+      if (designFile) {
+        if (designHint) designHint.textContent = 'Mengunggah file desain...';
+        const safeName = designFile.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `client-designs/${currentUserId}/${Date.now()}-${safeName}`;
+        const { error: upErr } = await supabase.storage.from('media').upload(path, designFile, { upsert: true });
+        if (upErr) {
+          if (btn) {
+            btn.disabled = false;
+            btn.innerHTML = '<i class="ri-send-plane-line"></i> <span>Kirim Pengajuan Konsultasi</span>';
+          }
+          if (alertEl) {
+            alertEl.style.display = 'block';
+            alertEl.className = 'client-alert client-alert-error';
+            alertEl.textContent = 'Gagal mengunggah file desain: ' + upErr.message;
+          }
+          return;
+        }
+        const { data: pub } = supabase.storage.from('media').getPublicUrl(path);
+        clientDesignUrl = pub.publicUrl;
+        clientDesignName = designFile.name;
+        if (designHint) designHint.textContent = '';
       }
 
       const budgetLabel = budgetNum && budgetNum > 0 ? fmtRp(budgetNum) : null;
@@ -1712,6 +1749,8 @@ if (!cleanWa) cleanWa = '6283895811375';
         budget_manual: budgetNum && budgetNum > 0 ? budgetNum : null,
         location: location || null,
         maps_url: mapsUrl || null,
+        client_design_url: clientDesignUrl,
+        client_design_name: clientDesignName,
         message,
         estimasi_min: estMin ? Number(estMin) : null,
         estimasi_max: estMax ? Number(estMax) : null,
@@ -1747,6 +1786,7 @@ if (!cleanWa) cleanWa = '6283895811375';
           (estMin && estMax ? `• Simulasi: ${fmtRp(Number(estMin))} – ${fmtRp(Number(estMax))}\n` : '') +
           (location ? `• Lokasi: ${location}\n` : '') +
           (mapsUrl ? `• Sharlok Maps: ${mapsUrl}\n` : '') +
+          (clientDesignUrl ? `• Referensi Desain: ${clientDesignUrl}\n` : '') +
           `• Kebutuhan: ${message}`
         );
         waLink.href = `https://wa.me/${studioWa}?text=${waMsg}`;
@@ -1755,8 +1795,10 @@ if (!cleanWa) cleanWa = '6283895811375';
 
       (document.getElementById('cName') as HTMLInputElement).value = '';
       (document.getElementById('cPhone') as HTMLInputElement).value = '';
+      (document.getElementById('cService') as HTMLInputElement).value = '';
       (document.getElementById('cBudget') as HTMLInputElement).value = '';
       (document.getElementById('cLocation') as HTMLTextAreaElement).value = '';
+      if (designFileInput) designFileInput.value = '';
       if (cShareLocStatus) cShareLocStatus.style.display = 'none';
       (document.getElementById('cMessage') as HTMLTextAreaElement).value = '';
       (document.getElementById('cEstMin') as HTMLInputElement).value = '';

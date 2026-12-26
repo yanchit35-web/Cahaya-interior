@@ -180,6 +180,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </td>
             <td>
               <span style="color: var(--gold-light); font-weight: 500;">${serviceName}</span>
+              ${lead.client_design_url ? `<div style="margin-top:4px;"><a href="${lead.client_design_url}" target="_blank" rel="noopener noreferrer" style="color:#34d399;font-size:11.5px;"><i class="ri-file-download-line"></i> ${lead.client_design_name || 'Lihat Desain Klien'}</a></div>` : ''}
             </td>
             <td style="max-width: 240px;">
               <div>${budgetRange}</div>
@@ -282,6 +283,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <div style="font-size: 13.5px;">${lead.location || lead.city || 'Belum diisi'}</div>
             ${lead.maps_url ? `<a href="${lead.maps_url}" target="_blank" rel="noopener noreferrer" style="font-size: 12px; color: var(--gold-light); display: inline-block; margin-top: 4px;"><i class="ri-map-pin-line"></i> Buka Sharlok Google Maps</a>` : ''}
           </div>
+          ${
+            lead.client_design_url
+              ? `<div>
+                  <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Referensi Desain dari Klien</label>
+                  <a href="${lead.client_design_url}" target="_blank" rel="noopener noreferrer" style="font-size: 13.5px; color: #34d399;"><i class="ri-file-download-line"></i> ${lead.client_design_name || 'Buka File Desain Klien'}</a>
+                </div>`
+              : ''
+          }
           <div>
             <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 4px;">Pesan Klien</label>
             <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--admin-border); border-radius: 8px; padding: 14px; font-size: 13.5px; white-space: pre-wrap; line-height: 1.6;">${lead.message || 'Tidak ada pesan tertulis.'}</div>

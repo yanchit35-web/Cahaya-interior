@@ -250,7 +250,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const [profRes, projRes, leadRes] = await Promise.all([
       (supabase as any).from('profiles').select('id, full_name, phone, role').order('created_at', { ascending: false }),
       (supabase as any).from('client_projects').select('*').order('created_at', { ascending: false }),
-      supabase.from('leads').select('id, user_id, name, phone, service_raw, location, maps_url, ongkos_kirim, created_at').order('created_at', { ascending: false }),
+      supabase.from('leads').select('id, user_id, name, phone, service_raw, location, maps_url, client_design_url, client_design_name, ongkos_kirim, created_at').order('created_at', { ascending: false }),
     ]);
 
     profilesList = profRes.data || [];
@@ -321,11 +321,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               }
             </td>
             <td>
-              ${
-                p.client_design_url
-                  ? `<a href="${p.client_design_url}" target="_blank" rel="noopener noreferrer" style="color:#34d399;font-size:12.5px;"><i class="ri-file-download-line"></i> ${p.client_design_name || 'Lihat Desain Klien'}</a>`
-                  : `<span style="color:var(--text-dim);font-size:12px;">Belum ada</span>`
-              }
+              ${(() => {
+                const fallbackLead = leadsList.find((l) => l.id === p.lead_id) || leadsList.find((l) => l.user_id === p.user_id);
+                const cDesUrl = p.client_design_url || fallbackLead?.client_design_url;
+                const cDesName = p.client_design_name || fallbackLead?.client_design_name || 'Lihat Desain Klien';
+                return cDesUrl
+                  ? `<a href="${cDesUrl}" target="_blank" rel="noopener noreferrer" style="color:#34d399;font-size:12.5px;"><i class="ri-file-download-line"></i> ${cDesName}</a>`
+                  : `<span style="color:var(--text-dim);font-size:12px;">Belum ada</span>`;
+              })()}
             </td>
             <td style="max-width:240px;">
               ${(() => {

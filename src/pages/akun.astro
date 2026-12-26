@@ -128,44 +128,32 @@ if (!cleanWa) cleanWa = '6283895811375';
           </a>
         </div>
 
-        <!-- Global Summary Bar across all Client Tabs -->
-        <div id="clientGlobalSummaryBar" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:10px 16px;margin-bottom:18px;border-radius:12px;background:rgba(181,139,85,0.08);border:1px solid rgba(181,139,85,0.22);font-size:12.5px;">
-          <div style="display:flex;align-items:center;gap:16px;flex-wrap:wrap;">
-            <strong style="color:var(--gold-light);display:inline-flex;align-items:center;gap:6px;"><i class="ri-dashboard-3-line"></i> Ringkasan Akun:</strong>
-            <span>Berjalan: <strong id="cGsActive">0</strong></span>
-            <span>Selesai: <strong id="cGsDone" style="color:#34d399;">0</strong></span>
-            <span>Sudah Dibayar: <strong id="cGsPaid" style="color:#34d399;">Rp 0</strong></span>
-            <span>Sisa: <strong id="cGsRem" style="color:#fbbf24;">Rp 0</strong></span>
+        <!-- KPI RINGKASAN PERMANEN DI SEMUA MENU KLIEN -->
+        <div class="kpi-grid" style="margin-bottom: 24px;">
+          <div class="kpi-card">
+            <div class="kpi-label">Proyek Berjalan</div>
+            <div class="kpi-value" id="statTotalProjects">0</div>
+            <div class="kpi-sub" id="statProjectsSub">Total proyek selesai: 0</div>
           </div>
-          <button type="button" class="btn-admin btn-admin-secondary client-goto-tab" data-goto="ringkasan" style="font-size:11.5px;padding:4px 10px;">
-            <i class="ri-home-smile-line"></i> Buka Ringkasan
-          </button>
+          <div class="kpi-card">
+            <div class="kpi-label">Keputusan Harga Akhir</div>
+            <div class="kpi-value" id="statTotalPrice" style="font-size: 22px; color: var(--gold-light);">Rp 0</div>
+            <div class="kpi-sub">Total nilai disepakati</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Sudah Dibayar</div>
+            <div class="kpi-value" id="statTotalPaid" style="font-size: 22px; color: var(--status-deal);">Rp 0</div>
+            <div class="kpi-sub">Transaksi terverifikasi</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Sisa Pembayaran</div>
+            <div class="kpi-value" id="statTotalRemaining" style="font-size: 22px; color: #fbbf24;">Rp 0</div>
+            <div class="kpi-sub">Belum dilunasi</div>
+          </div>
         </div>
 
         <!-- TAB 1: RINGKASAN -->
         <section class="client-tab-panel active" id="tab-ringkasan">
-          <div class="kpi-grid" style="margin-bottom: 24px;">
-            <div class="kpi-card">
-              <div class="kpi-label">Proyek Berjalan</div>
-              <div class="kpi-value" id="statTotalProjects">0</div>
-              <div class="kpi-sub" id="statProjectsSub">0 selesai</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Keputusan Harga Akhir</div>
-              <div class="kpi-value" id="statTotalPrice" style="font-size: 22px; color: var(--gold-light);">Rp 0</div>
-              <div class="kpi-sub">Total nilai disepakati</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Sudah Dibayar</div>
-              <div class="kpi-value" id="statTotalPaid" style="font-size: 22px; color: var(--status-deal);">Rp 0</div>
-              <div class="kpi-sub">Transaksi terverifikasi</div>
-            </div>
-            <div class="kpi-card">
-              <div class="kpi-label">Sisa Pembayaran</div>
-              <div class="kpi-value" id="statTotalRemaining" style="font-size: 22px; color: #fbbf24;">Rp 0</div>
-              <div class="kpi-sub">Belum dilunasi</div>
-            </div>
-          </div>
 
           <div class="admin-panel" style="margin-bottom: 24px;">
             <div class="admin-panel-header">
@@ -752,11 +740,6 @@ if (!cleanWa) cleanWa = '6283895811375';
       setTxt('statTotalPrice', fmtRp(totalFinalPrice));
       setTxt('statTotalPaid', fmtRp(totalPaid));
       setTxt('statTotalRemaining', fmtRp(totalRemaining));
-
-      setTxt('cGsActive', String(activeProjects.length));
-      setTxt('cGsDone', String(doneProjects.length));
-      setTxt('cGsPaid', fmtRp(totalPaid));
-      setTxt('cGsRem', fmtRp(totalRemaining));
 
       updateClientBadges();
 

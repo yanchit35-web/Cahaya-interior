@@ -5,11 +5,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   <!-- Action Bar -->
   <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;" class="no-print">
     <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
-      <label for="reportDateStart" style="font-size: 13px; color: var(--text-muted); font-weight: 500;">Cari Tanggal:</label>
-      <input type="date" id="reportDateStart" class="admin-input" style="width: auto; padding: 6px 10px; font-size: 12.5px;" title="Dari tanggal (isi ini saja untuk cari 1 tanggal)" />
-      <span style="font-size: 12px; color: var(--text-muted);">s/d</span>
-      <input type="date" id="reportDateEnd" class="admin-input" style="width: auto; padding: 6px 10px; font-size: 12.5px;" title="Sampai tanggal (opsional)" />
-      <button type="button" class="btn-admin btn-admin-secondary" id="resetDateFilter" style="font-size: 12px; padding: 7px 12px;">Semua Tanggal</button>
+      <label for="reportDateInput" style="font-size: 13px; color: var(--text-muted); font-weight: 500;">Tanggal:</label>
+      <input type="date" id="reportDateInput" class="admin-input" style="width: auto; padding: 7px 12px; font-size: 13px;" />
+      <button type="button" class="btn-admin btn-admin-primary" id="searchDateBtn" style="font-size: 12.5px; padding: 7px 14px;">
+        <i class="ri-search-line"></i> Cari
+      </button>
+      <button type="button" class="btn-admin btn-admin-secondary" id="resetDateFilter" style="font-size: 12.5px; padding: 7px 12px;">Semua</button>
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
       <button type="button" class="btn-admin btn-admin-secondary" id="exportExcelBtn">
@@ -143,23 +144,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     renderReport();
   }
 
-  let dateStart = '';
-  let dateEnd = '';
-
-  function syncSelectedPeriodLabel() {
-    if (dateStart && dateEnd) selectedMonth = `${dateStart}_sd_${dateEnd}`;
-    else if (dateStart) selectedMonth = dateStart;
-    else if (dateEnd) selectedMonth = `sd_${dateEnd}`;
-    else selectedMonth = '';
-  }
-
   function matchMonth(iso?: string) {
-    const d = String(iso || '').slice(0, 10);
-    if (!d) return !dateStart && !dateEnd;
-    if (dateStart && !dateEnd) return d === dateStart;
-    if (!dateStart && dateEnd) return d <= dateEnd;
-    if (dateStart && dateEnd) return d >= dateStart && d <= dateEnd;
-    return true;
+    if (!selectedMonth) return true;
+    return String(iso || '').slice(0, 10) === selectedMonth;
   }
 
   function renderReport() {
@@ -253,27 +240,21 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     }
   }
 
-  const dateStartEl = document.getElementById('reportDateStart') as HTMLInputElement | null;
-  const dateEndEl = document.getElementById('reportDateEnd') as HTMLInputElement | null;
+  const dateInputEl = document.getElementById('reportDateInput') as HTMLInputElement | null;
 
-  dateStartEl?.addEventListener('change', () => {
-    dateStart = dateStartEl.value;
-    syncSelectedPeriodLabel();
+  document.getElementById('searchDateBtn')?.addEventListener('click', () => {
+    selectedMonth = dateInputEl?.value || '';
     renderReport();
   });
 
-  dateEndEl?.addEventListener('change', () => {
-    dateEnd = dateEndEl.value;
-    syncSelectedPeriodLabel();
+  dateInputEl?.addEventListener('change', () => {
+    selectedMonth = dateInputEl.value || '';
     renderReport();
   });
 
   document.getElementById('resetDateFilter')?.addEventListener('click', () => {
-    dateStart = '';
-    dateEnd = '';
-    if (dateStartEl) dateStartEl.value = '';
-    if (dateEndEl) dateEndEl.value = '';
-    syncSelectedPeriodLabel();
+    selectedMonth = '';
+    if (dateInputEl) dateInputEl.value = '';
     renderReport();
   });
 

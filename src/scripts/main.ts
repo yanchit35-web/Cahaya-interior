@@ -13,9 +13,10 @@ function initApp() {
 
   // Header scroll & Back to top
   const header = document.getElementById("header");
+  const alwaysScrolled = header?.getAttribute("data-always-scrolled") === "true";
   const backTop = document.getElementById("backTop");
   const onScroll = () => {
-    header?.classList.toggle("scrolled", window.scrollY > 40);
+    header?.classList.toggle("scrolled", alwaysScrolled || window.scrollY > 40);
     backTop?.classList.toggle("show", window.scrollY > 700);
   };
   window.addEventListener("scroll", onScroll);

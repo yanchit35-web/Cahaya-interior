@@ -17,7 +17,7 @@ const navItems = [
   { href: '/kontak', label: 'Kontak', id: 'kontak' },
 ];
 ---
-<header class={`site-header ${isScrolled ? 'scrolled' : ''}`} id="header">
+<header class={`site-header ${isScrolled ? 'scrolled' : ''}`} id="header" data-always-scrolled={isScrolled ? 'true' : undefined}>
   <a class="brand" href="/"><b>CAHAYA</b><small>INTERIOR</small></a>
   <nav class="desktop-nav">
     {navItems.map((item) => (

@@ -145,7 +145,7 @@ const navItems = [
     async function checkAuth() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
-        window.location.href = '/login?tab=admin';
+        window.location.href = '/login';
         return;
       }
 

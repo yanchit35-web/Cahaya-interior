@@ -2,8 +2,8 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 <BaseLayout
-  title="Masuk Akun Klien & Admin | Cahaya Interior"
-  description="Portal masuk dan pendaftaran akun klien Cahaya Interior serta akses khusus Admin CMS Studio."
+  title="Masuk & Daftar | Cahaya Interior"
+  description="Dashboard login tunggal Cahaya Interior. Admin otomatis masuk ke CMS Studio, dan Klien/User cukup masuk dengan akun Google atau email."
   active="login"
   isScrolledHeader={true}
 >
@@ -11,99 +11,101 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     <section class="auth-section">
       <div class="container">
         <div class="auth-shell">
-          <!-- Left Info Panel -->
+          <!-- Left Brand Panel -->
           <div class="auth-info-panel">
             <div class="eyebrow light"><span></span> PORTAL AKSES</div>
             <h1 class="heading light" style="margin-top: 12px;">
-              Satu pintu untuk<br><em>Klien &amp; Studio.</em>
+              Satu Dashboard<br><em>Login Otomatis.</em>
             </h1>
             <p class="auth-info-copy">
-              Akses ruang kerja digital Anda sesuai peran dengan autentikasi aman berbasis Supabase.
+              Tidak perlu memilih role secara manual. Sistem otomatis mengarahkan Anda ke halaman yang sesuai dengan akun Anda.
             </p>
 
             <div class="auth-feature-list">
               <div class="auth-feature-item">
-                <i class="ri-user-smile-line"></i>
+                <i class="ri-google-line"></i>
                 <div>
-                  <strong>Akun Klien / User</strong>
-                  <span>Pantau riwayat konsultasi, hasil simulasi estimasi biaya, dan perbarui profil kontak Anda.</span>
+                  <strong>Klien / User</strong>
+                  <span>Cukup klik <b>Lanjutkan dengan Google</b> untuk daftar &amp; masuk cepat, lalu pantau riwayat konsultasi di <code>/akun</code>.</span>
                 </div>
               </div>
               <div class="auth-feature-item">
                 <i class="ri-shield-keyhole-line"></i>
                 <div>
-                  <strong>Admin CMS Studio</strong>
-                  <span>Kelola prospek (leads), portofolio, layanan, parameter tarif estimator, dan pengaturan website.</span>
+                  <strong>Admin Studio</strong>
+                  <span>Masuk dengan akun email &amp; kata sandi admin Anda untuk otomatis menuju <code>/admin</code> CMS Studio.</span>
                 </div>
               </div>
             </div>
           </div>
 
-          <!-- Right Auth Card -->
+          <!-- Right Unified Auth Card -->
           <div class="auth-card">
-            <!-- Role Tabs -->
-            <div class="auth-role-tabs" role="tablist" aria-label="Pilih jenis akun">
-              <button
-                type="button"
-                class="auth-role-tab active"
-                id="tabUser"
-                role="tab"
-                aria-selected="true"
-                aria-controls="panelUser"
-              >
-                <i class="ri-user-line"></i>
-                <span>User / Klien</span>
-              </button>
-              <button
-                type="button"
-                class="auth-role-tab"
-                id="tabAdmin"
-                role="tab"
-                aria-selected="false"
-                aria-controls="panelAdmin"
-              >
-                <i class="ri-shield-user-line"></i>
-                <span>Admin Studio</span>
-              </button>
+            <div class="auth-card-head">
+              <h2 id="authCardTitle">Masuk ke Akun Anda</h2>
+              <p id="authCardSubtitle">Admin &amp; User masuk melalui form yang sama, atau gunakan Google untuk Klien.</p>
             </div>
 
             <!-- Alert Box -->
             <div class="auth-alert" id="authAlert" role="alert" style="display: none;"></div>
 
-            <!-- PANEL: USER / KLIEN -->
-            <div id="panelUser" role="tabpanel" aria-labelledby="tabUser">
-              <div class="auth-subtabs">
-                <button type="button" class="auth-subtab active" id="subTabLogin">Masuk</button>
-                <button type="button" class="auth-subtab" id="subTabRegister">Daftar Akun Baru</button>
-              </div>
+            <!-- VIEW: UNIFIED LOGIN -->
+            <div id="viewLogin">
+              <!-- Google Sign-In Button (Primary for Users) -->
+              <button type="button" class="auth-google-btn" id="googleLoginBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                </svg>
+                <span>Lanjutkan dengan Google</span>
+              </button>
 
-              <!-- User Login Form -->
-              <form id="userLoginForm" class="auth-form" novalidate>
+              <div class="auth-divider"><span>atau masuk dengan email</span></div>
+
+              <!-- Unified Email & Password Form (Auto-routes Admin or User) -->
+              <form id="unifiedLoginForm" class="auth-form" novalidate>
                 <div class="auth-field">
-                  <label for="userLoginEmail">Email *</label>
-                  <input type="email" id="userLoginEmail" placeholder="nama@email.com" required autocomplete="email" />
+                  <label for="loginEmail">Email *</label>
+                  <input type="email" id="loginEmail" placeholder="email@anda.com" required autocomplete="email" />
                 </div>
                 <div class="auth-field">
-                  <label for="userLoginPassword">Kata Sandi *</label>
+                  <label for="loginPassword">Kata Sandi *</label>
                   <div class="auth-password-wrap">
-                    <input type="password" id="userLoginPassword" placeholder="Masukkan kata sandi" required autocomplete="current-password" />
-                    <button type="button" class="auth-eye-btn" data-target="userLoginPassword" aria-label="Tampilkan kata sandi">
+                    <input type="password" id="loginPassword" placeholder="Masukkan kata sandi" required autocomplete="current-password" />
+                    <button type="button" class="auth-eye-btn" data-target="loginPassword" aria-label="Tampilkan kata sandi">
                       <i class="ri-eye-line"></i>
                     </button>
                   </div>
                 </div>
-                <button type="submit" class="pill pill-gold auth-submit" id="userLoginBtn">
-                  <span>Masuk sebagai Klien</span>
+                <button type="submit" class="pill pill-gold auth-submit" id="loginSubmitBtn">
+                  <span>Masuk</span>
                   <i class="ri-arrow-right-line"></i>
                 </button>
-                <p class="auth-switch-hint">
-                  Belum punya akun?
-                  <button type="button" class="auth-inline-link" id="goToRegister">Daftar sekarang</button>
-                </p>
               </form>
 
-              <!-- User Register Form -->
-              <form id="userRegisterForm" class="auth-form" style="display: none;" novalidate>
+              <p class="auth-switch-hint">
+                User baru tanpa Google?
+                <button type="button" class="auth-inline-link" id="showRegisterBtn">Daftar dengan Email</button>
+              </p>
+            </div>
+
+            <!-- VIEW: EMAIL REGISTER (USER ONLY) -->
+            <div id="viewRegister" style="display: none;">
+              <button type="button" class="auth-google-btn" id="googleRegisterBtn">
+                <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+                </svg>
+                <span>Daftar Cepat dengan Google</span>
+              </button>
+
+              <div class="auth-divider"><span>atau daftar dengan email</span></div>
+
+              <form id="userRegisterForm" class="auth-form" novalidate>
                 <div class="auth-field">
                   <label for="regName">Nama Lengkap *</label>
                   <input type="text" id="regName" placeholder="Contoh: Budi Santoso" required autocomplete="name" />
@@ -125,43 +127,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                     </button>
                   </div>
                 </div>
-                <button type="submit" class="pill pill-gold auth-submit" id="userRegisterBtn">
+                <button type="submit" class="pill pill-gold auth-submit" id="registerSubmitBtn">
                   <span>Buat Akun Klien</span>
                   <i class="ri-user-add-line"></i>
                 </button>
-                <p class="auth-switch-hint">
-                  Sudah punya akun?
-                  <button type="button" class="auth-inline-link" id="goToLogin">Masuk di sini</button>
-                </p>
               </form>
-            </div>
 
-            <!-- PANEL: ADMIN STUDIO -->
-            <div id="panelAdmin" role="tabpanel" aria-labelledby="tabAdmin" style="display: none;">
-              <div class="auth-admin-notice">
-                <i class="ri-lock-2-line"></i>
-                <span>Khusus pengelola resmi Cahaya Interior (<code>super_admin</code>, <code>admin</code>, atau <code>editor</code>).</span>
-              </div>
-
-              <form id="adminLoginForm" class="auth-form" novalidate>
-                <div class="auth-field">
-                  <label for="adminLoginEmail">Email Admin *</label>
-                  <input type="email" id="adminLoginEmail" placeholder="cahayainterior356@gmail.com" required autocomplete="email" />
-                </div>
-                <div class="auth-field">
-                  <label for="adminLoginPassword">Kata Sandi Admin *</label>
-                  <div class="auth-password-wrap">
-                    <input type="password" id="adminLoginPassword" placeholder="Masukkan kata sandi admin" required autocomplete="current-password" />
-                    <button type="button" class="auth-eye-btn" data-target="adminLoginPassword" aria-label="Tampilkan kata sandi">
-                      <i class="ri-eye-line"></i>
-                    </button>
-                  </div>
-                </div>
-                <button type="submit" class="pill pill-gold auth-submit" id="adminLoginBtn">
-                  <span>Masuk ke CMS Studio</span>
-                  <i class="ri-dashboard-3-line"></i>
-                </button>
-              </form>
+              <p class="auth-switch-hint">
+                Sudah punya akun?
+                <button type="button" class="auth-inline-link" id="showLoginBtn">Kembali ke Masuk</button>
+              </p>
             </div>
           </div>
         </div>
@@ -175,16 +150,10 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
   const ADMIN_ROLES = ['super_admin', 'admin', 'editor'];
 
-  const tabUser = document.getElementById('tabUser');
-  const tabAdmin = document.getElementById('tabAdmin');
-  const panelUser = document.getElementById('panelUser');
-  const panelAdmin = document.getElementById('panelAdmin');
-
-  const subTabLogin = document.getElementById('subTabLogin');
-  const subTabRegister = document.getElementById('subTabRegister');
-  const userLoginForm = document.getElementById('userLoginForm') as HTMLFormElement | null;
-  const userRegisterForm = document.getElementById('userRegisterForm') as HTMLFormElement | null;
-  const adminLoginForm = document.getElementById('adminLoginForm') as HTMLFormElement | null;
+  const viewLogin = document.getElementById('viewLogin');
+  const viewRegister = document.getElementById('viewRegister');
+  const cardTitle = document.getElementById('authCardTitle');
+  const cardSubtitle = document.getElementById('authCardSubtitle');
   const alertBox = document.getElementById('authAlert');
 
   function showAlert(msg: string, type: 'error' | 'success' | 'info' = 'error') {
@@ -200,34 +169,29 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     alertBox.textContent = '';
   }
 
-  function switchRoleTab(mode: 'user' | 'admin') {
-    clearAlert();
-    const isUser = mode === 'user';
-    tabUser?.classList.toggle('active', isUser);
-    tabAdmin?.classList.toggle('active', !isUser);
-    tabUser?.setAttribute('aria-selected', String(isUser));
-    tabAdmin?.setAttribute('aria-selected', String(!isUser));
-    if (panelUser) panelUser.style.display = isUser ? 'block' : 'none';
-    if (panelAdmin) panelAdmin.style.display = isUser ? 'none' : 'block';
-  }
-
-  function switchUserSubTab(mode: 'login' | 'register') {
+  function showView(mode: 'login' | 'register') {
     clearAlert();
     const isLogin = mode === 'login';
-    subTabLogin?.classList.toggle('active', isLogin);
-    subTabRegister?.classList.toggle('active', !isLogin);
-    if (userLoginForm) userLoginForm.style.display = isLogin ? 'flex' : 'none';
-    if (userRegisterForm) userRegisterForm.style.display = isLogin ? 'none' : 'flex';
+    if (viewLogin) viewLogin.style.display = isLogin ? 'block' : 'none';
+    if (viewRegister) viewRegister.style.display = isLogin ? 'none' : 'block';
+    if (cardTitle) cardTitle.textContent = isLogin ? 'Masuk ke Akun Anda' : 'Daftar Akun Klien';
+    if (cardSubtitle) {
+      cardSubtitle.textContent = isLogin
+        ? 'Admin & User masuk melalui form yang sama, atau gunakan Google untuk Klien.'
+        : 'Daftar cepat dengan Google, atau lengkapi formulir di bawah.';
+    }
   }
 
-  tabUser?.addEventListener('click', () => switchRoleTab('user'));
-  tabAdmin?.addEventListener('click', () => switchRoleTab('admin'));
-  subTabLogin?.addEventListener('click', () => switchUserSubTab('login'));
-  subTabRegister?.addEventListener('click', () => switchUserSubTab('register'));
-  document.getElementById('goToRegister')?.addEventListener('click', () => switchUserSubTab('register'));
-  document.getElementById('goToLogin')?.addEventListener('click', () => switchUserSubTab('login'));
+  document.getElementById('showRegisterBtn')?.addEventListener('click', () => showView('register'));
+  document.getElementById('showLoginBtn')?.addEventListener('click', () => showView('login'));
 
-  // Password visibility toggles
+  // Support ?tab=register or ?mode=register
+  const params = new URLSearchParams(window.location.search);
+  if (params.get('tab') === 'register' || params.get('mode') === 'register') {
+    showView('register');
+  }
+
+  // Password visibility toggle
   document.querySelectorAll('.auth-eye-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const targetId = btn.getAttribute('data-target');
@@ -240,17 +204,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     });
   });
 
-  // Read initial tab from URL (?tab=admin or ?tab=register)
-  const urlParams = new URLSearchParams(window.location.search);
-  const initialTab = urlParams.get('tab');
-  if (initialTab === 'admin') {
-    switchRoleTab('admin');
-  } else if (initialTab === 'register') {
-    switchRoleTab('user');
-    switchUserSubTab('register');
-  }
-
-  // Helper to get user role from profiles
   async function getUserRole(userId: string): Promise<string> {
     const { data } = await supabase
       .from('profiles')
@@ -260,30 +213,62 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     return String(data?.role || 'user');
   }
 
+  async function routeByRole(userId: string) {
+    const role = await getUserRole(userId);
+    window.location.href = ADMIN_ROLES.includes(role) ? '/admin' : '/akun';
+  }
+
   // Auto-redirect if already signed in
-  async function checkExistingSession() {
+  (async () => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (!session) return;
-    const role = await getUserRole(session.user.id);
-    if (ADMIN_ROLES.includes(role)) {
-      if (initialTab === 'admin') {
-        window.location.href = '/admin';
-      } else {
-        showAlert(`Anda sedang login sebagai Admin (${session.user.email}). Mengarahkan atau klik tab Admin Studio.`, 'info');
+    if (session) {
+      await routeByRole(session.user.id);
+    }
+  })();
+
+  // Google OAuth Handler (for User/Client login & quick signup)
+  async function handleGoogleSignIn(btn: HTMLButtonElement | null) {
+    clearAlert();
+    const originalHtml = btn?.innerHTML || '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> <span>Menghubungkan ke Google...</span>';
+    }
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/akun`,
+        },
+      });
+      if (error) throw error;
+    } catch (err: any) {
+      showAlert(
+        err?.message?.includes('provider')
+          ? 'Login Google belum diaktifkan di Supabase Dashboard (Authentication → Providers → Google). Anda tetap bisa masuk dengan Email.'
+          : (err?.message || 'Gagal menghubungkan ke Google.')
+      );
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = originalHtml;
       }
-    } else if (initialTab !== 'admin') {
-      window.location.href = '/akun';
     }
   }
-  checkExistingSession();
 
-  // User Login Submit
-  userLoginForm?.addEventListener('submit', async (e) => {
+  document.getElementById('googleLoginBtn')?.addEventListener('click', (e) => {
+    handleGoogleSignIn(e.currentTarget as HTMLButtonElement);
+  });
+  document.getElementById('googleRegisterBtn')?.addEventListener('click', (e) => {
+    handleGoogleSignIn(e.currentTarget as HTMLButtonElement);
+  });
+
+  // Unified Login Form Submit (Auto-detects Admin vs User)
+  document.getElementById('unifiedLoginForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearAlert();
-    const email = (document.getElementById('userLoginEmail') as HTMLInputElement).value.trim();
-    const password = (document.getElementById('userLoginPassword') as HTMLInputElement).value;
-    const btn = document.getElementById('userLoginBtn') as HTMLButtonElement | null;
+    const email = (document.getElementById('loginEmail') as HTMLInputElement).value.trim();
+    const password = (document.getElementById('loginPassword') as HTMLInputElement).value;
+    const btn = document.getElementById('loginSubmitBtn') as HTMLButtonElement | null;
 
     if (!email || !password) {
       showAlert('Email dan kata sandi wajib diisi.');
@@ -292,36 +277,37 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
     if (btn) {
       btn.disabled = true;
-      btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> <span>Memverifikasi...</span>';
+      btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> <span>Memverifikasi akun...</span>';
     }
 
     try {
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       if (data.session) {
-        const role = await getUserRole(data.session.user.id);
-        window.location.href = ADMIN_ROLES.includes(role) ? '/admin' : '/akun';
+        await routeByRole(data.session.user.id);
       }
     } catch (err: any) {
-      showAlert(err?.message === 'Invalid login credentials'
-        ? 'Email atau kata sandi salah. Silakan periksa kembali.'
-        : (err?.message || 'Gagal masuk. Silakan coba lagi.'));
+      showAlert(
+        err?.message === 'Invalid login credentials'
+          ? 'Email atau kata sandi salah. Silakan periksa kembali.'
+          : (err?.message || 'Gagal masuk. Silakan coba lagi.')
+      );
       if (btn) {
         btn.disabled = false;
-        btn.innerHTML = '<span>Masuk sebagai Klien</span> <i class="ri-arrow-right-line"></i>';
+        btn.innerHTML = '<span>Masuk</span> <i class="ri-arrow-right-line"></i>';
       }
     }
   });
 
-  // User Register Submit
-  userRegisterForm?.addEventListener('submit', async (e) => {
+  // User Email Registration Submit
+  document.getElementById('userRegisterForm')?.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearAlert();
     const fullName = (document.getElementById('regName') as HTMLInputElement).value.trim();
     const phone = (document.getElementById('regPhone') as HTMLInputElement).value.trim();
     const email = (document.getElementById('regEmail') as HTMLInputElement).value.trim();
     const password = (document.getElementById('regPassword') as HTMLInputElement).value;
-    const btn = document.getElementById('userRegisterBtn') as HTMLButtonElement | null;
+    const btn = document.getElementById('registerSubmitBtn') as HTMLButtonElement | null;
 
     const digits = phone.replace(/[^0-9]/g, '');
     if (fullName.length < 2) {
@@ -351,26 +337,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         email,
         password,
         options: {
-          data: {
-            full_name: fullName,
-            phone
-          }
-        }
+          data: { full_name: fullName, phone },
+        },
       });
-
       if (error) throw error;
-
       if (data.session) {
         window.location.href = '/akun';
       } else {
-        showAlert('Pendaftaran berhasil! Silakan cek kotak masuk email Anda untuk konfirmasi sebelum masuk.', 'success');
-        userRegisterForm.reset();
-        switchUserSubTab('login');
-        if (alertBox) {
-          alertBox.textContent = 'Pendaftaran berhasil! Jika konfirmasi email aktif, silakan verifikasi email Anda terlebih dahulu lalu masuk.';
-          alertBox.className = 'auth-alert auth-alert-success';
-          alertBox.style.display = 'block';
-        }
+        showView('login');
+        showAlert('Pendaftaran berhasil! Cek email Anda untuk verifikasi (jika aktif), lalu masuk.', 'success');
       }
     } catch (err: any) {
       showAlert(err?.message || 'Gagal mendaftarkan akun. Silakan coba lagi.');
@@ -381,58 +356,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
       }
     }
   });
-
-  // Admin Login Submit (with strict role check)
-  adminLoginForm?.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    clearAlert();
-    const email = (document.getElementById('adminLoginEmail') as HTMLInputElement).value.trim();
-    const password = (document.getElementById('adminLoginPassword') as HTMLInputElement).value;
-    const btn = document.getElementById('adminLoginBtn') as HTMLButtonElement | null;
-
-    if (!email || !password) {
-      showAlert('Email dan kata sandi admin wajib diisi.');
-      return;
-    }
-
-    if (btn) {
-      btn.disabled = true;
-      btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> <span>Memverifikasi hak akses...</span>';
-    }
-
-    try {
-      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-      if (error) throw error;
-
-      if (data.session) {
-        const role = await getUserRole(data.session.user.id);
-        if (!ADMIN_ROLES.includes(role)) {
-          await supabase.auth.signOut();
-          showAlert('Akses ditolak: akun ini terdaftar sebagai Klien/User, bukan Admin Studio. Silakan masuk melalui tab "User / Klien".');
-          if (btn) {
-            btn.disabled = false;
-            btn.innerHTML = '<span>Masuk ke CMS Studio</span> <i class="ri-dashboard-3-line"></i>';
-          }
-          return;
-        }
-        window.location.href = '/admin';
-      }
-    } catch (err: any) {
-      showAlert(err?.message === 'Invalid login credentials'
-        ? 'Email atau kata sandi admin salah.'
-        : (err?.message || 'Gagal masuk ke CMS Studio.'));
-      if (btn) {
-        btn.disabled = false;
-        btn.innerHTML = '<span>Masuk ke CMS Studio</span> <i class="ri-dashboard-3-line"></i>';
-      }
-    }
-  });
 </script>
 
 <style is:global>
   .auth-page-main {
     min-height: 100vh;
-    padding-top: 110px;
+    padding-top: 112px;
     padding-bottom: 80px;
     display: flex;
     align-items: center;
@@ -442,7 +371,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
   .auth-shell {
     display: grid;
-    grid-template-columns: 1fr 1.05fr;
+    grid-template-columns: 1fr 1fr;
     gap: 40px;
     align-items: stretch;
   }
@@ -464,7 +393,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .auth-feature-list {
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 18px;
   }
   .auth-feature-item {
     display: flex;
@@ -488,92 +417,104 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   }
   .auth-feature-item span {
     font-size: 0.88rem;
-    color: rgba(245, 243, 238, 0.72);
+    color: rgba(245, 243, 238, 0.74);
     line-height: 1.5;
+  }
+  .auth-feature-item code {
+    color: #e2c58f;
+    background: rgba(201, 169, 110, 0.14);
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 0.82rem;
   }
   .auth-card {
     background: #ffffff;
     border: 1px solid rgba(21, 21, 19, 0.12);
     border-radius: 20px;
-    padding: 36px 32px;
+    padding: 38px 34px;
     box-shadow: 0 20px 50px rgba(0, 0, 0, 0.06);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
   }
   html.dark .auth-card {
     background: #181815;
     border-color: rgba(201, 169, 110, 0.22);
     color: #f5f3ee;
   }
-  .auth-role-tabs {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    padding: 6px;
-    border-radius: 12px;
-    background: rgba(21, 21, 19, 0.06);
+  .auth-card-head {
     margin-bottom: 22px;
   }
-  html.dark .auth-role-tabs {
-    background: rgba(255, 255, 255, 0.06);
+  .auth-card-head h2 {
+    margin: 0 0 6px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.65rem;
+    color: #151513;
   }
-  .auth-role-tab {
-    border: none;
-    background: transparent;
-    padding: 12px 14px;
-    border-radius: 9px;
+  html.dark .auth-card-head h2 {
+    color: #fff;
+  }
+  .auth-card-head p {
+    margin: 0;
+    font-size: 0.9rem;
+    color: #6b675f;
+    line-height: 1.5;
+  }
+  html.dark .auth-card-head p {
+    color: rgba(245, 243, 238, 0.7);
+  }
+  .auth-google-btn {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 12px;
+    border: 1px solid rgba(21, 21, 19, 0.18);
+    background: #fff;
+    color: #1f1f1f;
     font-family: inherit;
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     font-weight: 600;
-    cursor: pointer;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    color: #5a5750;
-    transition: all 0.2s ease;
-  }
-  html.dark .auth-role-tab {
-    color: rgba(245, 243, 238, 0.68);
-  }
-  .auth-role-tab.active {
-    background: #151513;
-    color: #c9a96e;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
-  }
-  html.dark .auth-role-tab.active {
-    background: #c9a96e;
-    color: #151513;
-  }
-  .auth-subtabs {
-    display: flex;
-    gap: 18px;
-    border-bottom: 1px solid rgba(21, 21, 19, 0.1);
-    margin-bottom: 20px;
-  }
-  html.dark .auth-subtabs {
-    border-bottom-color: rgba(255, 255, 255, 0.1);
-  }
-  .auth-subtab {
-    border: none;
-    background: transparent;
-    padding: 10px 2px;
-    font-family: inherit;
-    font-size: 0.92rem;
-    font-weight: 600;
-    color: #706c63;
+    gap: 10px;
     cursor: pointer;
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   }
-  html.dark .auth-subtab {
-    color: rgba(245, 243, 238, 0.6);
+  .auth-google-btn:hover {
+    border-color: #b58b55;
+    background: #faf9f6;
+    transform: translateY(-1px);
   }
-  .auth-subtab.active {
-    color: #151513;
-    border-bottom-color: #b58b55;
-  }
-  html.dark .auth-subtab.active {
+  html.dark .auth-google-btn {
+    background: #242420;
+    border-color: rgba(255, 255, 255, 0.18);
     color: #fff;
-    border-bottom-color: #c9a96e;
+  }
+  html.dark .auth-google-btn:hover {
+    background: #2d2d27;
+    border-color: #c9a96e;
+  }
+  .auth-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 20px 0;
+    font-size: 0.8rem;
+    color: #7c786e;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .auth-divider::before,
+  .auth-divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: rgba(21, 21, 19, 0.12);
+  }
+  html.dark .auth-divider::before,
+  html.dark .auth-divider::after {
+    background: rgba(255, 255, 255, 0.12);
   }
   .auth-alert {
     padding: 12px 14px;
@@ -600,23 +541,6 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   html.dark .auth-alert-error { color: #f87171; }
   html.dark .auth-alert-success { color: #4ade80; }
   html.dark .auth-alert-info { color: #e2c58f; }
-  .auth-admin-notice {
-    display: flex;
-    gap: 10px;
-    align-items: center;
-    padding: 12px 14px;
-    border-radius: 10px;
-    background: rgba(181, 139, 85, 0.1);
-    border: 1px solid rgba(181, 139, 85, 0.28);
-    font-size: 0.84rem;
-    line-height: 1.5;
-    margin-bottom: 20px;
-  }
-  .auth-admin-notice i {
-    color: #b58b55;
-    font-size: 1.15rem;
-    flex-shrink: 0;
-  }
   .auth-form {
     display: flex;
     flex-direction: column;
@@ -675,13 +599,13 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   .auth-submit {
     width: 100%;
     justify-content: center;
-    margin-top: 6px;
+    margin-top: 4px;
   }
   .auth-switch-hint {
     text-align: center;
     font-size: 0.88rem;
     color: #6b675f;
-    margin: 4px 0 0;
+    margin: 16px 0 0;
   }
   html.dark .auth-switch-hint {
     color: rgba(245, 243, 238, 0.65);

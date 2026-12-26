@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import InnerHero from '../components/InnerHero.astro';
 import Lightbox from '../components/Lightbox.astro';
-import { getProjectCategories, getProjects } from '../lib/queries';
+import { getProjectCategories, getProjects, resolveProjectImage } from '../lib/queries';
 
 let categories: any[] = [];
 let projects: any[] = [];
@@ -32,28 +32,9 @@ const displayProjects = projects.length > 0 ? projects : [
   { slug: 'contemporary-living', title: 'Contemporary Living', category: { slug: 'rumah', name: 'Rumah' }, design_style: 'Kontemporer', cover_path: '/images/services/tv-backdrop.jpg' },
   { slug: 'quiet-bedroom', title: 'Quiet Minimal Bedroom', category: { slug: 'rumah', name: 'Rumah' }, design_style: 'Modern Minimalis', cover_path: '/images/services/bedroom-set.jpg' },
   { slug: 'natural-wood', title: 'Natural Wood Detail', category: { slug: 'furniture', name: 'Furniture' }, design_style: 'Warm Wood', cover_path: '/images/services/custom-furniture.jpg' },
-  { slug: 'natural-kitchen', title: 'Natural Kitchen', category: { slug: 'kitchen', name: 'Kitchen Set' }, design_style: 'Warm Wood', cover_path: '/images/services/partisi.jpg' },
-  { slug: 'commercial-lounge', title: 'Commercial Studio Lounge', category: { slug: 'komersial', name: 'Komersial' }, design_style: 'Kontemporer', cover_path: '/images/services/kanopi.jpg' }
+  { slug: 'natural-kitchen', title: 'Natural Kitchen', category: { slug: 'kitchen', name: 'Kitchen Set' }, design_style: 'Warm Wood', cover_path: 'https://images.unsplash.com/photo-1556912173-46c336c7fd55?auto=format&fit=crop&w=1400&q=85' },
+  { slug: 'commercial-lounge', title: 'Commercial Studio Lounge', category: { slug: 'komersial', name: 'Komersial' }, design_style: 'Kontemporer', cover_path: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=85' }
 ];
-
-const projectFallbackBySlug: Record<string, string> = {
-  'warm-kitchen': '/images/services/kitchen-set.jpg',
-  'contemporary-living': '/images/services/tv-backdrop.jpg',
-  'quiet-bedroom': '/images/services/bedroom-set.jpg',
-  'natural-wood': '/images/services/custom-furniture.jpg',
-  'natural-kitchen': '/images/services/partisi.jpg',
-  'soft-contemporary': '/images/services/tv-backdrop.jpg',
-  'commercial-lounge': '/images/services/kanopi.jpg'
-};
-
-const projectFallbackByCat: Record<string, string> = {
-  kitchen: '/images/services/kitchen-set.jpg',
-  bedroom: '/images/services/bedroom-set.jpg',
-  living: '/images/services/tv-backdrop.jpg',
-  rumah: '/images/services/bedroom-set.jpg',
-  furniture: '/images/services/custom-furniture.jpg',
-  komersial: '/images/services/kanopi.jpg'
-};
 
 const designStyles = Array.from(
   new Set(displayProjects.map((p) => p.design_style || 'Modern Minimalis'))
@@ -95,10 +76,7 @@ const designStyles = Array.from(
             const catSlug = p.category?.slug || 'kitchen';
             const catName = p.category?.name || 'Interior';
             const designStyle = p.design_style || 'Modern Minimalis';
-            const rawImg = p.cover_path || p.cover_image_url;
-const imgUrl = (rawImg && !rawImg.includes('unsplash.com'))
-  ? rawImg
-  : (projectFallbackBySlug[p.slug] || projectFallbackByCat[catSlug] || '/images/services/kitchen-set.jpg');
+            const imgUrl = resolveProjectImage(p);
 
             return (
               <article class={`portfolio-item ${isTall ? 'tall' : ''} reveal`} data-cat={catSlug} data-style={designStyle}>

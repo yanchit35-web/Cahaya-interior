@@ -204,3 +204,37 @@ export async function getEstimatorRates(): Promise<EstimatorRateItem[]> {
     return FALLBACK_ESTIMATOR_RATES;
   }
 }
+
+export function resolveProjectImage(p: any): string {
+  const rawImg = p?.cover_path || p?.cover_image_url;
+  if (rawImg && !rawImg.includes('unsplash.com')) {
+    return rawImg;
+  }
+
+  const slug = String(p?.slug || '').toLowerCase();
+  const title = String(p?.title || '').toLowerCase();
+  const catSlug = String(p?.category?.slug || '').toLowerCase();
+
+  if (slug === 'natural-kitchen' || title.includes('natural kitchen')) {
+    return 'https://images.unsplash.com/photo-1556912173-46c336c7fd55?auto=format&fit=crop&w=1400&q=85';
+  }
+  if (slug === 'soft-contemporary' || title.includes('soft contemporary')) {
+    return 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=85';
+  }
+  if (catSlug === 'bedroom' || slug.includes('bedroom') || title.includes('bedroom')) {
+    return '/images/services/bedroom-set.jpg';
+  }
+  if (catSlug === 'living' || slug.includes('living') || title.includes('living') || title.includes('tv')) {
+    return '/images/services/tv-backdrop.jpg';
+  }
+  if (catSlug === 'furniture' || slug.includes('wood') || slug.includes('furniture') || title.includes('wood') || title.includes('furniture')) {
+    return '/images/services/custom-furniture.jpg';
+  }
+  if (catSlug === 'komersial' || slug.includes('kanopi') || title.includes('kanopi')) {
+    return '/images/services/kanopi.jpg';
+  }
+  if (slug.includes('partisi') || title.includes('partisi')) {
+    return '/images/services/partisi.jpg';
+  }
+  return '/images/services/kitchen-set.jpg';
+}

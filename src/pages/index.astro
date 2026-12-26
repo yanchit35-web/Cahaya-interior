@@ -1,7 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CtaBand from '../components/CtaBand.astro';
-import { getSiteSettings, getServices, getProjects } from '../lib/queries';
+import { getSiteSettings, getServices, getProjects, resolveProjectImage } from '../lib/queries';
 
 // Fetch dynamic data from Supabase Cloud with fallback defaults
 let settings: Record<string, any> = {};
@@ -38,15 +38,6 @@ const displayProjects = featuredProjects.length > 0 ? featuredProjects : [
   { slug: 'quiet-bedroom', title: 'Quiet Minimal Bedroom', category: { slug: 'bedroom', name: 'Bedroom' }, cover_path: '/images/services/bedroom-set.jpg' },
   { slug: 'natural-wood', title: 'Natural Wood Detail', category: { slug: 'furniture', name: 'Furniture' }, cover_path: '/images/services/custom-furniture.jpg' }
 ];
-
-const indexProjectImgBySlug: Record<string, string> = {
-  'warm-kitchen': '/images/services/kitchen-set.jpg',
-  'contemporary-living': '/images/services/tv-backdrop.jpg',
-  'quiet-bedroom': '/images/services/bedroom-set.jpg',
-  'natural-wood': '/images/services/custom-furniture.jpg',
-  'natural-kitchen': '/images/services/partisi.jpg',
-  'soft-contemporary': '/images/services/tv-backdrop.jpg'
-};
 
 const yearsExp = settings.years_experience || 12;
 const projectsCount = settings.projects_completed || 150;
@@ -145,11 +136,8 @@ const exclusiveConcepts = settings.exclusive_concepts || 30;
           {displayProjects.map((p, index) => {
             const isTall = index === 0;
             const categoryName = p.category?.name || 'Interior';
-            const rawImg = p.cover_path || p.cover_image_url;
-const cardImg = (rawImg && !rawImg.includes('unsplash.com'))
-  ? rawImg
-  : (indexProjectImgBySlug[p.slug] || '/images/services/kitchen-set.jpg');
-return (
+            const cardImg = resolveProjectImage(p);
+            return (
               <a class={`project-card ${isTall ? 'project-tall' : ''} reveal`} href="/portofolio">
                 <img src={cardImg} alt={p.title} />
                 <div>

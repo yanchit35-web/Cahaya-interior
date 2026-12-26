@@ -2,16 +2,90 @@
 import AdminLayout from '../../layouts/AdminLayout.astro';
 ---
 <AdminLayout title="Transaksi & Pembayaran" active="transactions">
-  <div class="admin-panel">
-    <div class="admin-panel-header">
+  <!-- KPI RINGKASAN PEMBAYARAN -->
+  <div class="admin-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 22px;">
+    <div class="admin-kpi-card">
+      <div class="kpi-label">Total Nilai Proyek</div>
+      <div class="kpi-value" id="txKpiTotal" style="font-size: 20px; color: var(--gold-light);">Rp 0</div>
+      <div class="kpi-sub" id="txKpiProjCount">0 proyek klien</div>
+    </div>
+    <div class="admin-kpi-card">
+      <div class="kpi-label">Sudah Masuk (Lunas)</div>
+      <div class="kpi-value" id="txKpiPaid" style="font-size: 20px; color: #34d399;">Rp 0</div>
+      <div class="kpi-sub" id="txKpiLunasCount">0 proyek lunas</div>
+    </div>
+    <div class="admin-kpi-card">
+      <div class="kpi-label">Total Sisa Tagihan</div>
+      <div class="kpi-value" id="txKpiRemaining" style="font-size: 20px; color: #fbbf24;">Rp 0</div>
+      <div class="kpi-sub" id="txKpiNeedFollowup">0 perlu ditagih</div>
+    </div>
+    <div class="admin-kpi-card">
+      <div class="kpi-label">Status Pembayaran Klien</div>
+      <div class="kpi-value" id="txKpiUnpaidCount" style="font-size: 20px; color: #f87171;">0 Belum Bayar</div>
+      <div class="kpi-sub" id="txKpiDpCount">0 sudah DP · 0 tunggu verifikasi</div>
+    </div>
+  </div>
+
+  <!-- PANEL 1: REKAP TAGIHAN & SISA PEMBAYARAN PER PROYEK KLIEN -->
+  <div class="admin-panel" style="margin-bottom: 24px;">
+    <div class="admin-panel-header" style="flex-wrap: wrap; gap: 12px;">
       <div class="admin-panel-title">
-        <i class="ri-bank-card-line" style="color: var(--gold-primary);"></i>
-        <span>Tagihan DP/Termin &amp; Verifikasi Pembayaran Klien</span>
+        <i class="ri-user-received-2-line" style="color: var(--gold-primary);"></i>
+        <span>Monitoring Siapa yang Belum Bayar, Sudah DP &amp; Sisa Tagihan</span>
       </div>
       <button class="btn-admin btn-admin-primary" id="openNewBillBtn">
         <i class="ri-bill-line"></i>
-        <span>Kirim Tagihan DP / Termin</span>
+        <span>Kirim Tagihan Manual</span>
       </button>
+    </div>
+
+    <div style="padding: 14px 22px 0; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between;">
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="projPayFilterBar">
+        <button type="button" class="btn-admin btn-admin-primary proj-pay-filter active" data-filter="all" style="font-size: 12px; padding: 6px 12px;">Semua</button>
+        <button type="button" class="btn-admin btn-admin-secondary proj-pay-filter" data-filter="belum_bayar" style="font-size: 12px; padding: 6px 12px;">Belum Bayar (Perlu DP)</button>
+        <button type="button" class="btn-admin btn-admin-secondary proj-pay-filter" data-filter="sudah_dp" style="font-size: 12px; padding: 6px 12px;">Sudah DP (Ada Sisa)</button>
+        <button type="button" class="btn-admin btn-admin-secondary proj-pay-filter" data-filter="menunggu_verifikasi" style="font-size: 12px; padding: 6px 12px;">Menunggu Verifikasi</button>
+        <button type="button" class="btn-admin btn-admin-secondary proj-pay-filter" data-filter="lunas" style="font-size: 12px; padding: 6px 12px;">Lunas</button>
+      </div>
+      <input type="text" id="projPaySearch" class="admin-input" placeholder="Cari nama klien / proyek..." style="width: 240px; padding: 6px 12px; font-size: 12.5px;" />
+    </div>
+
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Klien &amp; Proyek</th>
+            <th>Harga Proyek (+ Ongkir)</th>
+            <th>Sudah Dibayar</th>
+            <th>Sisa Tagihan</th>
+            <th>Status Pembayaran</th>
+            <th>Aksi Penagihan Cepat</th>
+          </tr>
+        </thead>
+        <tbody id="projectBillingTbody">
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 36px; color: var(--text-muted);">
+              Memuat rekap tagihan proyek...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- PANEL 2: RIWAYAT & VERIFIKASI TRANSAKSI MASUK -->
+  <div class="admin-panel">
+    <div class="admin-panel-header" style="flex-wrap: wrap; gap: 12px;">
+      <div class="admin-panel-title">
+        <i class="ri-bank-card-line" style="color: var(--gold-primary);"></i>
+        <span>Riwayat Tagihan &amp; Verifikasi Bukti Transfer Klien</span>
+      </div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="txStatusFilterBar">
+        <button type="button" class="btn-admin btn-admin-primary tx-filter-btn active" data-filter="all" style="font-size: 12px; padding: 6px 12px;">Semua</button>
+        <button type="button" class="btn-admin btn-admin-secondary tx-filter-btn" data-filter="menunggu_verifikasi" style="font-size: 12px; padding: 6px 12px;">Perlu Verifikasi</button>
+        <button type="button" class="btn-admin btn-admin-secondary tx-filter-btn" data-filter="menunggu_pembayaran" style="font-size: 12px; padding: 6px 12px;">Belum Dibayar Klien</button>
+        <button type="button" class="btn-admin btn-admin-secondary tx-filter-btn" data-filter="lunas" style="font-size: 12px; padding: 6px 12px;">Lunas</button>
+      </div>
     </div>
 
     <div class="admin-table-container">
@@ -105,6 +179,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   let profilesList: any[] = [];
   let projectsList: any[] = [];
   let txList: any[] = [];
+  let activeProjFilter = 'all';
+  let activeTxFilter = 'all';
 
   const fmtRp = (v: number) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v);
@@ -115,7 +191,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   async function loadAll() {
     const [profRes, projRes, txRes] = await Promise.all([
-      (supabase as any).from('profiles').select('id, full_name, role'),
+      (supabase as any).from('profiles').select('id, full_name, phone, role'),
       (supabase as any).from('client_projects').select('*').order('created_at', { ascending: false }),
       (supabase as any).from('client_transactions').select('*').order('tanggal_bayar', { ascending: false }),
     ]);
@@ -124,19 +200,153 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     projectsList = projRes.data || [];
     txList = txRes.data || [];
 
+    renderProjectBilling();
     renderTransactions();
+  }
+
+  function getProjectFinance(p: any) {
+    const totalDue = Number(p.harga_akhir || 0) + Number(p.ongkos_kirim || 0);
+    const pTxs = txList.filter((t) => t.project_id === p.id);
+    const paid = pTxs
+      .filter((t) => t.status_pembayaran === 'lunas')
+      .reduce((s, t) => s + Number(t.jumlah || 0), 0);
+    const hasPendingVerify = pTxs.some((t) => t.status_pembayaran === 'menunggu_verifikasi');
+    const hasPendingBill = pTxs.some((t) => t.status_pembayaran === 'menunggu_pembayaran');
+    const rem = Math.max(0, totalDue - paid);
+
+    let payState = 'belum_bayar';
+    if (totalDue > 0 && paid >= totalDue) payState = 'lunas';
+    else if (hasPendingVerify) payState = 'menunggu_verifikasi';
+    else if (paid > 0 && rem > 0) payState = 'sudah_dp';
+
+    return { totalDue, paid, rem, payState, hasPendingVerify, hasPendingBill };
+  }
+
+  function renderProjectBilling() {
+    let sumTotal = 0;
+    let sumPaid = 0;
+    let sumRem = 0;
+    let unpaidCount = 0;
+    let dpCount = 0;
+    let verifyCount = 0;
+    let lunasCount = 0;
+
+    const enriched = projectsList.map((p) => {
+      const fin = getProjectFinance(p);
+      sumTotal += fin.totalDue;
+      sumPaid += fin.paid;
+      sumRem += fin.rem;
+      if (fin.payState === 'lunas') lunasCount++;
+      else if (fin.payState === 'menunggu_verifikasi') verifyCount++;
+      else if (fin.payState === 'sudah_dp') dpCount++;
+      else unpaidCount++;
+      return { p, ...fin };
+    });
+
+    const setT = (id: string, val: string) => {
+      const el = document.getElementById(id);
+      if (el) el.textContent = val;
+    };
+    setT('txKpiTotal', fmtRp(sumTotal));
+    setT('txKpiProjCount', `${projectsList.length} proyek klien`);
+    setT('txKpiPaid', fmtRp(sumPaid));
+    setT('txKpiLunasCount', `${lunasCount} proyek lunas`);
+    setT('txKpiRemaining', fmtRp(sumRem));
+    setT('txKpiNeedFollowup', `${unpaidCount + dpCount} perlu ditagih`);
+    setT('txKpiUnpaidCount', `${unpaidCount} Belum Bayar`);
+    setT('txKpiDpCount', `${dpCount} sudah DP · ${verifyCount} tunggu verifikasi`);
+
+    const search = ((document.getElementById('projPaySearch') as HTMLInputElement)?.value || '').toLowerCase();
+    const filtered = enriched.filter((item) => {
+      const owner = profilesList.find((u) => u.id === item.p.user_id);
+      const matchFilter = activeProjFilter === 'all' || item.payState === activeProjFilter;
+      const matchSearch =
+        !search ||
+        (item.p.judul_proyek || '').toLowerCase().includes(search) ||
+        (owner?.full_name || '').toLowerCase().includes(search);
+      return matchFilter && matchSearch;
+    });
+
+    const tbody = document.getElementById('projectBillingTbody');
+    if (!tbody) return;
+
+    if (!filtered.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:34px;color:var(--text-muted);">Tidak ada proyek pada kategori pembayaran ini.</td></tr>`;
+      return;
+    }
+
+    const STATE_BADGE: Record<string, { label: string; cls: string }> = {
+      belum_bayar: { label: 'Belum Bayar (Perlu DP)', cls: 'badge-batal' },
+      sudah_dp: { label: 'Sudah DP · Ada Sisa', cls: 'badge-dihubungi' },
+      menunggu_verifikasi: { label: 'Menunggu Verifikasi', cls: 'badge-baru' },
+      lunas: { label: 'Lunas', cls: 'badge-deal' },
+    };
+
+    tbody.innerHTML = filtered
+      .map(({ p, totalDue, paid, rem, payState, hasPendingBill }) => {
+        const owner = profilesList.find((u) => u.id === p.user_id);
+        const st = STATE_BADGE[payState] || STATE_BADGE.belum_bayar;
+        const dp30 = totalDue > 0 ? Math.round(totalDue * 0.3) : 0;
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:600;">${owner?.full_name || 'Klien'}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${p.judul_proyek}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;">${totalDue ? fmtRp(totalDue) : 'Belum ditetapkan'}</div>
+              ${Number(p.ongkos_kirim || 0) > 0 ? `<div style="font-size:11px;color:var(--text-muted);">Termasuk ongkir ${fmtRp(Number(p.ongkos_kirim))}</div>` : ''}
+            </td>
+            <td style="color:#34d399;font-weight:600;">${fmtRp(paid)}</td>
+            <td style="color:${rem > 0 ? '#fbbf24' : '#34d399'};font-weight:600;">${fmtRp(rem)}</td>
+            <td>
+              <span class="badge-admin ${st.cls}">${st.label}</span>
+              ${hasPendingBill ? `<div style="font-size:11px;color:var(--gold-light);margin-top:4px;">Tagihan terkirim ke klien</div>` : ''}
+            </td>
+            <td>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${
+                  paid === 0 && rem > 0
+                    ? `<button type="button" class="btn-admin btn-admin-primary btn-sm quick-bill-btn" data-id="${p.id}" data-termin="DP 30%" data-amount="${dp30}" style="font-size:11.5px;padding:5px 10px;">
+                        <i class="ri-send-plane-line"></i> Tagih DP 30%
+                      </button>`
+                    : ''
+                }
+                ${
+                  rem > 0
+                    ? `<button type="button" class="btn-admin btn-admin-secondary btn-sm quick-bill-btn" data-id="${p.id}" data-termin="${paid > 0 ? 'Pelunasan Sisa' : 'Pembayaran Penuh'}" data-amount="${rem}" style="font-size:11.5px;padding:5px 10px;">
+                        <i class="ri-bill-line"></i> Tagih Sisa (${fmtRp(rem)})
+                      </button>`
+                    : `<span style="font-size:12px;color:#34d399;"><i class="ri-check-double-line"></i> Selesai</span>`
+                }
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    tbody.querySelectorAll('.quick-bill-btn').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const el = btn as HTMLElement;
+        openBillModal(el.dataset.id || '', el.dataset.termin || '', Number(el.dataset.amount || 0));
+      })
+    );
   }
 
   function renderTransactions() {
     const tbody = document.getElementById('allTxTbody');
     if (!tbody) return;
 
-    if (!txList.length) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">Belum ada tagihan atau transaksi pembayaran klien.</td></tr>`;
+    const filteredTx = txList.filter((t) => activeTxFilter === 'all' || t.status_pembayaran === activeTxFilter);
+
+    if (!filteredTx.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">Tidak ada transaksi pada filter ini.</td></tr>`;
       return;
     }
 
-    tbody.innerHTML = txList
+    tbody.innerHTML = filteredTx
       .map((t) => {
         const proj = projectsList.find((p) => p.id === t.project_id);
         const owner = profilesList.find((u) => u.id === t.user_id);
@@ -214,15 +424,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const proj = projectsList.find((p) => p.id === projId);
     const bar = document.getElementById('txSummaryBar');
     if (!proj || !bar) return;
-    const paid = txList
-      .filter((t) => t.project_id === proj.id && t.status_pembayaran === 'lunas')
-      .reduce((s, t) => s + Number(t.jumlah || 0), 0);
-    const price = Number(proj.harga_akhir || 0);
-    const rem = Math.max(0, price - paid);
-    bar.innerHTML = `Harga Akhir: <strong>${fmtRp(price)}</strong> · Terbayar: <strong style="color:#34d399;">${fmtRp(paid)}</strong> · Sisa: <strong style="color:#fbbf24;">${fmtRp(rem)}</strong>`;
+    const { totalDue, paid, rem } = getProjectFinance(proj);
+    bar.innerHTML = `Harga (+ Ongkir): <strong>${fmtRp(totalDue)}</strong> · Terbayar: <strong style="color:#34d399;">${fmtRp(paid)}</strong> · Sisa: <strong style="color:#fbbf24;">${fmtRp(rem)}</strong>`;
   }
 
-  document.getElementById('openNewBillBtn')?.addEventListener('click', () => {
+  function openBillModal(preselectId?: string, preTermin?: string, preAmount?: number) {
     if (!projectsList.length) {
       toast('Buat proyek klien terlebih dahulu di menu Proyek & Desain Klien.', 'error');
       return;
@@ -234,14 +440,48 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           return `<option value="${p.id}">${p.judul_proyek} (${owner?.full_name || 'Klien'})</option>`;
         })
         .join('');
+      if (preselectId) projSelect.value = preselectId;
       updateSummaryBar(projSelect.value);
     }
+    const terminInput = document.getElementById('txTermin') as HTMLInputElement | null;
+    const amountInput = document.getElementById('txAmount') as HTMLInputElement | null;
+    if (terminInput) terminInput.value = preTermin || '';
+    if (amountInput) amountInput.value = preAmount && preAmount > 0 ? String(preAmount) : '';
     txModal?.classList.add('open');
-  });
+  }
 
+  document.getElementById('openNewBillBtn')?.addEventListener('click', () => openBillModal());
   projSelect?.addEventListener('change', (e) => updateSummaryBar((e.target as HTMLSelectElement).value));
   document.getElementById('closeTxModal')?.addEventListener('click', () => txModal?.classList.remove('open'));
   document.getElementById('cancelTxModal')?.addEventListener('click', () => txModal?.classList.remove('open'));
+
+  document.querySelectorAll('.proj-pay-filter').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.proj-pay-filter').forEach((b) => {
+        b.classList.remove('btn-admin-primary', 'active');
+        b.classList.add('btn-admin-secondary');
+      });
+      btn.classList.remove('btn-admin-secondary');
+      btn.classList.add('btn-admin-primary', 'active');
+      activeProjFilter = (btn as HTMLElement).dataset.filter || 'all';
+      renderProjectBilling();
+    })
+  );
+
+  document.getElementById('projPaySearch')?.addEventListener('input', () => renderProjectBilling());
+
+  document.querySelectorAll('.tx-filter-btn').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tx-filter-btn').forEach((b) => {
+        b.classList.remove('btn-admin-primary', 'active');
+        b.classList.add('btn-admin-secondary');
+      });
+      btn.classList.remove('btn-admin-secondary');
+      btn.classList.add('btn-admin-primary', 'active');
+      activeTxFilter = (btn as HTMLElement).dataset.filter || 'all';
+      renderTransactions();
+    })
+  );
 
   txForm?.addEventListener('submit', async (e) => {
     e.preventDefault();

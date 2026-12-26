@@ -225,6 +225,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   let profilesList: any[] = [];
   let projectsList: any[] = [];
+  let leadsList: any[] = [];
 
   const fmtRp = (v: number) =>
     new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v);
@@ -246,13 +247,15 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   }
 
   async function loadAll() {
-    const [profRes, projRes] = await Promise.all([
+    const [profRes, projRes, leadRes] = await Promise.all([
       (supabase as any).from('profiles').select('id, full_name, phone, role').order('created_at', { ascending: false }),
       (supabase as any).from('client_projects').select('*').order('created_at', { ascending: false }),
+      supabase.from('leads').select('id, user_id, name, phone, service_raw, location, ongkos_kirim, created_at').order('created_at', { ascending: false }),
     ]);
 
     profilesList = profRes.data || [];
     projectsList = projRes.data || [];
+    leadsList = leadRes.data || [];
 
     const userSelect = document.getElementById('cpUserId') as HTMLSelectElement | null;
     if (userSelect) {
@@ -374,6 +377,26 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   const cpModal = document.getElementById('clientProjModal');
   const cpForm = document.getElementById('cpForm') as HTMLFormElement | null;
 
+  function prefillAddressFromLead(userId: string) {
+    const prof = profilesList.find((u) => u.id === userId);
+    const lead = leadsList.find((l) => l.user_id === userId) || leadsList.find((l) => prof?.phone && l.phone === prof.phone);
+    if (!lead && !prof) return;
+    const addrName = document.getElementById('cpAddrName') as HTMLInputElement | null;
+    const addrPhone = document.getElementById('cpAddrPhone') as HTMLInputElement | null;
+    const addrText = document.getElementById('cpAddrText') as HTMLTextAreaElement | null;
+    const addrStatus = document.getElementById('cpAddrStatus') as HTMLSelectElement | null;
+    const locEl = document.getElementById('cpLocation') as HTMLInputElement | null;
+    const ongkirEl = document.getElementById('cpOngkir') as HTMLInputElement | null;
+    const svcEl = document.getElementById('cpService') as HTMLInputElement | null;
+    if (addrName && !addrName.value) addrName.value = lead?.name || prof?.full_name || '';
+    if (addrPhone && !addrPhone.value) addrPhone.value = lead?.phone || prof?.phone || '';
+    if (addrText && !addrText.value && lead?.location) addrText.value = lead.location;
+    if (locEl && !locEl.value && lead?.location) locEl.value = lead.location;
+    if (addrStatus && lead?.location) addrStatus.value = 'terverifikasi';
+    if (ongkirEl && (!ongkirEl.value || ongkirEl.value === '0') && lead?.ongkos_kirim) ongkirEl.value = String(lead.ongkos_kirim);
+    if (svcEl && !svcEl.value && lead?.service_raw) svcEl.value = lead.service_raw;
+  }
+
   function openCpModal(proj?: any) {
     cpForm?.reset();
     (document.getElementById('cpId') as HTMLInputElement).value = proj?.id || '';
@@ -404,9 +427,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       (document.getElementById('cpAddrMaps') as HTMLInputElement).value = proj.alamat_maps_url || '';
       (document.getElementById('cpOngkir') as HTMLInputElement).value = String(Number(proj.ongkos_kirim || 0));
       (document.getElementById('cpAddrNote') as HTMLInputElement).value = proj.alamat_catatan_admin || '';
+    } else {
+      const selUser = (document.getElementById('cpUserId') as HTMLSelectElement)?.value;
+      if (selUser) prefillAddressFromLead(selUser);
     }
     cpModal?.classList.add('open');
   }
+
+  document.getElementById('cpUserId')?.addEventListener('change', (e) => {
+    if (!(document.getElementById('cpId') as HTMLInputElement).value) {
+      prefillAddressFromLead((e.target as HTMLSelectElement).value);
+    }
+  });
 
   document.getElementById('openAddClientProjModal')?.addEventListener('click', () => openCpModal());
   document.getElementById('closeCpModal')?.addEventListener('click', () => cpModal?.classList.remove('open'));

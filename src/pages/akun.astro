@@ -961,42 +961,63 @@ if (!cleanWa) cleanWa = '6283895811375';
                 </div>
 
                 <div class="client-subcard" style="margin-top:16px;">
-                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
-                    <strong style="font-size:14px;"><i class="ri-map-pin-2-line" style="color:var(--gold-primary);"></i> Alamat Kirim &amp; Pemasangan Proyek</strong>
-                    ${(() => {
-                      const aSt = p.alamat_status || 'belum_diisi';
-                      if (aSt === 'terverifikasi') return '<span class="badge-admin badge-deal">Alamat Terverifikasi Admin</span>';
-                      if (aSt === 'perlu_perbaikan') return '<span class="badge-admin badge-batal">Perlu Perbaikan Alamat</span>';
-                      if (aSt === 'menunggu_verifikasi') return '<span class="badge-admin badge-dihubungi">Menunggu Verifikasi Admin</span>';
-                      return '<span class="badge-admin badge-baru">Belum Diisi</span>';
-                    })()}
-                  </div>
-                  ${p.alamat_catatan_admin ? `<div style="font-size:12.5px;color:#fbbf24;margin-bottom:10px;padding:8px 12px;border-radius:8px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);"><i class="ri-information-line"></i> Catatan Admin: ${p.alamat_catatan_admin}</div>` : ''}
-                  <form class="client-address-form" data-id="${p.id}" style="display:grid;gap:10px;">
-                    <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;">
-                      <div>
-                        <label style="display:block;font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">Nama Penerima *</label>
-                        <input type="text" name="alamat_penerima" class="admin-input" value="${p.alamat_penerima || ''}" placeholder="Nama penerima di lokasi" required />
+                  ${(() => {
+                    const fallbackLead = allMyLeads.find((l) => l.location) || allMyLeads[0];
+                    const addrName = p.alamat_penerima || fallbackLead?.name || '';
+                    const addrPhone = p.alamat_telepon || fallbackLead?.phone || '';
+                    const addrText = p.alamat_kirim || fallbackLead?.location || p.lokasi || '';
+                    const aSt = p.alamat_status || (addrText ? 'terverifikasi' : 'belum_diisi');
+                    const badgeHtml =
+                      aSt === 'terverifikasi'
+                        ? '<span class="badge-admin badge-deal">Tercatat dari Konsultasi</span>'
+                        : aSt === 'perlu_perbaikan'
+                          ? '<span class="badge-admin badge-batal">Perlu Perbaikan Alamat</span>'
+                          : aSt === 'menunggu_verifikasi'
+                            ? '<span class="badge-admin badge-dihubungi">Menunggu Verifikasi Admin</span>'
+                            : '<span class="badge-admin badge-baru">Belum Diisi</span>';
+                    return `
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
+                        <strong style="font-size:14px;"><i class="ri-map-pin-2-line" style="color:var(--gold-primary);"></i> Alamat Lengkap Proyek</strong>
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                          ${badgeHtml}
+                          <button type="button" class="btn-admin btn-admin-secondary btn-sm toggle-addr-edit-btn" data-id="${p.id}" style="font-size:11.5px;padding:4px 10px;">
+                            <i class="ri-edit-line"></i> Ubah Alamat
+                          </button>
+                        </div>
                       </div>
-                      <div>
-                        <label style="display:block;font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">No. HP / WhatsApp Penerima *</label>
-                        <input type="text" name="alamat_telepon" class="admin-input" value="${p.alamat_telepon || ''}" placeholder="08xxxxxxxxxx" required />
+                      ${p.alamat_catatan_admin ? `<div style="font-size:12.5px;color:#fbbf24;margin-bottom:8px;padding:8px 12px;border-radius:8px;background:rgba(251,191,36,0.08);border:1px solid rgba(251,191,36,0.25);"><i class="ri-information-line"></i> Catatan Admin: ${p.alamat_catatan_admin}</div>` : ''}
+                      <div style="font-size:13px;line-height:1.6;color:var(--text-main);">
+                        <div><strong>${addrName || 'Klien'}</strong> ${addrPhone ? '· ' + addrPhone : ''}</div>
+                        <div style="color:var(--text-muted);">${addrText || 'Belum ada alamat lengkap.'}</div>
+                        ${p.alamat_maps_url ? `<a href="${p.alamat_maps_url}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--gold-light);">Buka Google Maps <i class="ri-external-link-line"></i></a>` : ''}
                       </div>
-                      <div>
-                        <label style="display:block;font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">Link Google Maps (Opsional)</label>
-                        <input type="url" name="alamat_maps_url" class="admin-input" value="${p.alamat_maps_url || ''}" placeholder="https://maps.app.goo.gl/..." />
-                      </div>
-                    </div>
-                    <div>
-                      <label style="display:block;font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">Alamat Lengkap Pengiriman &amp; Pemasangan *</label>
-                      <textarea name="alamat_kirim" class="admin-textarea" rows="2" placeholder="Nama jalan, nomor rumah, RT/RW, kelurahan, kecamatan, kota/kabupaten, kode pos, serta patokan lokasi..." required>${p.alamat_kirim || ''}</textarea>
-                    </div>
-                    <div style="display:flex;justify-content:flex-end;gap:10px;align-items:center;">
-                      <button type="submit" class="btn-admin btn-admin-primary btn-sm">
-                        <i class="ri-send-plane-line"></i> ${p.alamat_kirim ? 'Perbarui Alamat Kirim' : 'Kirim Alamat ke Admin'}
-                      </button>
-                    </div>
-                  </form>
+                      <form class="client-address-form" data-id="${p.id}" style="display:none;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--admin-border);">
+                        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;">
+                          <div>
+                            <label style="display:block;font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">Nama Penerima *</label>
+                            <input type="text" name="alamat_penerima" class="admin-input" value="${addrName}" placeholder="Nama penerima di lokasi" required />
+                          </div>
+                          <div>
+                            <label style="display:block;font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">No. HP / WhatsApp Penerima *</label>
+                            <input type="text" name="alamat_telepon" class="admin-input" value="${addrPhone}" placeholder="08xxxxxxxxxx" required />
+                          </div>
+                          <div>
+                            <label style="display:block;font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">Link Google Maps (Opsional)</label>
+                            <input type="url" name="alamat_maps_url" class="admin-input" value="${p.alamat_maps_url || ''}" placeholder="https://maps.app.goo.gl/..." />
+                          </div>
+                        </div>
+                        <div>
+                          <label style="display:block;font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">Alamat Lengkap *</label>
+                          <textarea name="alamat_kirim" class="admin-textarea" rows="2" spellcheck="false" data-gramm="false" data-quillbot-disable="true" required>${addrText}</textarea>
+                        </div>
+                        <div style="display:flex;justify-content:flex-end;gap:10px;align-items:center;">
+                          <button type="submit" class="btn-admin btn-admin-primary btn-sm">
+                            <i class="ri-save-line"></i> Simpan Perubahan Alamat
+                          </button>
+                        </div>
+                      </form>
+                    `;
+                  })()}
                 </div>
               </div>
             </div>
@@ -1099,6 +1120,15 @@ if (!cleanWa) cleanWa = '6283895811375';
             el.disabled = false;
             el.innerHTML = origHtml;
           }
+        })
+      );
+
+      // Toggle address edit form
+      container.querySelectorAll('.toggle-addr-edit-btn').forEach((btn) =>
+        btn.addEventListener('click', () => {
+          const id = (btn as HTMLElement).dataset.id;
+          const form = container.querySelector(`.client-address-form[data-id="${id}"]`) as HTMLFormElement | null;
+          if (form) form.style.display = form.style.display === 'none' ? 'grid' : 'none';
         })
       );
 

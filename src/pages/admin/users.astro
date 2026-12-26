@@ -201,10 +201,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   document.getElementById('deleteSelectedUsersBtn')?.addEventListener('click', async () => {
     const ids = Array.from(document.querySelectorAll('.user-row-cb:checked')).map((cb) => (cb as HTMLElement).dataset.id || '').filter(Boolean);
     if (!ids.length || !confirm(`Yakin ingin menghapus ${ids.length} akun klien terpilih?`)) return;
+    let failed = 0;
+    let lastErr = '';
     for (const id of ids) {
-      await (supabase as any).rpc('admin_delete_client_account', { target_user_id: id });
+      const { error } = await (supabase as any).rpc('admin_delete_client_account', { target_user_id: id });
+      if (error) { failed++; lastErr = error.message; }
     }
-    toast(`${ids.length} akun klien berhasil dihapus.`);
+    if (failed > 0) toast(`Sebagian gagal dihapus (${failed}): ${lastErr}`, 'error');
+    else toast(`${ids.length} akun klien berhasil dihapus permanen.`);
     await loadUsers();
   });
 
@@ -215,10 +219,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       return;
     }
     if (!confirm(`PERINGATAN: Hapus SEMUA (${clientUsers.length}) akun klien secara permanen? Akun Admin tidak akan terhapus.`)) return;
+    let failed = 0;
+    let lastErr = '';
     for (const u of clientUsers) {
-      await (supabase as any).rpc('admin_delete_client_account', { target_user_id: u.id });
+      const { error } = await (supabase as any).rpc('admin_delete_client_account', { target_user_id: u.id });
+      if (error) { failed++; lastErr = error.message; }
     }
-    toast(`Semua (${clientUsers.length}) akun klien berhasil dihapus.`);
+    if (failed > 0) toast(`Sebagian gagal dihapus (${failed}): ${lastErr}`, 'error');
+    else toast(`Semua (${clientUsers.length}) akun klien berhasil dihapus permanen.`);
     await loadUsers();
   });
 

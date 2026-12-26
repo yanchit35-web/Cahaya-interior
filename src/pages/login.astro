@@ -229,12 +229,16 @@ import BaseLayout from '../layouts/BaseLayout.astro';
   });
 
   async function routeByRole(userId: string) {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('profiles')
       .select('role')
       .eq('id', userId)
       .single();
-    const role = String(data?.role || 'user');
+    if (error || !data) {
+      await forceClearLocalAuth();
+      throw new Error('Akun tidak ditemukan atau telah dihapus oleh Admin. Silakan daftar akun baru.');
+    }
+    const role = String(data.role || 'user');
     window.location.href = ADMIN_ROLES.includes(role) ? '/admin' : '/akun';
   }
 

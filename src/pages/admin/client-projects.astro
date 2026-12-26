@@ -3,7 +3,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 ---
 <AdminLayout title="Proyek & Transaksi Klien" active="client-projects">
   <!-- View Switcher Tabs -->
-  <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
+  <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;" id="cpTopTabs">
     <button type="button" class="btn-admin btn-admin-primary cp-view-tab" id="tabBtnProjects" data-view="proyek">
       <i class="ri-building-4-line"></i>
       <span>Proyek &amp; Desain Klien</span>
@@ -14,7 +14,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     </button>
   </div>
 
-  <!-- VIEW 1: PROYEK & DESAIN KLIEN -->
+  <!-- VIEW 1: PROYEK & DESAIN KLIEN (Terpisah dari Transaksi) -->
   <div class="admin-panel" id="viewProjectsPanel">
     <div class="admin-panel-header">
       <div class="admin-panel-title">
@@ -33,15 +33,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <tr>
             <th>Klien &amp; Proyek</th>
             <th>Tahap &amp; Progres</th>
-            <th>Harga Akhir &amp; Status</th>
-            <th>Terbayar / Sisa</th>
-            <th>Model Desain</th>
+            <th>Keputusan Harga Akhir</th>
+            <th>Model Desain 3D</th>
             <th>Aksi</th>
           </tr>
         </thead>
         <tbody id="clientProjectsTbody">
           <tr>
-            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+            <td colspan="5" style="text-align: center; padding: 40px; color: var(--text-muted);">
               Memuat data proyek klien...
             </td>
           </tr>
@@ -50,13 +49,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     </div>
   </div>
 
-  <!-- VIEW 2: SEMUA TRANSAKSI & VERIFIKASI PEMBAYARAN -->
+  <!-- VIEW 2: TRANSAKSI & TAGIHAN DP/TERMIN -->
   <div class="admin-panel" id="viewTransactionsPanel" style="display: none;">
     <div class="admin-panel-header">
       <div class="admin-panel-title">
         <i class="ri-bank-card-line" style="color: var(--gold-primary);"></i>
-        <span>Daftar Seluruh Transaksi &amp; Verifikasi Pembayaran Klien</span>
+        <span>Tagihan DP/Termin &amp; Verifikasi Pembayaran Klien</span>
       </div>
+      <button class="btn-admin btn-admin-primary" id="openNewBillBtn">
+        <i class="ri-bill-line"></i>
+        <span>Kirim Tagihan DP / Termin</span>
+      </button>
     </div>
     <div class="admin-table-container">
       <table class="admin-table">
@@ -64,7 +67,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <tr>
             <th>Kode &amp; Tanggal</th>
             <th>Klien &amp; Proyek</th>
-            <th>Termin &amp; Metode</th>
+            <th>Termin &amp; No. Rekening</th>
             <th>Nominal</th>
             <th>Bukti</th>
             <th>Status &amp; Aksi</th>
@@ -193,29 +196,35 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     </div>
   </div>
 
-  <!-- MODAL CATAT TRANSAKSI PEMBAYARAN -->
+  <!-- MODAL KIRIM TAGIHAN DP / TERMIN & VERIFIKASI -->
   <div class="admin-modal-backdrop" id="txModal">
-    <div class="admin-modal" style="max-width: 580px;">
+    <div class="admin-modal" style="max-width: 600px;">
       <div class="admin-modal-header">
-        <h3 id="txModalTitle" style="font-size: 16px; font-weight: 600;">Riwayat &amp; Tambah Transaksi</h3>
+        <h3 id="txModalTitle" style="font-size: 16px; font-weight: 600;">Kirim Tagihan DP / Termin</h3>
         <button class="btn-icon" id="closeTxModal"><i class="ri-close-line"></i></button>
       </div>
       <div class="admin-modal-body">
         <div id="txSummaryBar" style="padding: 12px 14px; border-radius: 10px; background: rgba(181,139,85,0.12); border: 1px solid rgba(181,139,85,0.3); margin-bottom: 16px; font-size: 13px;"></div>
-        <div id="txExistingList" style="margin-bottom: 18px; max-height: 200px; overflow-y: auto;"></div>
+        <div id="txExistingList" style="margin-bottom: 18px; max-height: 180px; overflow-y: auto;"></div>
 
         <form id="txForm">
-          <input type="hidden" id="txProjectId" />
-          <input type="hidden" id="txUserId" />
+          <div class="admin-form-group">
+            <label for="txProjectId">Proyek Klien *</label>
+            <select id="txProjectId" class="admin-select" required></select>
+          </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
             <div class="admin-form-group">
               <label for="txTermin">Termin / Tahap Bayar *</label>
               <input type="text" id="txTermin" class="admin-input" placeholder="Contoh: DP 30% / Pelunasan" required />
             </div>
             <div class="admin-form-group">
-              <label for="txAmount">Jumlah (Rp) *</label>
+              <label for="txAmount">Nominal Tagihan (Rp) *</label>
               <input type="number" id="txAmount" class="admin-input" min="1000" step="10000" placeholder="3500000" required />
             </div>
+          </div>
+          <div class="admin-form-group">
+            <label for="txRekening">No. Rekening Tujuan / Instruksi Transfer *</label>
+            <input type="text" id="txRekening" class="admin-input" placeholder="Contoh: BCA 1234567890 a.n. Cahaya Interior" required />
           </div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
             <div class="admin-form-group">
@@ -227,20 +236,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               </select>
             </div>
             <div class="admin-form-group">
-              <label for="txStatus">Status Pembayaran *</label>
+              <label for="txStatus">Status Awal *</label>
               <select id="txStatus" class="admin-select">
-                <option value="lunas">Lunas / Terverifikasi</option>
-                <option value="menunggu_verifikasi">Menunggu Verifikasi</option>
-                <option value="dibatalkan">Dibatalkan</option>
+                <option value="menunggu_pembayaran">Menunggu Pembayaran Klien</option>
+                <option value="lunas">Sudah Lunas (Catat Langsung)</option>
               </select>
             </div>
           </div>
           <div class="admin-form-group">
-            <label for="txNote">Catatan Transaksi</label>
-            <input type="text" id="txNote" class="admin-input" placeholder="Contoh: Transfer BCA an. Budi" />
+            <label for="txNote">Catatan untuk Klien</label>
+            <input type="text" id="txNote" class="admin-input" placeholder="Contoh: Mohon transfer sesuai nominal untuk memulai produksi" />
           </div>
           <button type="submit" class="btn-admin btn-admin-primary" id="saveTxBtn" style="width: 100%; justify-content: center;">
-            <i class="ri-add-circle-line"></i> Catat Transaksi Pembayaran
+            <i class="ri-send-plane-line"></i> Kirim Tagihan ke Akun Klien
           </button>
         </form>
       </div>
@@ -348,7 +356,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </td>
             <td>
               <div>${t.termin}</div>
-              <div style="font-size:11.5px;color:var(--text-muted);">${t.metode_pembayaran}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);">${t.rekening_tujuan || t.metode_pembayaran}</div>
             </td>
             <td><strong style="color:#34d399;">${fmtRp(Number(t.jumlah))}</strong></td>
             <td>
@@ -393,18 +401,14 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     if (!tbody) return;
 
     if (!projectsList.length) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">Belum ada proyek klien. Klik "Tambah Proyek Klien" untuk memulai.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--text-muted);">Belum ada proyek klien. Klik "Tambah Proyek Klien" untuk memulai.</td></tr>`;
       return;
     }
 
     tbody.innerHTML = projectsList
       .map((p) => {
         const owner = profilesList.find((u) => u.id === p.user_id);
-        const projTx = txList.filter((t) => t.project_id === p.id && t.status_pembayaran === 'lunas');
-        const pendingCount = txList.filter((t) => t.project_id === p.id && t.status_pembayaran === 'menunggu_verifikasi').length;
-        const paid = projTx.reduce((s, t) => s + Number(t.jumlah || 0), 0);
         const finalPrice = Number(p.harga_akhir || 0);
-        const remaining = Math.max(0, finalPrice - paid);
 
         return `
           <tr>
@@ -413,31 +417,51 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               <div style="font-size:12px;color:var(--text-muted);">${owner?.full_name || 'Klien'} · ${p.jenis_layanan}</div>
             </td>
             <td>
-              <span class="badge-admin badge-dihubungi">${STAGE_LABELS[p.tahap_pengerjaan] || p.tahap_pengerjaan}</span>
-              <div style="font-size:12px;margin-top:4px;color:var(--gold-light);">${p.persentase_progres}% selesai</div>
+              <select class="admin-select quick-stage-select" data-id="${p.id}" style="padding:5px 8px;font-size:12px;width:auto;min-width:140px;">
+                <option value="survei" ${p.tahap_pengerjaan === 'survei' ? 'selected' : ''}>1. Survei (20%)</option>
+                <option value="desain_3d" ${p.tahap_pengerjaan === 'desain_3d' ? 'selected' : ''}>2. Desain 3D (40%)</option>
+                <option value="produksi" ${p.tahap_pengerjaan === 'produksi' ? 'selected' : ''}>3. Produksi (65%)</option>
+                <option value="instalasi" ${p.tahap_pengerjaan === 'instalasi' ? 'selected' : ''}>4. Instalasi (85%)</option>
+                <option value="selesai" ${p.tahap_pengerjaan === 'selesai' ? 'selected' : ''}>5. Selesai (100%)</option>
+              </select>
+              <div style="font-size:11.5px;margin-top:4px;color:var(--gold-light);">${p.persentase_progres}% selesai</div>
             </td>
             <td>
               <div style="font-weight:600;">${finalPrice ? fmtRp(finalPrice) : 'Belum ditetapkan'}</div>
               <div style="font-size:11.5px;color:var(--text-muted);">Status: ${p.keputusan_harga_status}</div>
             </td>
             <td>
-              <div style="color:#34d399;font-size:12.5px;">Bayar: ${fmtRp(paid)}</div>
-              <div style="color:#fbbf24;font-size:12.5px;">Sisa: ${fmtRp(remaining)}</div>
-              ${pendingCount > 0 ? `<div style="margin-top:4px;"><span class="badge-admin badge-baru" style="font-size:10.5px;">${pendingCount} Menunggu Verifikasi</span></div>` : ''}
-            </td>
-            <td>
               ${p.desain_model_url ? `<a href="${p.desain_model_url}" target="_blank" style="color:var(--gold-light);font-size:12.5px;">Lihat Model</a>` : '<span style="color:var(--text-dim);font-size:12px;">Belum ada</span>'}
             </td>
             <td>
               <div style="display:flex;gap:8px;">
-                <button class="btn-icon edit-cp" data-id="${p.id}" title="Edit Progres & Harga"><i class="ri-edit-line"></i></button>
-                <button class="btn-icon manage-tx" data-id="${p.id}" title="Kelola Pembayaran"><i class="ri-money-dollar-circle-line"></i></button>
+                <button class="btn-icon edit-cp" data-id="${p.id}" title="Edit Progres, Harga & Desain"><i class="ri-edit-line"></i></button>
+                <button class="btn-icon manage-tx" data-id="${p.id}" title="Kirim Tagihan DP / Termin"><i class="ri-bill-line"></i></button>
               </div>
             </td>
           </tr>
         `;
       })
       .join('');
+
+    tbody.querySelectorAll('.quick-stage-select').forEach((sel) =>
+      sel.addEventListener('change', async (e) => {
+        const selectEl = e.target as HTMLSelectElement;
+        const projId = selectEl.dataset.id;
+        const nextStage = selectEl.value;
+        const nextPct = STAGE_PCT_DEFAULT[nextStage] ?? 20;
+        const { error } = await (supabase as any)
+          .from('client_projects')
+          .update({ tahap_pengerjaan: nextStage, persentase_progres: nextPct })
+          .eq('id', projId);
+        if (error) {
+          toast(error.message, 'error');
+          return;
+        }
+        toast(`Tahap diperbarui ke ${STAGE_LABELS[nextStage] || nextStage} (${nextPct}%)`);
+        await loadAll();
+      })
+    );
 
     tbody.querySelectorAll('.edit-cp').forEach((b) =>
       b.addEventListener('click', () => openCpModal(projectsList.find((x) => x.id === (b as HTMLElement).dataset.id)))
@@ -549,11 +573,32 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   const txModal = document.getElementById('txModal');
   const txForm = document.getElementById('txForm') as HTMLFormElement | null;
 
-  function openTxModal(proj: any) {
+  function openTxModal(proj?: any) {
+    const targetProj = proj || projectsList[0];
+    if (!targetProj) {
+      toast('Buat proyek klien terlebih dahulu sebelum mengirim tagihan.', 'error');
+      return;
+    }
+
+    const projSel = document.getElementById('txProjectId') as HTMLSelectElement | null;
+    if (projSel) {
+      projSel.innerHTML = projectsList
+        .map((p) => {
+          const owner = profilesList.find((u) => u.id === p.user_id);
+          return `<option value="${p.id}">${p.judul_proyek} (${owner?.full_name || 'Klien'})</option>`;
+        })
+        .join('');
+      projSel.value = targetProj.id;
+    }
+
+    renderTxModalForProject(targetProj.id);
+    txModal?.classList.add('open');
+  }
+
+  function renderTxModalForProject(projId: string) {
+    const proj = projectsList.find((p) => p.id === projId);
     if (!proj) return;
-    (document.getElementById('txProjectId') as HTMLInputElement).value = proj.id;
-    (document.getElementById('txUserId') as HTMLInputElement).value = proj.user_id;
-    (document.getElementById('txModalTitle') as HTMLElement).textContent = `Transaksi · ${proj.judul_proyek}`;
+    (document.getElementById('txModalTitle') as HTMLElement).textContent = `Tagihan & Transaksi · ${proj.judul_proyek}`;
 
     const projTx = txList.filter((t) => t.project_id === proj.id);
     const paid = projTx.filter((t) => t.status_pembayaran === 'lunas').reduce((s, t) => s + Number(t.jumlah || 0), 0);
@@ -574,7 +619,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--admin-border);border-radius:8px;margin-bottom:8px;font-size:12.5px;">
               <div>
                 <strong>${t.termin}</strong> · <span style="color:var(--text-muted);">${t.kode_transaksi}</span>
-                <div style="font-size:11.5px;color:var(--text-muted);">${new Date(t.tanggal_bayar).toLocaleDateString('id-ID')} · ${t.metode_pembayaran}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">${t.rekening_tujuan || t.metode_pembayaran}</div>
                 ${t.bukti_url ? `<a href="${t.bukti_url}" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;color:var(--gold-light);">Lihat Bukti Transfer</a>` : ''}
               </div>
               <div style="text-align:right;">
@@ -590,7 +635,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </div>`
             )
             .join('')
-        : '<p style="font-size:12.5px;color:var(--text-muted);">Belum ada riwayat transaksi untuk proyek ini.</p>';
+        : '<p style="font-size:12.5px;color:var(--text-muted);">Belum ada tagihan/transaksi untuk proyek ini.</p>';
 
       listEl.querySelectorAll('.verify-tx-btn').forEach((btn) =>
         btn.addEventListener('click', async () => {
@@ -606,28 +651,32 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           }
           toast(nextStatus === 'lunas' ? 'Pembayaran diverifikasi lunas!' : 'Pembayaran ditolak.');
           await loadAll();
-          openTxModal(projectsList.find((x) => x.id === proj.id));
+          renderTxModalForProject(proj.id);
         })
       );
     }
-
-    txModal?.classList.add('open');
   }
 
+  document.getElementById('openNewBillBtn')?.addEventListener('click', () => openTxModal());
+  document.getElementById('txProjectId')?.addEventListener('change', (e) => {
+    renderTxModalForProject((e.target as HTMLSelectElement).value);
+  });
   document.getElementById('closeTxModal')?.addEventListener('click', () => txModal?.classList.remove('open'));
 
   txForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const projectId = (document.getElementById('txProjectId') as HTMLInputElement).value;
-    const userId = (document.getElementById('txUserId') as HTMLInputElement).value;
-    const code = 'INV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
+    const projectId = (document.getElementById('txProjectId') as HTMLSelectElement).value;
+    const proj = projectsList.find((p) => p.id === projectId);
+    if (!proj) return;
 
+    const code = 'INV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
     const payload = {
       project_id: projectId,
-      user_id: userId,
+      user_id: proj.user_id,
       kode_transaksi: code,
       termin: (document.getElementById('txTermin') as HTMLInputElement).value.trim(),
       jumlah: Number((document.getElementById('txAmount') as HTMLInputElement).value),
+      rekening_tujuan: (document.getElementById('txRekening') as HTMLInputElement).value.trim(),
       metode_pembayaran: (document.getElementById('txMethod') as HTMLSelectElement).value,
       status_pembayaran: (document.getElementById('txStatus') as HTMLSelectElement).value,
       catatan: (document.getElementById('txNote') as HTMLInputElement).value.trim() || null,
@@ -638,10 +687,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       toast(error.message, 'error');
       return;
     }
-    toast('Transaksi pembayaran dicatat!');
+    toast('Tagihan DP / Termin berhasil dikirim ke klien!');
     txForm.reset();
+    (document.getElementById('txProjectId') as HTMLSelectElement).value = projectId;
     await loadAll();
-    openTxModal(projectsList.find((x) => x.id === projectId));
+    renderTxModalForProject(projectId);
   });
 
   loadAll();

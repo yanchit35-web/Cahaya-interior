@@ -236,6 +236,27 @@ body.admin-body {
   place-items: center;
   font-weight: 700;
   font-size: 11px;
+  flex-shrink: 0;
+}
+
+.role-chip {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+.role-chip-admin {
+  background: rgba(181, 139, 85, 0.24);
+  color: var(--gold-light);
+  border: 1px solid rgba(181, 139, 85, 0.4);
+}
+.role-chip-klien {
+  background: rgba(52, 211, 153, 0.16);
+  color: #34d399;
+  border: 1px solid rgba(52, 211, 153, 0.35);
 }
 
 .admin-btn-logout {
@@ -818,10 +839,10 @@ select option {
     font-size: 11px;
   }
   .admin-user-pill {
-    padding: 3px;
-    gap: 0;
+    padding: 4px 8px 4px 4px;
+    gap: 6px;
   }
-  .admin-user-pill span {
+  .admin-user-pill span:not(.role-chip) {
     display: none;
   }
   .admin-btn-logout {

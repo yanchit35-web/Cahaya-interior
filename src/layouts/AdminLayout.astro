@@ -4,7 +4,7 @@ import AdminToaster from '../components/AdminToaster';
 
 interface Props {
   title?: string;
-  active?: 'dashboard' | 'leads' | 'projects' | 'services' | 'estimator' | 'testimonials' | 'settings';
+  active?: 'dashboard' | 'leads' | 'client-projects' | 'projects' | 'services' | 'estimator' | 'testimonials' | 'settings';
 }
 
 const { title = "Admin Studio", active = 'dashboard' } = Astro.props;
@@ -12,6 +12,7 @@ const { title = "Admin Studio", active = 'dashboard' } = Astro.props;
 const navItems = [
   { id: 'dashboard', href: '/admin', label: 'Dashboard', icon: 'ri-dashboard-3-line' },
   { id: 'leads', href: '/admin/leads', label: 'Calon Klien (Leads)', icon: 'ri-user-star-line' },
+  { id: 'client-projects', href: '/admin/client-projects', label: 'Proyek & Transaksi Klien', icon: 'ri-building-4-line' },
   { id: 'projects', href: '/admin/projects', label: 'Portofolio', icon: 'ri-folder-image-line' },
   { id: 'services', href: '/admin/services', label: 'Layanan', icon: 'ri-service-line' },
   { id: 'estimator', href: '/admin/estimator', label: 'Tarif Estimator', icon: 'ri-calculator-line' },

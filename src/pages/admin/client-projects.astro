@@ -1,0 +1,466 @@
+---
+import AdminLayout from '../../layouts/AdminLayout.astro';
+---
+<AdminLayout title="Proyek & Transaksi Klien" active="client-projects">
+  <div class="admin-panel">
+    <div class="admin-panel-header">
+      <div class="admin-panel-title">
+        <i class="ri-building-4-line" style="color: var(--gold-primary);"></i>
+        <span>Progres Pengerjaan, Keputusan Harga, Model Desain &amp; Pembayaran Klien</span>
+      </div>
+      <button class="btn-admin btn-admin-primary" id="openAddClientProjModal">
+        <i class="ri-add-line"></i>
+        <span>Tambah Proyek Klien</span>
+      </button>
+    </div>
+
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Klien &amp; Proyek</th>
+            <th>Tahap &amp; Progres</th>
+            <th>Harga Akhir &amp; Status</th>
+            <th>Terbayar / Sisa</th>
+            <th>Model Desain</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="clientProjectsTbody">
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+              Memuat data proyek klien...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- MODAL ADD / EDIT CLIENT PROJECT -->
+  <div class="admin-modal-backdrop" id="clientProjModal">
+    <div class="admin-modal" style="max-width: 680px;">
+      <div class="admin-modal-header">
+        <h3 id="cpModalTitle" style="font-size: 16px; font-weight: 600;">Tambah Proyek Klien</h3>
+        <button class="btn-icon" id="closeCpModal"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="cpForm">
+        <input type="hidden" id="cpId" />
+        <div class="admin-modal-body">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="admin-form-group">
+              <label for="cpUserId">Akun Klien *</label>
+              <select id="cpUserId" class="admin-select" required></select>
+            </div>
+            <div class="admin-form-group">
+              <label for="cpService">Jenis Layanan *</label>
+              <input type="text" id="cpService" class="admin-input" placeholder="Contoh: Kitchen Set" required />
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px;">
+            <div class="admin-form-group">
+              <label for="cpTitle">Judul Proyek *</label>
+              <input type="text" id="cpTitle" class="admin-input" placeholder="Contoh: Kitchen Set Minimalis Rumah Serang" required />
+            </div>
+            <div class="admin-form-group">
+              <label for="cpLocation">Lokasi</label>
+              <input type="text" id="cpLocation" class="admin-input" placeholder="Serang, Banten" />
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+            <div class="admin-form-group">
+              <label for="cpStage">Tahap Pengerjaan *</label>
+              <select id="cpStage" class="admin-select" required>
+                <option value="survei">1. Survei Lokasi</option>
+                <option value="desain_3d">2. Desain 3D &amp; RAB</option>
+                <option value="produksi">3. Produksi Workshop</option>
+                <option value="instalasi">4. Instalasi</option>
+                <option value="selesai">5. Selesai / Serah Terima</option>
+              </select>
+            </div>
+            <div class="admin-form-group">
+              <label for="cpPercent">Progres (%) *</label>
+              <input type="number" id="cpPercent" class="admin-input" min="0" max="100" value="20" required />
+            </div>
+            <div class="admin-form-group">
+              <label for="cpDueDate">Estimasi Selesai</label>
+              <input type="date" id="cpDueDate" class="admin-input" />
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="cpProgressNote">Catatan Progres Terbaru</label>
+            <textarea id="cpProgressNote" class="admin-textarea" rows={2} placeholder="Contoh: Rangka kabinet bawah selesai dipotong, lanjut laminasi HPL..."></textarea>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
+            <div class="admin-form-group">
+              <label for="cpEstInitial">Estimasi Awal (Rp)</label>
+              <input type="number" id="cpEstInitial" class="admin-input" min="0" step="50000" placeholder="12000000" />
+            </div>
+            <div class="admin-form-group">
+              <label for="cpFinalPrice">Keputusan Harga Akhir (Rp)</label>
+              <input type="number" id="cpFinalPrice" class="admin-input" min="0" step="50000" placeholder="11500000" />
+            </div>
+            <div class="admin-form-group">
+              <label for="cpPriceStatus">Status Harga</label>
+              <select id="cpPriceStatus" class="admin-select">
+                <option value="menunggu">Menunggu Konfirmasi Klien</option>
+                <option value="disetujui">Disetujui</option>
+                <option value="revisi">Minta Revisi</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="cpPriceNote">Rincian / Catatan Keputusan Harga</label>
+            <input type="text" id="cpPriceNote" class="admin-input" placeholder="Contoh: Sudah termasuk engsel soft-close, LED strip, dan ongkos pasang" />
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+            <div class="admin-form-group">
+              <label for="cpDesignTitle">Judul Model Desain</label>
+              <input type="text" id="cpDesignTitle" class="admin-input" placeholder="Contoh: Render 3D Kitchen Set Oak" />
+            </div>
+            <div class="admin-form-group">
+              <label for="cpDesignLink">Link File Desain / PDF (Opsional)</label>
+              <input type="url" id="cpDesignLink" class="admin-input" placeholder="https://..." />
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label>Gambar Model Desain 3D (Upload atau URL)</label>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <input type="url" id="cpDesignUrl" class="admin-input" placeholder="https://... atau /images/..." style="flex: 1;" />
+              <label class="btn-admin btn-admin-secondary" style="cursor: pointer; margin: 0;">
+                <i class="ri-upload-2-line"></i> Upload
+                <input type="file" id="cpDesignFile" accept="image/*" style="display: none;" />
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-admin btn-admin-outline" id="cancelCpModal">Batal</button>
+          <button type="submit" class="btn-admin btn-admin-primary" id="saveCpBtn">Simpan Proyek Klien</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL CATAT TRANSAKSI PEMBAYARAN -->
+  <div class="admin-modal-backdrop" id="txModal">
+    <div class="admin-modal" style="max-width: 580px;">
+      <div class="admin-modal-header">
+        <h3 id="txModalTitle" style="font-size: 16px; font-weight: 600;">Riwayat &amp; Tambah Transaksi</h3>
+        <button class="btn-icon" id="closeTxModal"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="admin-modal-body">
+        <div id="txSummaryBar" style="padding: 12px 14px; border-radius: 10px; background: rgba(181,139,85,0.12); border: 1px solid rgba(181,139,85,0.3); margin-bottom: 16px; font-size: 13px;"></div>
+        <div id="txExistingList" style="margin-bottom: 18px; max-height: 200px; overflow-y: auto;"></div>
+
+        <form id="txForm">
+          <input type="hidden" id="txProjectId" />
+          <input type="hidden" id="txUserId" />
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="admin-form-group">
+              <label for="txTermin">Termin / Tahap Bayar *</label>
+              <input type="text" id="txTermin" class="admin-input" placeholder="Contoh: DP 30% / Pelunasan" required />
+            </div>
+            <div class="admin-form-group">
+              <label for="txAmount">Jumlah (Rp) *</label>
+              <input type="number" id="txAmount" class="admin-input" min="1000" step="10000" placeholder="3500000" required />
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="admin-form-group">
+              <label for="txMethod">Metode Pembayaran *</label>
+              <select id="txMethod" class="admin-select">
+                <option value="Transfer Bank">Transfer Bank</option>
+                <option value="QRIS">QRIS</option>
+                <option value="Tunai">Tunai</option>
+              </select>
+            </div>
+            <div class="admin-form-group">
+              <label for="txStatus">Status Pembayaran *</label>
+              <select id="txStatus" class="admin-select">
+                <option value="lunas">Lunas / Terverifikasi</option>
+                <option value="menunggu_verifikasi">Menunggu Verifikasi</option>
+                <option value="dibatalkan">Dibatalkan</option>
+              </select>
+            </div>
+          </div>
+          <div class="admin-form-group">
+            <label for="txNote">Catatan Transaksi</label>
+            <input type="text" id="txNote" class="admin-input" placeholder="Contoh: Transfer BCA an. Budi" />
+          </div>
+          <button type="submit" class="btn-admin btn-admin-primary" id="saveTxBtn" style="width: 100%; justify-content: center;">
+            <i class="ri-add-circle-line"></i> Catat Transaksi Pembayaran
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+</AdminLayout>
+
+<script>
+  import { supabase } from '../../lib/supabase';
+  import { uploadImage } from '../../lib/storage';
+
+  const STAGE_LABELS: Record<string, string> = {
+    survei: 'Survei',
+    desain_3d: 'Desain 3D',
+    produksi: 'Produksi',
+    instalasi: 'Instalasi',
+    selesai: 'Selesai',
+  };
+
+  let profilesList: any[] = [];
+  let projectsList: any[] = [];
+  let txList: any[] = [];
+
+  const fmtRp = (v: number) =>
+    new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v);
+
+  function toast(msg: string, type: 'success' | 'error' = 'success') {
+    window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: msg, type } }));
+  }
+
+  async function loadAll() {
+    const [profRes, projRes, txRes] = await Promise.all([
+      (supabase as any).from('profiles').select('id, full_name, phone, role').order('created_at', { ascending: false }),
+      (supabase as any).from('client_projects').select('*').order('created_at', { ascending: false }),
+      (supabase as any).from('client_transactions').select('*').order('tanggal_bayar', { ascending: false }),
+    ]);
+
+    profilesList = profRes.data || [];
+    projectsList = projRes.data || [];
+    txList = txRes.data || [];
+
+    const userSelect = document.getElementById('cpUserId') as HTMLSelectElement | null;
+    if (userSelect) {
+      userSelect.innerHTML = profilesList
+        .map((p) => `<option value="${p.id}">${p.full_name || 'User'} (${p.role})</option>`)
+        .join('');
+    }
+
+    renderTable();
+  }
+
+  function renderTable() {
+    const tbody = document.getElementById('clientProjectsTbody');
+    if (!tbody) return;
+
+    if (!projectsList.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">Belum ada proyek klien. Klik "Tambah Proyek Klien" untuk memulai.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = projectsList
+      .map((p) => {
+        const owner = profilesList.find((u) => u.id === p.user_id);
+        const projTx = txList.filter((t) => t.project_id === p.id && t.status_pembayaran === 'lunas');
+        const paid = projTx.reduce((s, t) => s + Number(t.jumlah || 0), 0);
+        const finalPrice = Number(p.harga_akhir || 0);
+        const remaining = Math.max(0, finalPrice - paid);
+
+        return `
+          <tr>
+            <td>
+              <div style="font-weight:600;">${p.judul_proyek}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${owner?.full_name || 'Klien'} · ${p.jenis_layanan}</div>
+            </td>
+            <td>
+              <span class="badge-admin badge-dihubungi">${STAGE_LABELS[p.tahap_pengerjaan] || p.tahap_pengerjaan}</span>
+              <div style="font-size:12px;margin-top:4px;color:var(--gold-light);">${p.persentase_progres}% selesai</div>
+            </td>
+            <td>
+              <div style="font-weight:600;">${finalPrice ? fmtRp(finalPrice) : 'Belum ditetapkan'}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);">Status: ${p.keputusan_harga_status}</div>
+            </td>
+            <td>
+              <div style="color:#34d399;font-size:12.5px;">Bayar: ${fmtRp(paid)}</div>
+              <div style="color:#fbbf24;font-size:12.5px;">Sisa: ${fmtRp(remaining)}</div>
+            </td>
+            <td>
+              ${p.desain_model_url ? `<a href="${p.desain_model_url}" target="_blank" style="color:var(--gold-light);font-size:12.5px;">Lihat Model</a>` : '<span style="color:var(--text-dim);font-size:12px;">Belum ada</span>'}
+            </td>
+            <td>
+              <div style="display:flex;gap:8px;">
+                <button class="btn-icon edit-cp" data-id="${p.id}" title="Edit Progres & Harga"><i class="ri-edit-line"></i></button>
+                <button class="btn-icon manage-tx" data-id="${p.id}" title="Kelola Pembayaran"><i class="ri-money-dollar-circle-line"></i></button>
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    tbody.querySelectorAll('.edit-cp').forEach((b) =>
+      b.addEventListener('click', () => openCpModal(projectsList.find((x) => x.id === (b as HTMLElement).dataset.id)))
+    );
+    tbody.querySelectorAll('.manage-tx').forEach((b) =>
+      b.addEventListener('click', () => openTxModal(projectsList.find((x) => x.id === (b as HTMLElement).dataset.id)))
+    );
+  }
+
+  const cpModal = document.getElementById('clientProjModal');
+  const cpForm = document.getElementById('cpForm') as HTMLFormElement | null;
+
+  function openCpModal(proj?: any) {
+    cpForm?.reset();
+    (document.getElementById('cpId') as HTMLInputElement).value = proj?.id || '';
+    (document.getElementById('cpModalTitle') as HTMLElement).textContent = proj ? 'Edit Proyek Klien' : 'Tambah Proyek Klien';
+    if (proj) {
+      (document.getElementById('cpUserId') as HTMLSelectElement).value = proj.user_id;
+      (document.getElementById('cpService') as HTMLInputElement).value = proj.jenis_layanan || '';
+      (document.getElementById('cpTitle') as HTMLInputElement).value = proj.judul_proyek || '';
+      (document.getElementById('cpLocation') as HTMLInputElement).value = proj.lokasi || '';
+      (document.getElementById('cpStage') as HTMLSelectElement).value = proj.tahap_pengerjaan || 'survei';
+      (document.getElementById('cpPercent') as HTMLInputElement).value = String(proj.persentase_progres ?? 15);
+      (document.getElementById('cpDueDate') as HTMLInputElement).value = proj.estimasi_selesai || '';
+      (document.getElementById('cpProgressNote') as HTMLTextAreaElement).value = proj.catatan_progres || '';
+      (document.getElementById('cpEstInitial') as HTMLInputElement).value = proj.estimasi_awal ? String(proj.estimasi_awal) : '';
+      (document.getElementById('cpFinalPrice') as HTMLInputElement).value = proj.harga_akhir ? String(proj.harga_akhir) : '';
+      (document.getElementById('cpPriceStatus') as HTMLSelectElement).value = proj.keputusan_harga_status || 'menunggu';
+      (document.getElementById('cpPriceNote') as HTMLInputElement).value = proj.catatan_harga || '';
+      (document.getElementById('cpDesignTitle') as HTMLInputElement).value = proj.desain_model_judul || '';
+      (document.getElementById('cpDesignLink') as HTMLInputElement).value = proj.desain_link_eksternal || '';
+      (document.getElementById('cpDesignUrl') as HTMLInputElement).value = proj.desain_model_url || '';
+    }
+    cpModal?.classList.add('open');
+  }
+
+  document.getElementById('openAddClientProjModal')?.addEventListener('click', () => openCpModal());
+  document.getElementById('closeCpModal')?.addEventListener('click', () => cpModal?.classList.remove('open'));
+  document.getElementById('cancelCpModal')?.addEventListener('click', () => cpModal?.classList.remove('open'));
+
+  document.getElementById('cpDesignFile')?.addEventListener('change', async (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    toast('Mengunggah gambar model desain...');
+    const res = await uploadImage(file, 'projects');
+    if (res.error) {
+      toast('Gagal upload: ' + res.error, 'error');
+    } else if (res.url) {
+      (document.getElementById('cpDesignUrl') as HTMLInputElement).value = res.url;
+      toast('Gambar model desain siap digunakan!');
+    }
+  });
+
+  cpForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = (document.getElementById('cpId') as HTMLInputElement).value;
+    const estInit = (document.getElementById('cpEstInitial') as HTMLInputElement).value;
+    const finalP = (document.getElementById('cpFinalPrice') as HTMLInputElement).value;
+    const due = (document.getElementById('cpDueDate') as HTMLInputElement).value;
+
+    const payload = {
+      user_id: (document.getElementById('cpUserId') as HTMLSelectElement).value,
+      jenis_layanan: (document.getElementById('cpService') as HTMLInputElement).value.trim(),
+      judul_proyek: (document.getElementById('cpTitle') as HTMLInputElement).value.trim(),
+      lokasi: (document.getElementById('cpLocation') as HTMLInputElement).value.trim() || null,
+      tahap_pengerjaan: (document.getElementById('cpStage') as HTMLSelectElement).value,
+      persentase_progres: Number((document.getElementById('cpPercent') as HTMLInputElement).value) || 0,
+      estimasi_selesai: due || null,
+      catatan_progres: (document.getElementById('cpProgressNote') as HTMLTextAreaElement).value.trim() || null,
+      estimasi_awal: estInit ? Number(estInit) : null,
+      harga_akhir: finalP ? Number(finalP) : null,
+      keputusan_harga_status: (document.getElementById('cpPriceStatus') as HTMLSelectElement).value,
+      catatan_harga: (document.getElementById('cpPriceNote') as HTMLInputElement).value.trim() || null,
+      desain_model_judul: (document.getElementById('cpDesignTitle') as HTMLInputElement).value.trim() || null,
+      desain_link_eksternal: (document.getElementById('cpDesignLink') as HTMLInputElement).value.trim() || null,
+      desain_model_url: (document.getElementById('cpDesignUrl') as HTMLInputElement).value.trim() || null,
+    };
+
+    const q = id
+      ? (supabase as any).from('client_projects').update(payload).eq('id', id)
+      : (supabase as any).from('client_projects').insert([payload]);
+
+    const { error } = await q;
+    if (error) {
+      toast(error.message, 'error');
+      return;
+    }
+    toast(id ? 'Proyek klien diperbarui' : 'Proyek klien ditambahkan');
+    cpModal?.classList.remove('open');
+    await loadAll();
+  });
+
+  // Transactions Modal
+  const txModal = document.getElementById('txModal');
+  const txForm = document.getElementById('txForm') as HTMLFormElement | null;
+
+  function openTxModal(proj: any) {
+    if (!proj) return;
+    (document.getElementById('txProjectId') as HTMLInputElement).value = proj.id;
+    (document.getElementById('txUserId') as HTMLInputElement).value = proj.user_id;
+    (document.getElementById('txModalTitle') as HTMLElement).textContent = `Transaksi · ${proj.judul_proyek}`;
+
+    const projTx = txList.filter((t) => t.project_id === proj.id);
+    const paid = projTx.filter((t) => t.status_pembayaran === 'lunas').reduce((s, t) => s + Number(t.jumlah || 0), 0);
+    const finalPrice = Number(proj.harga_akhir || 0);
+    const remaining = Math.max(0, finalPrice - paid);
+
+    const summaryBar = document.getElementById('txSummaryBar');
+    if (summaryBar) {
+      summaryBar.innerHTML = `Harga Akhir: <strong>${fmtRp(finalPrice)}</strong> · Sudah Dibayar: <strong style="color:#34d399;">${fmtRp(paid)}</strong> · Sisa: <strong style="color:#fbbf24;">${fmtRp(remaining)}</strong>`;
+    }
+
+    const listEl = document.getElementById('txExistingList');
+    if (listEl) {
+      listEl.innerHTML = projTx.length
+        ? projTx
+            .map(
+              (t) => `
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--admin-border);border-radius:8px;margin-bottom:6px;font-size:12.5px;">
+              <div>
+                <strong>${t.termin}</strong> · <span style="color:var(--text-muted);">${t.kode_transaksi}</span>
+                <div style="font-size:11.5px;color:var(--text-muted);">${new Date(t.tanggal_bayar).toLocaleDateString('id-ID')} · ${t.metode_pembayaran}</div>
+              </div>
+              <div style="text-align:right;">
+                <strong style="color:#34d399;">${fmtRp(Number(t.jumlah))}</strong>
+                <div style="font-size:11px;color:var(--text-muted);">${t.status_pembayaran}</div>
+              </div>
+            </div>`
+            )
+            .join('')
+        : '<p style="font-size:12.5px;color:var(--text-muted);">Belum ada riwayat transaksi untuk proyek ini.</p>';
+    }
+
+    txModal?.classList.add('open');
+  }
+
+  document.getElementById('closeTxModal')?.addEventListener('click', () => txModal?.classList.remove('open'));
+
+  txForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const projectId = (document.getElementById('txProjectId') as HTMLInputElement).value;
+    const userId = (document.getElementById('txUserId') as HTMLInputElement).value;
+    const code = 'INV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
+
+    const payload = {
+      project_id: projectId,
+      user_id: userId,
+      kode_transaksi: code,
+      termin: (document.getElementById('txTermin') as HTMLInputElement).value.trim(),
+      jumlah: Number((document.getElementById('txAmount') as HTMLInputElement).value),
+      metode_pembayaran: (document.getElementById('txMethod') as HTMLSelectElement).value,
+      status_pembayaran: (document.getElementById('txStatus') as HTMLSelectElement).value,
+      catatan: (document.getElementById('txNote') as HTMLInputElement).value.trim() || null,
+    };
+
+    const { error } = await (supabase as any).from('client_transactions').insert([payload]);
+    if (error) {
+      toast(error.message, 'error');
+      return;
+    }
+    toast('Transaksi pembayaran dicatat!');
+    txForm.reset();
+    await loadAll();
+    openTxModal(projectsList.find((x) => x.id === projectId));
+  });
+
+  loadAll();
+</script>

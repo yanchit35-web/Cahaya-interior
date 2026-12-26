@@ -42,6 +42,16 @@ if (!cleanWa) cleanWa = '6283895811375';
         <i class="ri-home-smile-line"></i>
         <span>Ringkasan</span>
       </button>
+      <button type="button" class="admin-nav-item client-nav-btn" data-tab="progres" data-title="Progres, Harga & Model Desain">
+        <i class="ri-building-4-line"></i>
+        <span>Progres &amp; Desain</span>
+        <span class="client-badge-count" id="navProjectsCount">0</span>
+      </button>
+      <button type="button" class="admin-nav-item client-nav-btn" data-tab="transaksi" data-title="Riwayat Transaksi & Pembayaran">
+        <i class="ri-bank-card-line"></i>
+        <span>Riwayat Transaksi</span>
+        <span class="client-badge-count" id="navTxCount">0</span>
+      </button>
       <button type="button" class="admin-nav-item client-nav-btn" data-tab="konsultasi" data-title="Riwayat Konsultasi">
         <i class="ri-file-list-3-line"></i>
         <span>Riwayat Konsultasi</span>
@@ -99,19 +109,17 @@ if (!cleanWa) cleanWa = '6283895811375';
     </header>
 
     <main class="admin-content">
-      <!-- Loading State -->
       <div id="portalLoading" style="text-align: center; padding: 64px 20px; color: var(--text-muted);">
         <i class="ri-loader-4-line ri-spin" style="font-size: 28px; color: var(--gold-primary);"></i>
-        <p style="margin-top: 12px; font-size: 14px;">Memverifikasi sesi akun...</p>
+        <p style="margin-top: 12px; font-size: 14px;">Memuat data akun Anda...</p>
       </div>
 
-      <!-- Portal Panels -->
       <div id="portalBody" style="display: none;">
         <!-- Admin Notice if admin visits /akun -->
         <div id="adminRedirectBanner" class="client-notice-banner" style="display: none;">
           <div>
             <strong style="color: var(--gold-light); display: block;">Anda masuk sebagai Administrator</strong>
-            <span style="font-size: 13px; color: var(--text-muted);">Gunakan CMS Studio untuk mengelola portofolio, leads, layanan, dan tarif estimator.</span>
+            <span style="font-size: 13px; color: var(--text-muted);">Kelola progres proyek klien, keputusan harga, model desain, dan transaksi di CMS Studio.</span>
           </div>
           <a href="/admin" class="btn-admin btn-admin-primary" style="text-decoration: none;">
             <span>Buka Admin CMS</span>
@@ -121,21 +129,26 @@ if (!cleanWa) cleanWa = '6283895811375';
 
         <!-- TAB 1: RINGKASAN -->
         <section class="client-tab-panel active" id="tab-ringkasan">
-          <div class="admin-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); margin-bottom: 24px;">
+          <div class="admin-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 24px;">
             <div class="admin-kpi-card">
-              <div class="kpi-label">Total Pengajuan</div>
-              <div class="kpi-value" id="statTotalLeads">0</div>
-              <div class="kpi-sub">Tercatat pada akun Anda</div>
+              <div class="kpi-label">Proyek Berjalan</div>
+              <div class="kpi-value" id="statTotalProjects">0</div>
+              <div class="kpi-sub">Proyek terdaftar</div>
             </div>
             <div class="admin-kpi-card">
-              <div class="kpi-label">Dalam Proses</div>
-              <div class="kpi-value" id="statActiveLeads" style="color: var(--status-dihubungi);">0</div>
-              <div class="kpi-sub">Baru, Dihubungi &amp; Survei</div>
+              <div class="kpi-label">Keputusan Harga Akhir</div>
+              <div class="kpi-value" id="statTotalPrice" style="font-size: 22px; color: var(--gold-light);">Rp 0</div>
+              <div class="kpi-sub">Total nilai disepakati</div>
             </div>
             <div class="admin-kpi-card">
-              <div class="kpi-label">Selesai / Deal</div>
-              <div class="kpi-value" id="statDealLeads" style="color: var(--status-deal);">0</div>
-              <div class="kpi-sub">Proyek disepakati</div>
+              <div class="kpi-label">Sudah Dibayar</div>
+              <div class="kpi-value" id="statTotalPaid" style="font-size: 22px; color: var(--status-deal);">Rp 0</div>
+              <div class="kpi-sub">Transaksi terverifikasi</div>
+            </div>
+            <div class="admin-kpi-card">
+              <div class="kpi-label">Sisa Pembayaran</div>
+              <div class="kpi-value" id="statTotalRemaining" style="font-size: 22px; color: #fbbf24;">Rp 0</div>
+              <div class="kpi-sub">Belum dilunasi</div>
             </div>
           </div>
 
@@ -143,49 +156,119 @@ if (!cleanWa) cleanWa = '6283895811375';
             <div class="admin-panel-header">
               <div class="admin-panel-title">
                 <i class="ri-flashlight-line" style="color: var(--gold-primary);"></i>
-                <span>Aksi Cepat</span>
+                <span>Aksi Cepat Klien</span>
               </div>
             </div>
             <div class="client-quick-grid">
-              <button type="button" class="client-quick-card client-goto-tab" data-goto="estimator">
-                <i class="ri-calculator-line"></i>
-                <strong>Hitung Estimasi Biaya</strong>
-                <span>Simulasi perkiraan biaya kitchen set, bedroom, TV backdrop, partisi, atau kanopi.</span>
+              <button type="button" class="client-quick-card client-goto-tab" data-goto="progres">
+                <i class="ri-building-4-line"></i>
+                <strong>Pantau Progres &amp; Desain</strong>
+                <span>Cek progres pengerjaan, konfirmasi harga akhir, &amp; lihat model desain 3D.</span>
+              </button>
+              <button type="button" class="client-quick-card client-goto-tab" data-goto="transaksi">
+                <i class="ri-bank-card-line"></i>
+                <strong>Riwayat Transaksi &amp; Sisa</strong>
+                <span>Lihat rincian pembayaran DP, termin, pelunasan, dan sisa tagihan.</span>
               </button>
               <button type="button" class="client-quick-card client-goto-tab" data-goto="ajukan">
                 <i class="ri-chat-new-line"></i>
                 <strong>Ajukan Konsultasi Baru</strong>
-                <span>Kirim kebutuhan ruang Anda &amp; jadwalkan survei lokasi bersama tim kami.</span>
+                <span>Kirim kebutuhan ruang baru atau jadwalkan survei lokasi.</span>
               </button>
-              <a class="client-quick-card" href="/portofolio" style="text-decoration: none;">
-                <i class="ri-gallery-line"></i>
-                <strong>Lihat Portofolio Karya</strong>
-                <span>Jelajahi proyek berdasarkan kategori dan gaya desain terbaru.</span>
-              </a>
             </div>
           </div>
 
           <div class="admin-panel">
             <div class="admin-panel-header">
               <div class="admin-panel-title">
-                <i class="ri-history-line" style="color: var(--gold-primary);"></i>
-                <span>Konsultasi Terbaru</span>
+                <i class="ri-time-line" style="color: var(--gold-primary);"></i>
+                <span>Ringkasan Proyek &amp; Konsultasi Terbaru</span>
               </div>
-              <button type="button" class="btn-admin btn-admin-secondary client-goto-tab" data-goto="konsultasi">
-                Lihat Semua
+              <button type="button" class="btn-admin btn-admin-secondary client-goto-tab" data-goto="progres">
+                Detail Progres
               </button>
             </div>
-            <div id="recentLeadsContainer" style="padding: 18px 22px;"></div>
+            <div id="recentOverviewContainer" style="padding: 18px 22px;"></div>
           </div>
         </section>
 
-        <!-- TAB 2: RIWAYAT KONSULTASI -->
+        <!-- TAB 2: PROGRES PENGERJAAN, KEPUTUSAN HARGA & MODEL DESAIN -->
+        <section class="client-tab-panel" id="tab-progres">
+          <div id="clientProjectsContainer" style="display: flex; flex-direction: column; gap: 20px;"></div>
+        </section>
+
+        <!-- TAB 3: RIWAYAT TRANSAKSI & SISA PEMBAYARAN -->
+        <section class="client-tab-panel" id="tab-transaksi">
+          <div class="admin-panel" style="margin-bottom: 20px;">
+            <div class="admin-panel-header">
+              <div class="admin-panel-title">
+                <i class="ri-wallet-3-line" style="color: var(--gold-primary);"></i>
+                <span>Ringkasan Pembayaran Proyek</span>
+              </div>
+            </div>
+            <div style="padding: 20px 22px;">
+              <div class="client-tx-summary-grid">
+                <div>
+                  <small>TOTAL HARGA AKHIR</small>
+                  <strong id="txSummaryPrice">Rp 0</strong>
+                </div>
+                <div>
+                  <small>SUDAH DIBAYAR</small>
+                  <strong id="txSummaryPaid" style="color: #34d399;">Rp 0</strong>
+                </div>
+                <div>
+                  <small>SISA PEMBAYARAN</small>
+                  <strong id="txSummaryRemaining" style="color: #fbbf24;">Rp 0</strong>
+                </div>
+              </div>
+              <div class="client-pay-bar-wrap">
+                <div style="display: flex; justify-content: space-between; font-size: 12px; color: var(--text-muted); margin-bottom: 6px;">
+                  <span>Progres Pelunasan</span>
+                  <span id="txSummaryPct">0%</span>
+                </div>
+                <div class="client-progress-track">
+                  <div class="client-progress-fill" id="txSummaryBar" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="admin-panel">
+            <div class="admin-panel-header">
+              <div class="admin-panel-title">
+                <i class="ri-receipt-line" style="color: var(--gold-primary);"></i>
+                <span>Daftar Riwayat Transaksi</span>
+              </div>
+            </div>
+            <div class="admin-table-container">
+              <table class="admin-table">
+                <thead>
+                  <tr>
+                    <th>Kode Transaksi</th>
+                    <th>Tanggal</th>
+                    <th>Proyek &amp; Termin</th>
+                    <th>Metode</th>
+                    <th>Jumlah</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody id="clientTxTbody">
+                  <tr>
+                    <td colspan="6" style="text-align: center; padding: 32px; color: var(--text-muted);">Memuat riwayat transaksi...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: RIWAYAT KONSULTASI -->
         <section class="client-tab-panel" id="tab-konsultasi">
           <div class="admin-panel">
             <div class="admin-panel-header" style="flex-wrap: wrap; gap: 12px;">
               <div class="admin-panel-title">
                 <i class="ri-file-list-3-line" style="color: var(--gold-primary);"></i>
-                <span>Daftar Pengajuan &amp; Progres Proyek</span>
+                <span>Riwayat Pengajuan Konsultasi</span>
               </div>
               <div class="client-filter-row" id="leadFilterPills">
                 <button type="button" class="client-filter-btn active" data-status="all">Semua</button>
@@ -200,7 +283,7 @@ if (!cleanWa) cleanWa = '6283895811375';
           </div>
         </section>
 
-        <!-- TAB 3: AJUKAN KONSULTASI -->
+        <!-- TAB 5: AJUKAN KONSULTASI -->
         <section class="client-tab-panel" id="tab-ajukan">
           <div class="admin-panel">
             <div class="admin-panel-header">
@@ -268,7 +351,7 @@ if (!cleanWa) cleanWa = '6283895811375';
           </div>
         </section>
 
-        <!-- TAB 4: ESTIMASI BIAYA -->
+        <!-- TAB 6: ESTIMASI BIAYA -->
         <section class="client-tab-panel" id="tab-estimator">
           <div class="client-two-col">
             <div class="admin-panel">
@@ -320,7 +403,7 @@ if (!cleanWa) cleanWa = '6283895811375';
           </div>
         </section>
 
-        <!-- TAB 5: PROFIL & KEAMANAN -->
+        <!-- TAB 7: PROFIL & KEAMANAN -->
         <section class="client-tab-panel" id="tab-profil">
           <div class="client-two-col">
             <div class="admin-panel">
@@ -384,6 +467,19 @@ if (!cleanWa) cleanWa = '6283895811375';
     </main>
   </div>
 
+  <!-- MODAL PREVIEW MODEL DESAIN -->
+  <div class="admin-modal-backdrop" id="designPreviewModal">
+    <div class="admin-modal" style="max-width: 820px;">
+      <div class="admin-modal-header">
+        <h3 id="designPreviewTitle" style="font-size: 16px; font-weight: 600;">Model Desain 3D</h3>
+        <button class="btn-icon" id="closeDesignModal"><i class="ri-close-line"></i></button>
+      </div>
+      <div class="admin-modal-body" style="text-align: center;">
+        <img id="designPreviewImg" src="" alt="Model Desain" style="max-width: 100%; max-height: 70vh; border-radius: 10px; object-fit: contain;" />
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL KONFIRMASI KELUAR -->
   <div class="admin-modal-backdrop" id="logoutConfirmModal">
     <div class="admin-modal admin-modal-sm" role="dialog" aria-modal="true" aria-labelledby="logoutModalTitle">
@@ -414,7 +510,14 @@ if (!cleanWa) cleanWa = '6283895811375';
     import { supabase } from '../lib/supabase';
 
     const ADMIN_ROLES = ['super_admin', 'admin', 'editor'];
-    const PROGRESS_STEPS = [
+    const WORK_STAGES = [
+      { key: 'survei', label: 'Survei' },
+      { key: 'desain_3d', label: 'Desain 3D' },
+      { key: 'produksi', label: 'Produksi' },
+      { key: 'instalasi', label: 'Instalasi' },
+      { key: 'selesai', label: 'Selesai' },
+    ];
+    const LEAD_STEPS = [
       { key: 'new', label: 'Baru' },
       { key: 'contacted', label: 'Dihubungi' },
       { key: 'survey', label: 'Survei' },
@@ -427,6 +530,16 @@ if (!cleanWa) cleanWa = '6283895811375';
       deal: { label: 'Deal', cls: 'badge-deal' },
       lost: { label: 'Batal', cls: 'badge-batal' },
     };
+    const PRICE_STATUS_MAP: Record<string, { label: string; cls: string }> = {
+      menunggu: { label: 'Menunggu Konfirmasi Anda', cls: 'badge-baru' },
+      disetujui: { label: 'Harga Disetujui', cls: 'badge-deal' },
+      revisi: { label: 'Permintaan Penyesuaian', cls: 'badge-dihubungi' },
+    };
+    const TX_STATUS_MAP: Record<string, { label: string; cls: string }> = {
+      lunas: { label: 'Lunas', cls: 'badge-deal' },
+      menunggu_verifikasi: { label: 'Menunggu Verifikasi', cls: 'badge-baru' },
+      dibatalkan: { label: 'Dibatalkan', cls: 'badge-batal' },
+    };
 
     const studioWa = document.body.getAttribute('data-wa') || '6283895811375';
     const ratesJson = document.getElementById('portalEstimatorRates')?.textContent || '[]';
@@ -434,16 +547,17 @@ if (!cleanWa) cleanWa = '6283895811375';
 
     let currentUserId = '';
     let currentUserEmail = '';
+    let allMyProjects: any[] = [];
+    let allMyTx: any[] = [];
     let allMyLeads: any[] = [];
     let activeLeadFilter = 'all';
 
-    function fmtRp(val: number) {
-      return new Intl.NumberFormat('id-ID', {
+    const fmtRp = (val: number) =>
+      new Intl.NumberFormat('id-ID', {
         style: 'currency',
         currency: 'IDR',
         maximumFractionDigits: 0,
       }).format(Math.round(val));
-    }
 
     // Sidebar Mobile Toggle
     const sidebar = document.getElementById('clientSidebar');
@@ -480,6 +594,274 @@ if (!cleanWa) cleanWa = '6283895811375';
       });
     });
 
+    function renderOverviewAndFinances() {
+      const totalFinalPrice = allMyProjects.reduce((s, p) => s + Number(p.harga_akhir || 0), 0);
+      const totalPaid = allMyTx
+        .filter((t) => t.status_pembayaran === 'lunas')
+        .reduce((s, t) => s + Number(t.jumlah || 0), 0);
+      const totalRemaining = Math.max(0, totalFinalPrice - totalPaid);
+      const paidPct = totalFinalPrice > 0 ? Math.min(100, Math.round((totalPaid / totalFinalPrice) * 100)) : 0;
+
+      const setTxt = (id: string, v: string) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = v;
+      };
+
+      setTxt('statTotalProjects', String(allMyProjects.length));
+      setTxt('statTotalPrice', fmtRp(totalFinalPrice));
+      setTxt('statTotalPaid', fmtRp(totalPaid));
+      setTxt('statTotalRemaining', fmtRp(totalRemaining));
+
+      setTxt('navProjectsCount', String(allMyProjects.length));
+      setTxt('navTxCount', String(allMyTx.length));
+      setTxt('navLeadsCount', String(allMyLeads.length));
+
+      setTxt('txSummaryPrice', fmtRp(totalFinalPrice));
+      setTxt('txSummaryPaid', fmtRp(totalPaid));
+      setTxt('txSummaryRemaining', fmtRp(totalRemaining));
+      setTxt('txSummaryPct', `${paidPct}%`);
+      const barEl = document.getElementById('txSummaryBar');
+      if (barEl) barEl.style.width = `${paidPct}%`;
+
+      // Recent Overview Container
+      const recentEl = document.getElementById('recentOverviewContainer');
+      if (recentEl) {
+        if (allMyProjects.length > 0) {
+          const p = allMyProjects[0];
+          const pPaid = allMyTx
+            .filter((t) => t.project_id === p.id && t.status_pembayaran === 'lunas')
+            .reduce((s, t) => s + Number(t.jumlah || 0), 0);
+          const pPrice = Number(p.harga_akhir || 0);
+          const pRem = Math.max(0, pPrice - pPaid);
+          recentEl.innerHTML = `
+            <div class="client-lead-card">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+                <div>
+                  <strong style="font-size:15px;">${p.judul_proyek}</strong>
+                  <div style="font-size:12.5px;color:var(--text-muted);">${p.jenis_layanan} ${p.lokasi ? '· ' + p.lokasi : ''}</div>
+                </div>
+                <span class="badge-admin badge-dihubungi">${p.persentase_progres}% Selesai</span>
+              </div>
+              <div class="client-progress-track" style="margin-bottom:12px;">
+                <div class="client-progress-fill" style="width:${p.persentase_progres}%;"></div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--text-muted);">
+                <span>Harga Akhir: <strong style="color:var(--gold-light);">${pPrice ? fmtRp(pPrice) : 'Menunggu Penetapan'}</strong></span>
+                <span>Terbayar: <strong style="color:#34d399;">${fmtRp(pPaid)}</strong></span>
+                <span>Sisa: <strong style="color:#fbbf24;">${fmtRp(pRem)}</strong></span>
+              </div>
+            </div>
+          `;
+        } else if (allMyLeads.length > 0) {
+          recentEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">${allMyLeads.slice(0, 2).map(renderLeadCard).join('')}</div>`;
+        } else {
+          recentEl.innerHTML = `
+            <div style="text-align:center;padding:28px 12px;color:var(--text-muted);">
+              <p style="margin-bottom:14px;">Belum ada proyek aktif atau konsultasi pada akun Anda.</p>
+              <button type="button" class="btn-admin btn-admin-primary client-goto-tab" data-goto="ajukan">
+                <i class="ri-chat-new-line"></i> Ajukan Konsultasi Pertama
+              </button>
+            </div>`;
+          recentEl.querySelectorAll('.client-goto-tab').forEach((b) =>
+            b.addEventListener('click', () => switchTab(b.getAttribute('data-goto') || 'ajukan'))
+          );
+        }
+      }
+    }
+
+    function renderProjectsTab() {
+      const container = document.getElementById('clientProjectsContainer');
+      if (!container) return;
+
+      if (!allMyProjects.length) {
+        container.innerHTML = `
+          <div class="admin-panel" style="padding: 40px 24px; text-align: center; color: var(--text-muted);">
+            <i class="ri-building-4-line" style="font-size: 32px; color: var(--gold-primary);"></i>
+            <h3 style="margin: 12px 0 6px; color: var(--text-main);">Belum Ada Proyek Aktif</h3>
+            <p style="font-size: 13.5px; max-width: 460px; margin: 0 auto 18px; line-height: 1.6;">
+              Setelah pengajuan konsultasi &amp; survei lokasi Anda diproses oleh tim studio, progres pengerjaan, keputusan harga akhir, dan model desain 3D akan tampil di sini.
+            </p>
+            <button type="button" class="btn-admin btn-admin-primary client-goto-tab" data-goto="ajukan">
+              <i class="ri-chat-new-line"></i> Ajukan Konsultasi
+            </button>
+          </div>`;
+        container.querySelectorAll('.client-goto-tab').forEach((b) =>
+          b.addEventListener('click', () => switchTab(b.getAttribute('data-goto') || 'ajukan'))
+        );
+        return;
+      }
+
+      container.innerHTML = allMyProjects
+        .map((p) => {
+          const stageIdx = WORK_STAGES.findIndex((s) => s.key === p.tahap_pengerjaan);
+          const pStatus = PRICE_STATUS_MAP[p.keputusan_harga_status] || PRICE_STATUS_MAP.menunggu;
+          const pPaid = allMyTx
+            .filter((t) => t.project_id === p.id && t.status_pembayaran === 'lunas')
+            .reduce((s, t) => s + Number(t.jumlah || 0), 0);
+          const finalPrice = Number(p.harga_akhir || 0);
+          const remaining = Math.max(0, finalPrice - pPaid);
+          const dueText = p.estimasi_selesai
+            ? new Date(p.estimasi_selesai).toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' })
+            : 'Menyesuaikan jadwal workshop';
+
+          return `
+            <div class="admin-panel">
+              <div class="admin-panel-header" style="flex-wrap: wrap; gap: 10px;">
+                <div class="admin-panel-title">
+                  <i class="ri-building-4-line" style="color: var(--gold-primary);"></i>
+                  <span>${p.judul_proyek}</span>
+                </div>
+                <span class="badge-admin badge-dihubungi">${p.persentase_progres}% Selesai</span>
+              </div>
+
+              <div style="padding: 22px; display: flex; flex-direction: column; gap: 20px;">
+                <!-- Progres Pengerjaan -->
+                <div>
+                  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--text-muted);margin-bottom:8px;">
+                    <span>Layanan: <strong style="color:var(--text-main);">${p.jenis_layanan}</strong> ${p.lokasi ? '· ' + p.lokasi : ''}</span>
+                    <span>Target Selesai: <strong style="color:var(--text-main);">${dueText}</strong></span>
+                  </div>
+                  <div class="client-progress-track">
+                    <div class="client-progress-fill" style="width:${p.persentase_progres}%;"></div>
+                  </div>
+                  <div class="client-stepper-5">
+                    ${WORK_STAGES.map((st, idx) => {
+                      const done = idx <= stageIdx;
+                      return `<div class="client-step ${done ? 'done' : ''}"><span></span><small>${st.label}</small></div>`;
+                    }).join('')}
+                  </div>
+                  ${p.catatan_progres ? `<p style="margin:12px 0 0;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--admin-border);font-size:13px;color:var(--text-main);"><strong>Update Workshop:</strong> ${p.catatan_progres}</p>` : ''}
+                </div>
+
+                <!-- Keputusan Akhir Harga + Model Desain -->
+                <div class="client-two-col">
+                  <div class="client-subcard">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                      <strong style="font-size:14px;"><i class="ri-price-tag-3-line" style="color:var(--gold-primary);"></i> Keputusan Akhir Harga</strong>
+                      <span class="badge-admin ${pStatus.cls}">${pStatus.label}</span>
+                    </div>
+                    <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:600;color:var(--gold-light);margin-bottom:6px;">
+                      ${finalPrice ? fmtRp(finalPrice) : 'Menunggu Penetapan'}
+                    </div>
+                    ${p.estimasi_awal ? `<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Estimasi awal: ${fmtRp(Number(p.estimasi_awal))}</div>` : ''}
+                    <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
+                      Sudah dibayar: <strong style="color:#34d399;">${fmtRp(pPaid)}</strong> · Sisa: <strong style="color:#fbbf24;">${fmtRp(remaining)}</strong>
+                    </div>
+                    ${p.catatan_harga ? `<p style="font-size:12.5px;color:rgba(245,243,238,0.82);margin-bottom:14px;line-height:1.5;">${p.catatan_harga}</p>` : ''}
+                    ${finalPrice > 0 && p.keputusan_harga_status !== 'disetujui' ? `
+                      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" class="btn-admin btn-admin-primary approve-price-btn" data-id="${p.id}" style="font-size:12.5px;">
+                          <i class="ri-check-line"></i> Setujui Harga Akhir
+                        </button>
+                        <button type="button" class="btn-admin btn-admin-secondary revise-price-btn" data-id="${p.id}" style="font-size:12.5px;">
+                          Minta Penyesuaian
+                        </button>
+                      </div>
+                    ` : ''}
+                  </div>
+
+                  <div class="client-subcard">
+                    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                      <strong style="font-size:14px;"><i class="ri-3d-cube-sphere-line" style="color:var(--gold-primary);"></i> Model Desain</strong>
+                      ${p.desain_link_eksternal ? `<a href="${p.desain_link_eksternal}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--gold-light);">Buka File <i class="ri-external-link-line"></i></a>` : ''}
+                    </div>
+                    ${
+                      p.desain_model_url
+                        ? `
+                          <div style="cursor:pointer;" class="open-design-preview" data-url="${p.desain_model_url}" data-title="${p.desain_model_judul || p.judul_proyek}">
+                            <img src="${p.desain_model_url}" alt="${p.desain_model_judul || p.judul_proyek}" style="width:100%;height:170px;object-fit:cover;border-radius:10px;border:1px solid var(--admin-border);" />
+                            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:12.5px;color:var(--text-muted);">
+                              <span>${p.desain_model_judul || 'Preview Model Desain 3D'}</span>
+                              <span style="color:var(--gold-light);"><i class="ri-zoom-in-line"></i> Perbesar</span>
+                            </div>
+                          </div>
+                        `
+                        : `<div style="padding:28px 12px;text-align:center;color:var(--text-muted);font-size:13px;">Model desain 3D akan ditampilkan setelah tahap desain selesai.</div>`
+                    }
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+
+      container.querySelectorAll('.approve-price-btn').forEach((btn) =>
+        btn.addEventListener('click', async () => {
+          const id = (btn as HTMLElement).dataset.id;
+          await (supabase as any)
+            .from('client_projects')
+            .update({ keputusan_harga_status: 'disetujui' })
+            .eq('id', id);
+          await loadPortalData();
+        })
+      );
+
+      container.querySelectorAll('.revise-price-btn').forEach((btn) =>
+        btn.addEventListener('click', async () => {
+          const id = (btn as HTMLElement).dataset.id;
+          await (supabase as any)
+            .from('client_projects')
+            .update({ keputusan_harga_status: 'revisi' })
+            .eq('id', id);
+          await loadPortalData();
+        })
+      );
+
+      const previewModal = document.getElementById('designPreviewModal');
+      const previewImg = document.getElementById('designPreviewImg') as HTMLImageElement | null;
+      const previewTitle = document.getElementById('designPreviewTitle');
+      container.querySelectorAll('.open-design-preview').forEach((el) =>
+        el.addEventListener('click', () => {
+          const url = (el as HTMLElement).dataset.url || '';
+          const title = (el as HTMLElement).dataset.title || 'Model Desain 3D';
+          if (previewImg) previewImg.src = url;
+          if (previewTitle) previewTitle.textContent = title;
+          previewModal?.classList.add('open');
+        })
+      );
+    }
+
+    document.getElementById('closeDesignModal')?.addEventListener('click', () => {
+      document.getElementById('designPreviewModal')?.classList.remove('open');
+    });
+
+    function renderTransactionsTab() {
+      const tbody = document.getElementById('clientTxTbody');
+      if (!tbody) return;
+
+      if (!allMyTx.length) {
+        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:36px;color:var(--text-muted);">Belum ada riwayat transaksi pembayaran pada akun Anda.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = allMyTx
+        .map((t) => {
+          const proj = allMyProjects.find((p) => p.id === t.project_id);
+          const date = new Date(t.tanggal_bayar).toLocaleDateString('id-ID', {
+            day: 'numeric',
+            month: 'short',
+            year: 'numeric',
+          });
+          const st = TX_STATUS_MAP[t.status_pembayaran] || TX_STATUS_MAP.lunas;
+
+          return `
+            <tr>
+              <td><code style="color:var(--gold-light);">${t.kode_transaksi}</code></td>
+              <td style="white-space:nowrap;">${date}</td>
+              <td>
+                <div style="font-weight:600;">${t.termin}</div>
+                <div style="font-size:11.5px;color:var(--text-muted);">${proj?.judul_proyek || 'Proyek Interior'}</div>
+              </td>
+              <td>${t.metode_pembayaran}</td>
+              <td><strong style="color:#34d399;">${fmtRp(Number(t.jumlah))}</strong></td>
+              <td><span class="badge-admin ${st.cls}">${st.label}</span></td>
+            </tr>
+          `;
+        })
+        .join('');
+    }
+
     function renderLeadCard(lead: any): string {
       const date = new Date(lead.created_at).toLocaleDateString('id-ID', {
         day: 'numeric',
@@ -492,11 +874,11 @@ if (!cleanWa) cleanWa = '6283895811375';
           ? `${fmtRp(Number(lead.estimasi_min))} – ${fmtRp(Number(lead.estimasi_max))}`
           : lead.budget_range || '-';
 
-      const stepIdx = PROGRESS_STEPS.findIndex((s) => s.key === lead.status);
+      const stepIdx = LEAD_STEPS.findIndex((s) => s.key === lead.status);
       const stepperHtml =
         lead.status === 'lost'
           ? `<div style="margin-top:12px;font-size:12px;color:#f87171;"><i class="ri-close-circle-line"></i> Pengajuan dibatalkan</div>`
-          : `<div class="client-stepper">${PROGRESS_STEPS.map((step, idx) => {
+          : `<div class="client-stepper">${LEAD_STEPS.map((step, idx) => {
               const done = idx <= stepIdx;
               return `<div class="client-step ${done ? 'done' : ''}"><span></span><small>${step.label}</small></div>`;
             }).join('')}</div>`;
@@ -527,49 +909,14 @@ if (!cleanWa) cleanWa = '6283895811375';
       `;
     }
 
-    function renderLeadsViews() {
-      const total = allMyLeads.length;
-      const activeCount = allMyLeads.filter((l) => ['new', 'contacted', 'survey'].includes(l.status)).length;
-      const dealCount = allMyLeads.filter((l) => l.status === 'deal').length;
-
-      const setElText = (id: string, val: string) => {
-        const el = document.getElementById(id);
-        if (el) el.textContent = val;
-      };
-      setElText('statTotalLeads', String(total));
-      setElText('statActiveLeads', String(activeCount));
-      setElText('statDealLeads', String(dealCount));
-      setElText('navLeadsCount', String(total));
-
-      const recentEl = document.getElementById('recentLeadsContainer');
-      if (recentEl) {
-        if (!allMyLeads.length) {
-          recentEl.innerHTML = `
-            <div style="text-align:center;padding:28px 12px;color:var(--text-muted);">
-              <p style="margin-bottom:14px;">Belum ada pengajuan konsultasi pada akun Anda.</p>
-              <button type="button" class="btn-admin btn-admin-primary client-goto-tab" data-goto="ajukan">
-                <i class="ri-chat-new-line"></i> Ajukan Konsultasi Pertama
-              </button>
-            </div>`;
-          recentEl.querySelectorAll('.client-goto-tab').forEach((b) =>
-            b.addEventListener('click', () => switchTab(b.getAttribute('data-goto') || 'ajukan'))
-          );
-        } else {
-          recentEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">${allMyLeads.slice(0, 2).map(renderLeadCard).join('')}</div>`;
-        }
-      }
-
+    function renderLeadsTab() {
       const listEl = document.getElementById('myLeadsContainer');
-      if (listEl) {
-        const filtered = activeLeadFilter === 'all' ? allMyLeads : allMyLeads.filter((l) => l.status === activeLeadFilter);
-        if (!filtered.length) {
-          listEl.innerHTML = `
-            <div style="text-align:center;padding:32px 12px;color:var(--text-muted);">
-              <p>Belum ada data konsultasi pada status ini.</p>
-            </div>`;
-        } else {
-          listEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">${filtered.map(renderLeadCard).join('')}</div>`;
-        }
+      if (!listEl) return;
+      const filtered = activeLeadFilter === 'all' ? allMyLeads : allMyLeads.filter((l) => l.status === activeLeadFilter);
+      if (!filtered.length) {
+        listEl.innerHTML = `<div style="text-align:center;padding:32px 12px;color:var(--text-muted);"><p>Belum ada data konsultasi pada status ini.</p></div>`;
+      } else {
+        listEl.innerHTML = `<div style="display:flex;flex-direction:column;gap:12px;">${filtered.map(renderLeadCard).join('')}</div>`;
       }
     }
 
@@ -578,27 +925,27 @@ if (!cleanWa) cleanWa = '6283895811375';
         document.querySelectorAll('.client-filter-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         activeLeadFilter = btn.getAttribute('data-status') || 'all';
-        renderLeadsViews();
+        renderLeadsTab();
       });
     });
 
-    async function loadMyLeads() {
-      const { data, error } = await (supabase as any)
-        .from('leads')
-        .select('id, service_raw, budget_range, estimasi_min, estimasi_max, location, status, created_at, message')
-        .eq('user_id', currentUserId)
-        .order('created_at', { ascending: false });
+    async function loadPortalData() {
+      const [projRes, txRes, leadsRes] = await Promise.all([
+        (supabase as any).from('client_projects').select('*').eq('user_id', currentUserId).order('created_at', { ascending: false }),
+        (supabase as any).from('client_transactions').select('*').eq('user_id', currentUserId).order('tanggal_bayar', { ascending: false }),
+        (supabase as any).from('leads').select('id, service_raw, budget_range, estimasi_min, estimasi_max, location, status, created_at, message').eq('user_id', currentUserId).order('created_at', { ascending: false }),
+      ]);
 
-      if (error) {
-        const listEl = document.getElementById('myLeadsContainer');
-        if (listEl) listEl.innerHTML = `<p style="color:#f87171;">Gagal memuat riwayat: ${error.message}</p>`;
-        return;
-      }
-      allMyLeads = data || [];
-      renderLeadsViews();
+      allMyProjects = projRes.data || [];
+      allMyTx = txRes.data || [];
+      allMyLeads = leadsRes.data || [];
+
+      renderOverviewAndFinances();
+      renderProjectsTab();
+      renderTransactionsTab();
+      renderLeadsTab();
     }
 
-    // Initialize Portal Auth & Data
     async function initPortal() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
@@ -629,7 +976,6 @@ if (!cleanWa) cleanWa = '6283895811375';
         adminBanner.style.display = 'flex';
       }
 
-      // Prefill Profile & Consultation Forms with accurate user data
       (document.getElementById('profileFullName') as HTMLInputElement).value = fullName;
       (document.getElementById('profilePhone') as HTMLInputElement).value = phone;
       (document.getElementById('profileEmailReadonly') as HTMLInputElement).value = currentUserEmail;
@@ -641,7 +987,7 @@ if (!cleanWa) cleanWa = '6283895811375';
       if (loadingEl) loadingEl.style.display = 'none';
       if (bodyEl) bodyEl.style.display = 'block';
 
-      await loadMyLeads();
+      await loadPortalData();
     }
 
     // Embedded Estimator Logic
@@ -717,7 +1063,7 @@ if (!cleanWa) cleanWa = '6283895811375';
               ${rate.jenis_pekerjaan} (${rate.material_label}) · ${qty} ${rate.satuan}
             </p>
             <div style="padding:12px;border-radius:10px;background:rgba(181,139,85,0.1);border:1px solid rgba(181,139,85,0.28);font-size:12.5px;color:var(--text-main);line-height:1.55;margin-bottom:18px;">
-              Simulasi awal (±10%). Biaya akhir ditentukan setelah survei lokasi dan kesepakatan spesifikasi material.
+              Simulasi awal (±10%). Keputusan harga akhir ditentukan setelah survei lokasi dan kesepakatan material.
             </div>
             <button type="button" class="btn-admin btn-admin-primary" id="useEstForConsultBtn" style="width:100%;justify-content:center;">
               <i class="ri-chat-new-line"></i>
@@ -813,7 +1159,7 @@ if (!cleanWa) cleanWa = '6283895811375';
       if (alertEl) {
         alertEl.style.display = 'block';
         alertEl.className = 'client-alert client-alert-success';
-        alertEl.textContent = 'Pengajuan konsultasi berhasil disimpan ke Riwayat Konsultasi Anda!';
+        alertEl.textContent = 'Pengajuan konsultasi berhasil disimpan!';
       }
 
       if (waLink) {
@@ -834,7 +1180,7 @@ if (!cleanWa) cleanWa = '6283895811375';
       const banner = document.getElementById('consultEstBanner');
       if (banner) banner.style.display = 'none';
 
-      await loadMyLeads();
+      await loadPortalData();
     });
 
     // Update Profile
@@ -937,12 +1283,8 @@ if (!cleanWa) cleanWa = '6283895811375';
       background: rgba(181, 139, 85, 0.18);
       color: var(--gold-light);
     }
-    .client-tab-panel {
-      display: none;
-    }
-    .client-tab-panel.active {
-      display: block;
-    }
+    .client-tab-panel { display: none; }
+    .client-tab-panel.active { display: block; }
     .client-notice-banner {
       display: flex;
       align-items: center;
@@ -979,23 +1321,10 @@ if (!cleanWa) cleanWa = '6283895811375';
       border-color: var(--gold-primary);
       transform: translateY(-2px);
     }
-    .client-quick-card i {
-      font-size: 22px;
-      color: var(--gold-primary);
-    }
-    .client-quick-card strong {
-      font-size: 14.5px;
-    }
-    .client-quick-card span {
-      font-size: 12.5px;
-      color: var(--text-muted);
-      line-height: 1.5;
-    }
-    .client-filter-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .client-quick-card i { font-size: 22px; color: var(--gold-primary); }
+    .client-quick-card strong { font-size: 14.5px; }
+    .client-quick-card span { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+    .client-filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
     .client-filter-btn {
       border: 1px solid var(--admin-border);
       background: transparent;
@@ -1012,19 +1341,39 @@ if (!cleanWa) cleanWa = '6283895811375';
       color: #fff;
       border-color: var(--gold-primary);
     }
-    .client-lead-card {
+    .client-lead-card,
+    .client-subcard {
       background: rgba(255, 255, 255, 0.025);
       border: 1px solid var(--admin-border);
       border-radius: var(--radius-md);
       padding: 16px 18px;
     }
-    .client-stepper {
+    .client-progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+    }
+    .client-progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #b58b55, #e2c58f);
+      transition: width 0.3s ease;
+    }
+    .client-stepper,
+    .client-stepper-5 {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       margin-top: 14px;
       padding-top: 12px;
       border-top: 1px dashed var(--admin-border);
+    }
+    .client-stepper-5 {
+      grid-template-columns: repeat(5, 1fr);
+      border-top: none;
+      padding-top: 6px;
     }
     .client-step {
       display: flex;
@@ -1037,27 +1386,29 @@ if (!cleanWa) cleanWa = '6283895811375';
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.2);
     }
-    .client-step.done {
-      opacity: 1;
+    .client-step.done { opacity: 1; }
+    .client-step.done span { background: var(--gold-primary); }
+    .client-step small { font-size: 11px; color: var(--text-muted); }
+    .client-tx-summary-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+      margin-bottom: 16px;
     }
-    .client-step.done span {
-      background: var(--gold-primary);
-    }
-    .client-step small {
+    .client-tx-summary-grid small {
+      display: block;
       font-size: 11px;
       color: var(--text-muted);
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
     }
-    .client-form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 16px;
+    .client-tx-summary-grid strong {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: var(--gold-light);
     }
-    .client-two-col {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-      align-items: start;
-    }
+    .client-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .client-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; align-items: start; }
     .client-est-banner {
       padding: 12px 14px;
       border-radius: 10px;
@@ -1067,12 +1418,7 @@ if (!cleanWa) cleanWa = '6283895811375';
       font-size: 13px;
       margin-bottom: 16px;
     }
-    .client-alert {
-      padding: 10px 14px;
-      border-radius: 8px;
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
+    .client-alert { padding: 10px 14px; border-radius: 8px; font-size: 13px; margin-bottom: 16px; }
     .client-alert-error {
       background: rgba(248, 113, 113, 0.12);
       border: 1px solid rgba(248, 113, 113, 0.35);
@@ -1086,8 +1432,12 @@ if (!cleanWa) cleanWa = '6283895811375';
     @media (max-width: 900px) {
       .client-quick-grid,
       .client-form-grid,
-      .client-two-col {
+      .client-two-col,
+      .client-tx-summary-grid {
         grid-template-columns: 1fr;
+      }
+      .client-stepper-5 {
+        grid-template-columns: repeat(2, 1fr);
       }
     }
   </style>

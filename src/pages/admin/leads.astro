@@ -185,6 +185,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               <div>${budgetRange}</div>
               ${ongkirText ? `<div style="font-size: 11px; color: #34d399;">${ongkirText}</div>` : ''}
               <div style="font-size: 11px; color: var(--text-dim);">${locationName}</div>
+              ${lead.maps_url ? `<a href="${lead.maps_url}" target="_blank" rel="noopener noreferrer" style="font-size: 11px; color: var(--gold-light);"><i class="ri-map-pin-line"></i> Buka Sharlok Maps</a>` : ''}
             </td>
             <td>
               <select class="admin-select lead-status-select" data-id="${lead.id}" style="padding: 4px 8px; font-size: 12px; width: auto;">
@@ -277,14 +278,23 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </div>
           </div>
           <div>
-            <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Alamat Lengkap</label>
+            <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Alamat Lengkap &amp; Sharlok</label>
             <div style="font-size: 13.5px;">${lead.location || lead.city || 'Belum diisi'}</div>
+            ${lead.maps_url ? `<a href="${lead.maps_url}" target="_blank" rel="noopener noreferrer" style="font-size: 12px; color: var(--gold-light); display: inline-block; margin-top: 4px;"><i class="ri-map-pin-line"></i> Buka Sharlok Google Maps</a>` : ''}
           </div>
           <div>
             <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 4px;">Pesan Klien</label>
             <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--admin-border); border-radius: 8px; padding: 14px; font-size: 13.5px; white-space: pre-wrap; line-height: 1.6;">${lead.message || 'Tidak ada pesan tertulis.'}</div>
           </div>
           <form id="leadCalcForm" style="padding-top: 12px; border-top: 1px dashed var(--admin-border); display: grid; gap: 12px;">
+            <div>
+              <label for="leadLocationInput" style="font-size: 11px; text-transform: uppercase; color: var(--gold-light); display: block; margin-bottom: 4px;">Kelola Alamat Lengkap</label>
+              <input type="text" id="leadLocationInput" class="admin-input" value="${lead.location || ''}" placeholder="Alamat lengkap klien..." />
+            </div>
+            <div>
+              <label for="leadMapsInput" style="font-size: 11px; text-transform: uppercase; color: var(--gold-light); display: block; margin-bottom: 4px;">Link Sharlok Google Maps</label>
+              <input type="url" id="leadMapsInput" class="admin-input" value="${lead.maps_url || ''}" placeholder="https://www.google.com/maps?q=..." />
+            </div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
               <div>
                 <label for="leadOngkirInput" style="font-size: 11px; text-transform: uppercase; color: var(--gold-light); display: block; margin-bottom: 4px;">Ongkos Kirim Admin (Rp)</label>
@@ -297,7 +307,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </div>
             <div style="display: flex; justify-content: flex-end;">
               <button type="submit" class="btn-admin btn-admin-primary btn-sm" id="saveLeadCalcBtn">
-                <i class="ri-save-line"></i> Simpan Ongkir &amp; Budget Manual
+                <i class="ri-save-line"></i> Simpan Alamat, Sharlok, Ongkir &amp; Budget
               </button>
             </div>
           </form>
@@ -306,6 +316,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
       document.getElementById('leadCalcForm')?.addEventListener('submit', async (e) => {
         e.preventDefault();
+        const locVal = (document.getElementById('leadLocationInput') as HTMLInputElement).value.trim() || null;
+        const mapsVal = (document.getElementById('leadMapsInput') as HTMLInputElement).value.trim() || null;
         const ongkirVal = Number((document.getElementById('leadOngkirInput') as HTMLInputElement).value || 0);
         const budgetValRaw = (document.getElementById('leadBudgetManualInput') as HTMLInputElement).value.trim();
         const budgetVal = budgetValRaw ? Number(budgetValRaw) : null;
@@ -314,6 +326,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         const { error } = await (supabase as any)
           .from('leads')
           .update({
+            location: locVal,
+            maps_url: mapsVal,
             ongkos_kirim: ongkirVal,
             budget_manual: budgetVal,
             budget_range: budgetVal && budgetVal > 0 ? fmtRp(budgetVal) : lead.budget_range,
@@ -324,11 +338,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: 'Gagal menyimpan: ' + error.message, type: 'error' } }));
           return;
         }
+        lead.location = locVal;
+        lead.maps_url = mapsVal;
         lead.ongkos_kirim = ongkirVal;
         lead.budget_manual = budgetVal;
         if (budgetVal && budgetVal > 0) lead.budget_range = fmtRp(budgetVal);
         renderLeads();
-        window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: 'Ongkos kirim & budget manual tersimpan', type: 'success' } }));
+        window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: 'Alamat, sharlok, ongkir & budget tersimpan', type: 'success' } }));
       });
 
       modal.classList.add('open');

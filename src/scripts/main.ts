@@ -175,6 +175,46 @@ function initApp() {
     }
   }
 
+  const shareLocBtn = document.getElementById("shareLocBtn") as HTMLButtonElement | null;
+  const mapsUrlInput = document.getElementById("mapsUrl") as HTMLInputElement | null;
+  const shareLocStatus = document.getElementById("shareLocStatus");
+  shareLocBtn?.addEventListener("click", () => {
+    if (!navigator.geolocation) {
+      if (shareLocStatus) {
+        shareLocStatus.style.display = "block";
+        shareLocStatus.style.color = "#ef4444";
+        shareLocStatus.textContent = "Browser tidak mendukung GPS. Silakan tempel link Google Maps secara manual.";
+      }
+      return;
+    }
+    shareLocBtn.disabled = true;
+    const origText = shareLocBtn.innerHTML;
+    shareLocBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Mengambil lokasi...';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const url = `https://www.google.com/maps?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+        if (mapsUrlInput) mapsUrlInput.value = url;
+        if (shareLocStatus) {
+          shareLocStatus.style.display = "block";
+          shareLocStatus.style.color = "#16a34a";
+          shareLocStatus.textContent = "Lokasi GPS berhasil diambil dan siap dikirim!";
+        }
+        shareLocBtn.disabled = false;
+        shareLocBtn.innerHTML = origText;
+      },
+      () => {
+        if (shareLocStatus) {
+          shareLocStatus.style.display = "block";
+          shareLocStatus.style.color = "#ef4444";
+          shareLocStatus.textContent = "Izin lokasi ditolak. Pastikan GPS aktif atau tempel link Google Maps manual.";
+        }
+        shareLocBtn.disabled = false;
+        shareLocBtn.innerHTML = origText;
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  });
+
   form?.addEventListener("submit", async e => {
     e.preventDefault();
     const errorBox = document.getElementById("formError");
@@ -190,6 +230,7 @@ function initApp() {
     const budgetRaw = (document.getElementById("budget") as HTMLInputElement)?.value.trim() || "";
     const budgetNum = budgetRaw ? Number(budgetRaw) : null;
     const location = (document.getElementById("location") as HTMLTextAreaElement)?.value.trim() || "";
+    const mapsUrl = (document.getElementById("mapsUrl") as HTMLInputElement)?.value.trim() || "";
     const message = (document.getElementById("message") as HTMLTextAreaElement)?.value.trim() || "";
     const consentEl = document.getElementById("consent") as HTMLInputElement | null;
     const estimasiMinVal = (document.getElementById("estimasiMin") as HTMLInputElement)?.value;
@@ -270,6 +311,7 @@ function initApp() {
         budget_range: budgetLabel,
         budget_manual: budgetNum && budgetNum > 0 ? budgetNum : null,
         location: location || null,
+        maps_url: mapsUrl || null,
         message,
         estimasi_min: estimasiMinVal ? Number(estimasiMinVal) : null,
         estimasi_max: estimasiMaxVal ? Number(estimasiMaxVal) : null,
@@ -296,6 +338,7 @@ function initApp() {
       estimasiMinVal && estimasiMaxVal ? `• *Simulasi Estimator:* ${fmtRp(estimasiMinVal)} – ${fmtRp(estimasiMaxVal)}` : null,
       budgetLabel ? `• *Budget Pembayaran:* ${budgetLabel}` : null,
       location ? `• *Alamat Proyek:* ${location}` : null,
+      mapsUrl ? `• *Sharlok Maps:* ${mapsUrl}` : null,
       ``,
       `*Kebutuhan & Detail Ruangan:*`,
       message
@@ -310,12 +353,15 @@ function initApp() {
 
     const budgetEl = document.getElementById("budget") as HTMLInputElement | null;
     const locEl = document.getElementById("location") as HTMLTextAreaElement | null;
+    const mapsEl = document.getElementById("mapsUrl") as HTMLInputElement | null;
     const msgEl = document.getElementById("message") as HTMLTextAreaElement | null;
     const estMinEl = document.getElementById("estimasiMin") as HTMLInputElement | null;
     const estMaxEl = document.getElementById("estimasiMax") as HTMLInputElement | null;
     const estBannerEl = document.getElementById("estimatorSummaryBanner");
     if (budgetEl) budgetEl.value = "";
     if (locEl) locEl.value = "";
+    if (mapsEl) mapsEl.value = "";
+    if (shareLocStatus) shareLocStatus.style.display = "none";
     if (msgEl) msgEl.value = "";
     if (estMinEl) estMinEl.value = "";
     if (estMaxEl) estMaxEl.value = "";

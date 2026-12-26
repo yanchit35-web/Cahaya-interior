@@ -250,7 +250,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const [profRes, projRes, leadRes] = await Promise.all([
       (supabase as any).from('profiles').select('id, full_name, phone, role').order('created_at', { ascending: false }),
       (supabase as any).from('client_projects').select('*').order('created_at', { ascending: false }),
-      supabase.from('leads').select('id, user_id, name, phone, service_raw, location, ongkos_kirim, created_at').order('created_at', { ascending: false }),
+      supabase.from('leads').select('id, user_id, name, phone, service_raw, location, maps_url, ongkos_kirim, created_at').order('created_at', { ascending: false }),
     ]);
 
     profilesList = profRes.data || [];
@@ -328,16 +328,23 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               }
             </td>
             <td style="max-width:240px;">
-              ${
-                p.alamat_kirim
-                  ? `<div style="font-size:12px;font-weight:600;">${p.alamat_penerima || owner?.full_name || 'Penerima'} ${p.alamat_telepon ? '· ' + p.alamat_telepon : ''}</div>
-                     <div style="font-size:11.5px;color:var(--text-muted);margin:2px 0 4px;">${p.alamat_kirim}</div>
+              ${(() => {
+                const fallbackLead = leadsList.find((l) => l.id === p.lead_id) || leadsList.find((l) => l.user_id === p.user_id);
+                const addrText = p.alamat_kirim || fallbackLead?.location || p.lokasi || '';
+                const addrMaps = p.alamat_maps_url || fallbackLead?.maps_url || '';
+                const addrName = p.alamat_penerima || fallbackLead?.name || owner?.full_name || 'Penerima';
+                const addrPhone = p.alamat_telepon || fallbackLead?.phone || '';
+                const effectiveSt = p.alamat_status === 'belum_diisi' && (addrText || addrMaps) ? 'terverifikasi' : (p.alamat_status || 'belum_diisi');
+                const effBadge = ADDR_BADGES[effectiveSt] || ADDR_BADGES.belum_diisi;
+                return addrText || addrMaps
+                  ? `<div style="font-size:12px;font-weight:600;">${addrName} ${addrPhone ? '· ' + addrPhone : ''}</div>
+                     <div style="font-size:11.5px;color:var(--text-muted);margin:2px 0 4px;">${addrText || '-'}</div>
                      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
-                       <span class="badge-admin ${addrSt.cls}" style="font-size:10.5px;">${addrSt.label}</span>
-                       ${p.alamat_maps_url ? `<a href="${p.alamat_maps_url}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--gold-light);">Maps</a>` : ''}
+                       <span class="badge-admin ${effBadge.cls}" style="font-size:10.5px;">${effBadge.label}</span>
+                       ${addrMaps ? `<a href="${addrMaps}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--gold-light);"><i class="ri-map-pin-line"></i> Sharlok Maps</a>` : ''}
                      </div>`
-                  : `<span class="badge-admin badge-baru" style="font-size:10.5px;">Belum dikirim klien</span>`
-              }
+                  : `<span class="badge-admin badge-baru" style="font-size:10.5px;">Belum dikirim klien</span>`;
+              })()}
             </td>
             <td>
               <div style="display:flex;gap:8px;">
@@ -384,6 +391,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const addrName = document.getElementById('cpAddrName') as HTMLInputElement | null;
     const addrPhone = document.getElementById('cpAddrPhone') as HTMLInputElement | null;
     const addrText = document.getElementById('cpAddrText') as HTMLTextAreaElement | null;
+    const addrMaps = document.getElementById('cpAddrMaps') as HTMLInputElement | null;
     const addrStatus = document.getElementById('cpAddrStatus') as HTMLSelectElement | null;
     const locEl = document.getElementById('cpLocation') as HTMLInputElement | null;
     const ongkirEl = document.getElementById('cpOngkir') as HTMLInputElement | null;
@@ -391,8 +399,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     if (addrName && !addrName.value) addrName.value = lead?.name || prof?.full_name || '';
     if (addrPhone && !addrPhone.value) addrPhone.value = lead?.phone || prof?.phone || '';
     if (addrText && !addrText.value && lead?.location) addrText.value = lead.location;
+    if (addrMaps && !addrMaps.value && lead?.maps_url) addrMaps.value = lead.maps_url;
     if (locEl && !locEl.value && lead?.location) locEl.value = lead.location;
-    if (addrStatus && lead?.location) addrStatus.value = 'terverifikasi';
+    if (addrStatus && (lead?.location || lead?.maps_url)) addrStatus.value = 'terverifikasi';
     if (ongkirEl && (!ongkirEl.value || ongkirEl.value === '0') && lead?.ongkos_kirim) ongkirEl.value = String(lead.ongkos_kirim);
     if (svcEl && !svcEl.value && lead?.service_raw) svcEl.value = lead.service_raw;
   }
@@ -423,10 +432,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       (document.getElementById('cpAddrName') as HTMLInputElement).value = proj.alamat_penerima || '';
       (document.getElementById('cpAddrPhone') as HTMLInputElement).value = proj.alamat_telepon || '';
       (document.getElementById('cpAddrStatus') as HTMLSelectElement).value = proj.alamat_status || 'belum_diisi';
-      (document.getElementById('cpAddrText') as HTMLTextAreaElement).value = proj.alamat_kirim || '';
+      (document.getElementById('cpAddrText') as HTMLTextAreaElement).value = proj.alamat_kirim || proj.lokasi || '';
       (document.getElementById('cpAddrMaps') as HTMLInputElement).value = proj.alamat_maps_url || '';
       (document.getElementById('cpOngkir') as HTMLInputElement).value = String(Number(proj.ongkos_kirim || 0));
       (document.getElementById('cpAddrNote') as HTMLInputElement).value = proj.alamat_catatan_admin || '';
+      if (!proj.alamat_kirim || !proj.alamat_maps_url) prefillAddressFromLead(proj.user_id);
     } else {
       const selUser = (document.getElementById('cpUserId') as HTMLSelectElement)?.value;
       if (selUser) prefillAddressFromLead(selUser);

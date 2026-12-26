@@ -98,6 +98,15 @@ const mapsEmbedUrl = settings.google_maps_embed || 'https://maps.google.com/maps
           <label>Alamat Lengkap *
             <textarea id="location" rows={2} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Jl. ..., No. ..., RT/RW ..., Kec. ..., Kota ..., Kode Pos ..."></textarea>
           </label>
+          <label>Share Lokasi / Google Maps (Opsional, agar lebih akurat)
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <input id="mapsUrl" type="url" placeholder="Tempel link Google Maps atau klik Sharlok GPS..." style="flex:1; min-width:200px;" />
+              <button type="button" id="shareLocBtn" class="pill" style="padding:10px 14px; font-size:0.85rem; white-space:nowrap; cursor:pointer; background:rgba(201,169,110,0.16); border:1px solid rgba(201,169,110,0.45); color:inherit;">
+                <i class="ri-map-pin-user-line"></i> Sharlok GPS
+              </button>
+            </div>
+            <small id="shareLocStatus" style="display:none; font-size:0.8rem; color:#16a34a; margin-top:4px;"></small>
+          </label>
           <label>Kebutuhan & Catatan Khusus *<textarea id="message" rows={4} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Ceritakan gaya yang disukai (minimalis/modern), ukuran perkiraan, atau ruangan yang ingin direnovasi..."></textarea></label>
           <label style="display:flex; align-items:flex-start; gap:10px; flex-direction:row; font-size:0.88rem; line-height:1.5; cursor:pointer;">
             <input type="checkbox" id="consent" required style="width:18px; height:18px; margin-top:2px; flex-shrink:0;" />

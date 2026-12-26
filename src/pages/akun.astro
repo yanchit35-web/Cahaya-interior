@@ -340,6 +340,16 @@ if (!cleanWa) cleanWa = '6283895811375';
                   <textarea id="cLocation" class="admin-textarea" rows={2} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Jl. ..., No. ..., RT/RW ..., Kec. ..., Kota ..., Kode Pos ..."></textarea>
                 </div>
                 <div class="admin-form-group" style="grid-column: 1 / -1;">
+                  <label for="cMapsUrl">Share Lokasi / Google Maps (Opsional, agar lebih akurat)</label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <input type="url" id="cMapsUrl" class="admin-input" placeholder="Tempel link Google Maps atau klik tombol Sharlok GPS..." style="flex:1;min-width:200px;" />
+                    <button type="button" id="cShareLocBtn" class="btn-admin btn-admin-secondary" style="white-space:nowrap;">
+                      <i class="ri-map-pin-user-line"></i> Sharlok GPS
+                    </button>
+                  </div>
+                  <small id="cShareLocStatus" style="display:none;font-size:11.5px;color:#34d399;margin-top:4px;"></small>
+                </div>
+                <div class="admin-form-group" style="grid-column: 1 / -1;">
                   <label for="cMessage">Kebutuhan &amp; Catatan Ruangan *</label>
                   <textarea id="cMessage" class="admin-textarea" rows={4} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Ceritakan ukuran perkiraan, gaya desain yang diinginkan, atau ruangan yang akan dikerjakan..."></textarea>
                 </div>
@@ -966,6 +976,7 @@ if (!cleanWa) cleanWa = '6283895811375';
                     const addrName = p.alamat_penerima || fallbackLead?.name || '';
                     const addrPhone = p.alamat_telepon || fallbackLead?.phone || '';
                     const addrText = p.alamat_kirim || fallbackLead?.location || p.lokasi || '';
+                    const addrMaps = p.alamat_maps_url || fallbackLead?.maps_url || '';
                     const aSt = p.alamat_status || (addrText ? 'terverifikasi' : 'belum_diisi');
                     const badgeHtml =
                       aSt === 'terverifikasi'
@@ -989,7 +1000,7 @@ if (!cleanWa) cleanWa = '6283895811375';
                       <div style="font-size:13px;line-height:1.6;color:var(--text-main);">
                         <div><strong>${addrName || 'Klien'}</strong> ${addrPhone ? '· ' + addrPhone : ''}</div>
                         <div style="color:var(--text-muted);">${addrText || 'Belum ada alamat lengkap.'}</div>
-                        ${p.alamat_maps_url ? `<a href="${p.alamat_maps_url}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--gold-light);">Buka Google Maps <i class="ri-external-link-line"></i></a>` : ''}
+                        ${addrMaps ? `<a href="${addrMaps}" target="_blank" rel="noopener noreferrer" style="font-size:12px;color:var(--gold-light);"><i class="ri-map-pin-line"></i> Buka Sharlok Maps <i class="ri-external-link-line"></i></a>` : ''}
                       </div>
                       <form class="client-address-form" data-id="${p.id}" style="display:none;gap:10px;margin-top:12px;padding-top:12px;border-top:1px dashed var(--admin-border);">
                         <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(200px, 1fr));gap:10px;">
@@ -1003,7 +1014,7 @@ if (!cleanWa) cleanWa = '6283895811375';
                           </div>
                           <div>
                             <label style="display:block;font-size:11.5px;color:var(--text-muted);margin-bottom:4px;">Link Google Maps (Opsional)</label>
-                            <input type="url" name="alamat_maps_url" class="admin-input" value="${p.alamat_maps_url || ''}" placeholder="https://maps.app.goo.gl/..." />
+                            <input type="url" name="alamat_maps_url" class="admin-input" value="${addrMaps}" placeholder="https://maps.app.goo.gl/..." />
                           </div>
                         </div>
                         <div>
@@ -1604,6 +1615,47 @@ if (!cleanWa) cleanWa = '6283895811375';
       }
     });
 
+    // Sharlok GPS Button inside Portal
+    const cShareLocBtn = document.getElementById('cShareLocBtn') as HTMLButtonElement | null;
+    const cMapsUrlInput = document.getElementById('cMapsUrl') as HTMLInputElement | null;
+    const cShareLocStatus = document.getElementById('cShareLocStatus');
+    cShareLocBtn?.addEventListener('click', () => {
+      if (!navigator.geolocation) {
+        if (cShareLocStatus) {
+          cShareLocStatus.style.display = 'block';
+          cShareLocStatus.style.color = '#f87171';
+          cShareLocStatus.textContent = 'Browser tidak mendukung GPS. Silakan tempel link Google Maps secara manual.';
+        }
+        return;
+      }
+      cShareLocBtn.disabled = true;
+      const origHtml = cShareLocBtn.innerHTML;
+      cShareLocBtn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Mengambil lokasi...';
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const url = `https://www.google.com/maps?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+          if (cMapsUrlInput) cMapsUrlInput.value = url;
+          if (cShareLocStatus) {
+            cShareLocStatus.style.display = 'block';
+            cShareLocStatus.style.color = '#34d399';
+            cShareLocStatus.textContent = 'Lokasi GPS berhasil diambil dan siap dikirim!';
+          }
+          cShareLocBtn.disabled = false;
+          cShareLocBtn.innerHTML = origHtml;
+        },
+        () => {
+          if (cShareLocStatus) {
+            cShareLocStatus.style.display = 'block';
+            cShareLocStatus.style.color = '#f87171';
+            cShareLocStatus.textContent = 'Izin lokasi ditolak. Pastikan GPS aktif atau tempel link Google Maps manual.';
+          }
+          cShareLocBtn.disabled = false;
+          cShareLocBtn.innerHTML = origHtml;
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    });
+
     // Consultation Form Submit inside Portal
     document.getElementById('clientConsultForm')?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -1619,6 +1671,7 @@ if (!cleanWa) cleanWa = '6283895811375';
       const budgetRaw = (document.getElementById('cBudget') as HTMLInputElement).value.trim();
       const budgetNum = budgetRaw ? Number(budgetRaw) : null;
       const location = (document.getElementById('cLocation') as HTMLTextAreaElement).value.trim();
+      const mapsUrl = (document.getElementById('cMapsUrl') as HTMLInputElement)?.value.trim() || '';
       const message = (document.getElementById('cMessage') as HTMLTextAreaElement).value.trim();
       const estMin = (document.getElementById('cEstMin') as HTMLInputElement).value;
       const estMax = (document.getElementById('cEstMax') as HTMLInputElement).value;
@@ -1649,6 +1702,7 @@ if (!cleanWa) cleanWa = '6283895811375';
         budget_range: budgetLabel,
         budget_manual: budgetNum && budgetNum > 0 ? budgetNum : null,
         location: location || null,
+        maps_url: mapsUrl || null,
         message,
         estimasi_min: estMin ? Number(estMin) : null,
         estimasi_max: estMax ? Number(estMax) : null,
@@ -1683,6 +1737,7 @@ if (!cleanWa) cleanWa = '6283895811375';
           `• Layanan: ${service}\n` +
           (estMin && estMax ? `• Simulasi: ${fmtRp(Number(estMin))} – ${fmtRp(Number(estMax))}\n` : '') +
           (location ? `• Lokasi: ${location}\n` : '') +
+          (mapsUrl ? `• Sharlok Maps: ${mapsUrl}\n` : '') +
           `• Kebutuhan: ${message}`
         );
         waLink.href = `https://wa.me/${studioWa}?text=${waMsg}`;
@@ -1691,6 +1746,8 @@ if (!cleanWa) cleanWa = '6283895811375';
 
       (document.getElementById('cBudget') as HTMLInputElement).value = '';
       (document.getElementById('cLocation') as HTMLTextAreaElement).value = '';
+      if (cMapsUrlInput) cMapsUrlInput.value = '';
+      if (cShareLocStatus) cShareLocStatus.style.display = 'none';
       (document.getElementById('cMessage') as HTMLTextAreaElement).value = '';
       (document.getElementById('cEstMin') as HTMLInputElement).value = '';
       (document.getElementById('cEstMax') as HTMLInputElement).value = '';

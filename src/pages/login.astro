@@ -85,12 +85,12 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 
           <!-- VIEW: DAFTAR (User / Klien) -->
           <div id="viewRegister" role="tabpanel" aria-labelledby="tabRegister" style="display: none;">
-            <form id="userRegisterForm" class="auth-form" novalidate>
+            <form id="userRegisterForm" class="auth-form" autocomplete="off" novalidate>
               <div class="auth-field">
                 <label for="regName">Nama Lengkap</label>
                 <div class="auth-input-wrap">
                   <i class="ri-user-line auth-input-icon"></i>
-                  <input type="text" id="regName" placeholder="Nama lengkap Anda" required autocomplete="name" />
+                  <input type="text" id="regName" placeholder="Nama lengkap Anda" required autocomplete="off" />
                 </div>
               </div>
 
@@ -98,7 +98,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
                 <label for="regEmail">Email</label>
                 <div class="auth-input-wrap">
                   <i class="ri-mail-line auth-input-icon"></i>
-                  <input type="email" id="regEmail" placeholder="nama@email.com" required autocomplete="email" />
+                  <input type="email" id="regEmail" placeholder="nama@email.com" required autocomplete="off" />
                 </div>
               </div>
 
@@ -156,9 +156,41 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     alertBox.textContent = '';
   }
 
-  function showView(mode: 'login' | 'register') {
+  const loginForm = document.getElementById('unifiedLoginForm') as HTMLFormElement | null;
+  const registerForm = document.getElementById('userRegisterForm') as HTMLFormElement | null;
+
+  function translateAuthError(err: any, fallback: string): string {
+    const code = String(err?.code || '').toLowerCase();
+    const msg = String(err?.message || '').toLowerCase();
+    if (code === 'over_email_send_rate_limit' || msg.includes('rate limit')) {
+      return 'Batas pengiriman email konfirmasi tercapai. Silakan nonaktifkan "Confirm email" di Supabase Dashboard atau coba lagi beberapa saat.';
+    }
+    if (code === 'email_not_confirmed' || msg.includes('email not confirmed')) {
+      return 'Email Anda belum diverifikasi. Silakan cek kotak masuk (atau folder Spam) untuk mengaktifkan akun.';
+    }
+    if (code === 'user_already_exists' || msg.includes('already registered') || msg.includes('already exists')) {
+      return 'Email ini sudah terdaftar. Silakan masuk melalui tab Masuk.';
+    }
+    if (code === 'invalid_credentials' || msg.includes('invalid login credentials')) {
+      return 'Email atau kata sandi salah. Silakan periksa kembali.';
+    }
+    if (msg.includes('weak password') || code === 'weak_password') {
+      return 'Kata sandi terlalu lemah. Gunakan minimal 6 karakter.';
+    }
+    return err?.message || fallback;
+  }
+
+  function showView(mode: 'login' | 'register', resetForms = true) {
     clearAlert();
     const isLogin = mode === 'login';
+    if (resetForms) {
+      if (isLogin) {
+        registerForm?.reset();
+      } else {
+        registerForm?.reset();
+        loginForm?.reset();
+      }
+    }
     tabLogin?.classList.toggle('active', isLogin);
     tabRegister?.classList.toggle('active', !isLogin);
     tabLogin?.setAttribute('aria-selected', String(isLogin));
@@ -239,11 +271,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         await routeByRole(data.session.user.id);
       }
     } catch (err: any) {
-      showAlert(
-        err?.message === 'Invalid login credentials'
-          ? 'Email atau kata sandi salah. Silakan periksa kembali.'
-          : (err?.message || 'Gagal masuk. Silakan coba lagi.')
-      );
+      showAlert(translateAuthError(err, 'Gagal masuk. Silakan coba lagi.'));
       if (btn) {
         btn.disabled = false;
         btn.innerHTML = '<span>Masuk</span> <i class="ri-arrow-right-line"></i>';
@@ -287,14 +315,15 @@ import BaseLayout from '../layouts/BaseLayout.astro';
         },
       });
       if (error) throw error;
+      registerForm?.reset();
       if (data.session) {
         window.location.href = '/akun';
       } else {
-        showView('login');
+        showView('login', true);
         showAlert('Akun berhasil dibuat! Silakan cek email Anda untuk verifikasi lalu masuk.', 'success');
       }
     } catch (err: any) {
-      showAlert(err?.message || 'Gagal membuat akun. Silakan coba lagi.');
+      showAlert(translateAuthError(err, 'Gagal membuat akun. Silakan coba lagi.'));
     } finally {
       if (btn) {
         btn.disabled = false;

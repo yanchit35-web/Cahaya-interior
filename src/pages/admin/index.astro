@@ -2,6 +2,45 @@
 import AdminLayout from '../../layouts/AdminLayout.astro';
 ---
 <AdminLayout title="Dashboard" active="dashboard">
+  <!-- KPI PROYEK & KEUANGAN KLIEN -->
+  <div class="kpi-grid" style="margin-bottom: 24px;">
+    <div class="kpi-card">
+      <div class="kpi-card-header">
+        <span class="kpi-label">Proyek Klien Berjalan</span>
+        <div class="kpi-icon"><i class="ri-building-4-line"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiActiveClientProj">0</div>
+      <div class="kpi-sub" id="kpiActiveClientProjSub">0 selesai · 0 total</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-card-header">
+        <span class="kpi-label">Keputusan Harga Akhir</span>
+        <div class="kpi-icon"><i class="ri-price-tag-3-line"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiClientTotalPrice" style="font-size: 20px; color: var(--gold-light);">Rp 0</div>
+      <div class="kpi-sub">Total nilai proyek klien</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-card-header">
+        <span class="kpi-label">Sudah Dibayar Klien</span>
+        <div class="kpi-icon"><i class="ri-check-double-line"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiClientTotalPaid" style="font-size: 20px; color: #34d399;">Rp 0</div>
+      <div class="kpi-sub">Pembayaran terverifikasi lunas</div>
+    </div>
+
+    <div class="kpi-card">
+      <div class="kpi-card-header">
+        <span class="kpi-label">Sisa Pembayaran Klien</span>
+        <div class="kpi-icon"><i class="ri-wallet-3-line"></i></div>
+      </div>
+      <div class="kpi-value" id="kpiClientTotalRem" style="font-size: 20px; color: #fbbf24;">Rp 0</div>
+      <div class="kpi-sub">Sisa tagihan per proyek</div>
+    </div>
+  </div>
+
   <!-- KPI STATS GRID -->
   <div class="kpi-grid">
     <div class="kpi-card">
@@ -55,6 +94,35 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       <i class="ri-whatsapp-line"></i>
       <span>Ubah Nomor WhatsApp & Info</span>
     </a>
+  </div>
+
+  <!-- RINGKASAN PROYEK & PEMBAYARAN PER PROYEK KLIEN -->
+  <div class="admin-panel" style="margin-bottom: 24px;">
+    <div class="admin-panel-header">
+      <div class="admin-panel-title">
+        <i class="ri-building-4-line" style="color: var(--gold-primary);"></i>
+        <span>Ringkasan Proyek Berjalan &amp; Status Pembayaran per Proyek</span>
+      </div>
+      <a href="/admin/client-projects" class="btn-admin btn-admin-secondary" style="font-size: 12px;">
+        Kelola Proyek <i class="ri-arrow-right-line"></i>
+      </a>
+    </div>
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Klien &amp; Proyek</th>
+            <th>Status &amp; Progres</th>
+            <th>Harga Akhir</th>
+            <th>Sudah Dibayar</th>
+            <th>Sisa Pembayaran</th>
+          </tr>
+        </thead>
+        <tbody id="adminProjSummaryTbody">
+          <tr><td colspan="5" style="text-align:center;padding:28px;color:var(--text-muted);">Memuat proyek klien...</td></tr>
+        </tbody>
+      </table>
+    </div>
   </div>
 
   <!-- RECENT LEADS TABLE -->
@@ -143,13 +211,76 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           { count: leadsCount, data: recentLeads },
           { count: projectsCount },
           { count: servicesCount },
-          { count: testimonialsCount }
+          { count: testimonialsCount },
+          { data: clientProjects },
+          { data: clientTxs },
+          { data: clientProfiles }
         ] = await Promise.all([
           supabase.from('leads').select('*', { count: 'exact' }).order('created_at', { ascending: false }).limit(5),
           supabase.from('projects').select('*', { count: 'exact', head: true }),
           supabase.from('services').select('*', { count: 'exact', head: true }),
-          supabase.from('testimonials').select('*', { count: 'exact', head: true })
+          supabase.from('testimonials').select('*', { count: 'exact', head: true }),
+          (supabase as any).from('client_projects').select('*').order('created_at', { ascending: false }),
+          (supabase as any).from('client_transactions').select('*'),
+          (supabase as any).from('profiles').select('id, full_name')
         ]);
+
+        const fmtRp = (v: number) =>
+          new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v);
+
+        const cProjs = clientProjects || [];
+        const cTxs = clientTxs || [];
+        const cProfs = clientProfiles || [];
+        const isDone = (p: any) => p.tahap_pengerjaan === 'selesai' || Number(p.persentase_progres || 0) >= 100;
+        const activeCount = cProjs.filter((p: any) => !isDone(p)).length;
+        const doneCount = cProjs.filter((p: any) => isDone(p)).length;
+
+        let sumPrice = 0;
+        let sumPaid = 0;
+        let sumRem = 0;
+        const projRowsHtml = cProjs.map((p: any) => {
+          const owner = cProfs.find((u: any) => u.id === p.user_id);
+          const pPrice = Number(p.harga_akhir || 0) + Number(p.ongkos_kirim || 0);
+          const pPaid = cTxs
+            .filter((t: any) => t.project_id === p.id && t.status_pembayaran === 'lunas')
+            .reduce((s: number, t: any) => s + Number(t.jumlah || 0), 0);
+          const pRem = pPrice > 0 ? Math.max(0, pPrice - pPaid) : 0;
+          sumPrice += pPrice;
+          sumPaid += pPaid;
+          sumRem += pRem;
+          const done = isDone(p);
+          return `
+            <tr>
+              <td>
+                <strong>${p.judul_proyek}</strong>
+                <div style="font-size:11.5px;color:var(--text-muted);">${owner?.full_name || 'Klien'} · ${p.jenis_layanan}</div>
+              </td>
+              <td>
+                <span class="status-badge ${done ? 'deal' : 'dihubungi'}">${done ? 'Selesai (100%)' : `${p.persentase_progres}% Berjalan`}</span>
+              </td>
+              <td style="color:var(--gold-light);font-weight:600;">${pPrice ? fmtRp(pPrice) : 'Belum ditetapkan'}</td>
+              <td style="color:#34d399;font-weight:600;">${fmtRp(pPaid)}</td>
+              <td style="color:${pRem > 0 ? '#fbbf24' : '#34d399'};font-weight:600;">${fmtRp(pRem)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const setTxt = (id: string, val: string) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = val;
+        };
+        setTxt('kpiActiveClientProj', String(activeCount));
+        setTxt('kpiActiveClientProjSub', `${doneCount} selesai · ${cProjs.length} total`);
+        setTxt('kpiClientTotalPrice', fmtRp(sumPrice));
+        setTxt('kpiClientTotalPaid', fmtRp(sumPaid));
+        setTxt('kpiClientTotalRem', fmtRp(sumRem));
+
+        const projSummaryTbody = document.getElementById('adminProjSummaryTbody');
+        if (projSummaryTbody) {
+          projSummaryTbody.innerHTML = cProjs.length
+            ? projRowsHtml
+            : '<tr><td colspan="5" style="text-align:center;padding:28px;color:var(--text-muted);">Belum ada proyek klien.</td></tr>';
+        }
 
         // Update KPIs
         const kpiLeads = document.getElementById('kpiLeads');

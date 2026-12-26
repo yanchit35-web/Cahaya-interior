@@ -969,7 +969,10 @@ if (!cleanWa) cleanWa = '6283895811375';
       const avatarEl = document.getElementById('clientAvatar');
       const emailEl = document.getElementById('clientEmailText');
       if (avatarEl) avatarEl.textContent = fullName.charAt(0).toUpperCase();
-      if (emailEl) emailEl.textContent = `${fullName} (${currentUserEmail})`;
+      if (emailEl) {
+        emailEl.textContent = fullName;
+        emailEl.title = currentUserEmail;
+      }
 
       const adminBanner = document.getElementById('adminRedirectBanner');
       if (adminBanner && ADMIN_ROLES.includes(role)) {

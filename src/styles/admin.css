@@ -746,18 +746,77 @@ select option {
   .admin-sidebar.open {
     transform: translateX(0);
   }
+  #sidebarCloseBtn {
+    display: inline-flex !important;
+  }
   .admin-main {
     margin-left: 0;
     width: 100%;
   }
   .admin-menu-toggle {
     display: flex;
+    flex-shrink: 0;
   }
   .admin-topbar {
-    padding: 0 20px;
+    padding: 0 16px;
+    gap: 12px;
+  }
+  .admin-topbar > div:first-child {
+    min-width: 0;
+    flex: 1;
+    gap: 10px !important;
+  }
+  .admin-title-wrap {
+    min-width: 0;
+    flex: 1;
+  }
+  .admin-title-wrap h1,
+  .admin-title-wrap span {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .admin-topbar-tools {
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .admin-user-pill {
+    max-width: 150px;
+    padding: 4px 10px 4px 4px;
+  }
+  .admin-user-pill span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
   .admin-content {
-    padding: 20px;
+    padding: 16px;
+  }
+}
+
+@media (max-width: 640px) {
+  .admin-topbar {
+    height: auto;
+    min-height: 62px;
+    padding: 10px 14px;
+  }
+  .admin-title-wrap h1 {
+    font-size: 15px;
+  }
+  .admin-title-wrap span {
+    font-size: 11px;
+  }
+  .admin-user-pill {
+    padding: 3px;
+    gap: 0;
+  }
+  .admin-user-pill span {
+    display: none;
+  }
+  .admin-btn-logout {
+    padding: 7px 11px;
+    font-size: 12px;
   }
 }
 

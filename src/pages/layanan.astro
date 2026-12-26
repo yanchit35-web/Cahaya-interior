@@ -11,21 +11,21 @@ try {
 }
 
 const displayServices = services.length > 0 ? services : [
-  { slug: 'kitchen', title: 'Kitchen Set', excerpt: 'Dapur custom yang mengutamakan alur kerja, penyimpanan, estetika, dan ketahanan.', image_url: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85' },
-  { slug: 'bedroom', title: 'Bedroom Set', excerpt: 'Wardrobe, bed backdrop, meja dan storage yang menyatu dengan karakter kamar.', image_url: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85' },
-  { slug: 'tv', title: 'TV Backdrop', excerpt: 'Focal point ruang keluarga dengan komposisi panel, storage, lighting, dan material pilihan.', image_url: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=85' },
-  { slug: 'partisi', title: 'Partisi', excerpt: 'Membagi ruang tanpa mengorbankan cahaya, sirkulasi, dan estetika.', image_url: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85' },
-  { slug: 'kanopi', title: 'Kanopi', excerpt: 'Solusi pelindung eksterior yang dirancang agar kuat sekaligus menyatu dengan bangunan.', image_url: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1400&q=85' },
-  { slug: 'custom', title: 'Custom Furniture', excerpt: 'Furniture custom berdasarkan ukuran ruang, kebutuhan penyimpanan, dan gaya interior.', image_url: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85' }
+  { slug: 'kitchen', title: 'Kitchen Set', excerpt: 'Dapur custom yang mengutamakan alur kerja, penyimpanan, estetika, dan ketahanan.', image_url: '/images/services/kitchen-set.jpg' },
+  { slug: 'bedroom', title: 'Bedroom Set', excerpt: 'Wardrobe, bed backdrop, meja dan storage yang menyatu dengan karakter kamar.', image_url: '/images/services/bedroom-set.jpg' },
+  { slug: 'tv', title: 'TV Backdrop', excerpt: 'Focal point ruang keluarga dengan komposisi panel, storage, lighting, dan material pilihan.', image_url: '/images/services/tv-backdrop.jpg' },
+  { slug: 'partisi', title: 'Partisi', excerpt: 'Membagi ruang tanpa mengorbankan cahaya, sirkulasi, dan estetika.', image_url: '/images/services/partisi.jpg' },
+  { slug: 'kanopi', title: 'Kanopi', excerpt: 'Solusi pelindung eksterior yang dirancang agar kuat sekaligus menyatu dengan bangunan.', image_url: '/images/services/kanopi.jpg' },
+  { slug: 'custom', title: 'Custom Furniture', excerpt: 'Furniture custom berdasarkan ukuran ruang, kebutuhan penyimpanan, dan gaya interior.', image_url: '/images/services/custom-furniture.jpg' }
 ];
 
 const serviceImages: Record<string, string> = {
-  kitchen: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85',
-  bedroom: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85',
-  tv: 'https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=1400&q=85',
-  partisi: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=1400&q=85',
-  kanopi: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=1400&q=85',
-  custom: 'https://images.unsplash.com/photo-1616486338812-3dadae4b4ace?auto=format&fit=crop&w=1400&q=85'
+  kitchen: '/images/services/kitchen-set.jpg',
+  bedroom: '/images/services/bedroom-set.jpg',
+  tv: '/images/services/tv-backdrop.jpg',
+  partisi: '/images/services/partisi.jpg',
+  kanopi: '/images/services/kanopi.jpg',
+  custom: '/images/services/custom-furniture.jpg'
 };
 ---
 <BaseLayout
@@ -46,7 +46,7 @@ const serviceImages: Record<string, string> = {
       <div class="container service-detail-grid">
         {displayServices.map((service, index) => {
           const num = String(index + 1).padStart(2, '0');
-          const img = service.image_url || serviceImages[service.slug] || 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1400&q=85';
+          const img = (service.image_url && !service.image_url.includes('unsplash.com')) ? service.image_url : (serviceImages[service.slug] || '/images/services/kitchen-set.jpg');
           return (
             <article id={service.slug} class="detail-card reveal">
               <div class="detail-image">

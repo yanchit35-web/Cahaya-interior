@@ -193,11 +193,17 @@ function initApp() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const url = `https://www.google.com/maps?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+        const acc = Math.round(pos.coords.accuracy || 0);
         if (locFieldInput) locFieldInput.value = url;
         if (shareLocStatus) {
           shareLocStatus.style.display = "block";
-          shareLocStatus.style.color = "#16a34a";
-          shareLocStatus.textContent = "Lokasi GPS berhasil diambil ke kolom alamat dan siap dikirim!";
+          if (acc > 150) {
+            shareLocStatus.style.color = "#d97706";
+            shareLocStatus.textContent = `Lokasi terambil (akurasi ±${acc}m — kurang presisi di laptop/Wi-Fi). Klik "Pilih Pin di Google Maps" lalu salin-tempel link agar 100% akurat.`;
+          } else {
+            shareLocStatus.style.color = "#16a34a";
+            shareLocStatus.textContent = `Lokasi GPS presisi (±${acc}m) berhasil diambil dan siap dikirim!`;
+          }
         }
         shareLocBtn.disabled = false;
         shareLocBtn.innerHTML = origText;
@@ -211,7 +217,7 @@ function initApp() {
         shareLocBtn.disabled = false;
         shareLocBtn.innerHTML = origText;
       },
-      { enableHighAccuracy: true, timeout: 10000 }
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
     );
   });
 

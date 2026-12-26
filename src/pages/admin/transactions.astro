@@ -182,9 +182,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       <form id="quickPriceForm">
         <input type="hidden" id="qpProjectId" />
         <div class="admin-modal-body">
-          <div id="qpProjectLabel" style="font-size: 13px; color: var(--gold-light); margin-bottom: 14px; font-weight: 600;"></div>
+          <div id="qpProjectLabel" style="font-size: 13px; color: var(--gold-light); margin-bottom: 12px; font-weight: 600;"></div>
+          <div style="padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--admin-border); margin-bottom: 14px; font-size: 12.5px;">
+            <span style="color: var(--text-muted);">Harga Awal / Budget Klien:</span>
+            <strong id="qpClientInitialPrice" style="color: var(--text-main); margin-left: 6px;">-</strong>
+          </div>
           <div class="admin-form-group">
-            <label for="qpHargaAkhir">Harga Akhir Proyek (Rp) *</label>
+            <label for="qpHargaAkhir">Harga Baru dari Admin (Rp) *</label>
             <input type="number" id="qpHargaAkhir" class="admin-input" min="1" step="1" placeholder="Contoh: 25000000" required />
           </div>
           <div class="admin-form-group">
@@ -208,6 +212,32 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       </form>
     </div>
   </div>
+
+  <!-- MODAL TOLAK PEMBAYARAN DENGAN CATATAN -->
+  <div class="admin-modal-backdrop" id="rejectTxModal">
+    <div class="admin-modal" style="max-width: 480px;">
+      <div class="admin-modal-header">
+        <h3 style="font-size: 16px; font-weight: 600;">Tolak Pembayaran &amp; Buat Catatan</h3>
+        <button class="btn-icon" id="closeRejectTxModal"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="rejectTxForm">
+        <input type="hidden" id="rejectTxId" />
+        <div class="admin-modal-body">
+          <div id="rejectTxSummary" style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;"></div>
+          <div class="admin-form-group">
+            <label for="rejectTxReason">Alasan / Catatan Penolakan untuk Klien *</label>
+            <textarea id="rejectTxReason" class="admin-textarea" rows={3} required placeholder="Contoh: Bukti transfer buram / nominal belum sesuai, silakan upload ulang bukti yang jelas..."></textarea>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-admin btn-admin-outline" id="cancelRejectTxModal">Batal</button>
+          <button type="submit" class="btn-admin btn-admin-primary" style="background: #dc2626; border-color: #dc2626;">
+            <i class="ri-close-circle-line"></i> Tolak &amp; Kembalikan Tagihan ke Klien
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 </AdminLayout>
 
 <script>
@@ -215,6 +245,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   let profilesList: any[] = [];
   let projectsList: any[] = [];
+  let leadsList: any[] = [];
   let txList: any[] = [];
   let activeProjFilter = 'all';
   let activeTxFilter = 'all';
@@ -227,15 +258,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   }
 
   async function loadAll() {
-    const [profRes, projRes, txRes] = await Promise.all([
+    const [profRes, projRes, txRes, leadRes] = await Promise.all([
       (supabase as any).from('profiles').select('id, full_name, phone, role'),
       (supabase as any).from('client_projects').select('*').order('created_at', { ascending: false }),
       (supabase as any).from('client_transactions').select('*').order('tanggal_bayar', { ascending: false }),
+      supabase.from('leads').select('id, user_id, budget_manual, estimasi_min, estimasi_max'),
     ]);
 
     profilesList = profRes.data || [];
     projectsList = projRes.data || [];
     txList = txRes.data || [];
+    leadsList = leadRes.data || [];
 
     renderProjectBilling();
     renderTransactions();
@@ -325,6 +358,8 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     tbody.innerHTML = filtered
       .map(({ p, totalDue, paid, rem, payState, hasPendingBill }) => {
         const owner = profilesList.find((u) => u.id === p.user_id);
+        const lead = leadsList.find((l) => l.id === p.lead_id) || leadsList.find((l) => l.user_id === p.user_id);
+        const initialClientPrice = Number(p.estimasi_awal || lead?.budget_manual || lead?.estimasi_max || 0);
         const st = STATE_BADGE[payState] || STATE_BADGE.belum_bayar;
         const dp30 = totalDue > 0 ? Math.round(totalDue * 0.3) : 0;
 
@@ -336,6 +371,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </td>
             <td>
               <div style="font-weight:600;">${totalDue ? fmtRp(totalDue) : 'Belum ditetapkan'}</div>
+              ${initialClientPrice ? `<div style="font-size:11px;color:var(--gold-light);">Harga Awal Klien: ${fmtRp(initialClientPrice)}</div>` : ''}
               ${Number(p.ongkos_kirim || 0) > 0 ? `<div style="font-size:11px;color:var(--text-muted);">Termasuk ongkir ${fmtRp(Number(p.ongkos_kirim))}</div>` : ''}
             </td>
             <td style="color:#34d399;font-weight:600;">${fmtRp(paid)}</td>
@@ -389,8 +425,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         const proj = projectsList.find((x) => x.id === (btn as HTMLElement).dataset.id);
         if (!proj) return;
         const owner = profilesList.find((u) => u.id === proj.user_id);
+        const lead = leadsList.find((l) => l.id === proj.lead_id) || leadsList.find((l) => l.user_id === proj.user_id);
+        const initPrice = Number(proj.estimasi_awal || lead?.budget_manual || lead?.estimasi_max || 0);
         (document.getElementById('qpProjectId') as HTMLInputElement).value = proj.id;
         (document.getElementById('qpProjectLabel') as HTMLElement).textContent = `${owner?.full_name || 'Klien'} · ${proj.judul_proyek}`;
+        (document.getElementById('qpClientInitialPrice') as HTMLElement).textContent = initPrice ? fmtRp(initPrice) : 'Belum ada';
         (document.getElementById('qpHargaAkhir') as HTMLInputElement).value = proj.harga_akhir ? String(proj.harga_akhir) : '';
         (document.getElementById('qpOngkir') as HTMLInputElement).value = String(Number(proj.ongkos_kirim || 0));
         (document.getElementById('qpStatusHarga') as HTMLSelectElement).value = proj.keputusan_harga_status || 'disetujui';
@@ -452,10 +491,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                 ${
                   t.status_pembayaran === 'menunggu_verifikasi'
                     ? `<button type="button" class="btn-admin btn-admin-primary verify-tx-btn" data-id="${t.id}" data-status="lunas" style="padding:4px 8px;font-size:11px;">Verifikasi</button>
-                       <button type="button" class="btn-admin btn-admin-secondary verify-tx-btn" data-id="${t.id}" data-status="dibatalkan" style="padding:4px 8px;font-size:11px;">Tolak</button>`
+                       <button type="button" class="btn-admin btn-admin-secondary reject-tx-btn" data-id="${t.id}" style="padding:4px 8px;font-size:11px;">Tolak</button>`
                     : ''
                 }
               </div>
+              ${t.catatan_penolakan ? `<div style="font-size:11px;color:#fca5a5;margin-top:4px;">Ditolak: ${t.catatan_penolakan}</div>` : ''}
             </td>
           </tr>
         `;
@@ -468,14 +508,27 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         const nextStatus = (btn as HTMLElement).dataset.status;
         const { error } = await (supabase as any)
           .from('client_transactions')
-          .update({ status_pembayaran: nextStatus })
+          .update({ status_pembayaran: nextStatus, catatan_penolakan: null })
           .eq('id', txId);
         if (error) {
           toast(error.message, 'error');
           return;
         }
-        toast(nextStatus === 'lunas' ? 'Pembayaran diverifikasi lunas!' : 'Pembayaran ditolak.');
+        toast('Pembayaran diverifikasi lunas!');
         await loadAll();
+      })
+    );
+
+    tbody.querySelectorAll('.reject-tx-btn').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const tx = txList.find((x) => x.id === (btn as HTMLElement).dataset.id);
+        if (!tx) return;
+        const owner = profilesList.find((u) => u.id === tx.user_id);
+        (document.getElementById('rejectTxId') as HTMLInputElement).value = tx.id;
+        (document.getElementById('rejectTxSummary') as HTMLElement).textContent =
+          `${owner?.full_name || 'Klien'} · ${tx.termin} (${fmtRp(Number(tx.jumlah))})`;
+        (document.getElementById('rejectTxReason') as HTMLTextAreaElement).value = '';
+        document.getElementById('rejectTxModal')?.classList.add('open');
       })
     );
   }
@@ -603,6 +656,32 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     }
     toast('Harga proyek disimpan! Sisa tagihan otomatis terhitung.');
     quickPriceModal?.classList.remove('open');
+    await loadAll();
+  });
+
+  const rejectTxModal = document.getElementById('rejectTxModal');
+  document.getElementById('closeRejectTxModal')?.addEventListener('click', () => rejectTxModal?.classList.remove('open'));
+  document.getElementById('cancelRejectTxModal')?.addEventListener('click', () => rejectTxModal?.classList.remove('open'));
+  document.getElementById('rejectTxForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = (document.getElementById('rejectTxId') as HTMLInputElement).value;
+    const reason = (document.getElementById('rejectTxReason') as HTMLTextAreaElement).value.trim();
+    if (!id || !reason) return;
+
+    const { error } = await (supabase as any)
+      .from('client_transactions')
+      .update({
+        status_pembayaran: 'menunggu_pembayaran',
+        catatan_penolakan: reason,
+      })
+      .eq('id', id);
+
+    if (error) {
+      toast(error.message, 'error');
+      return;
+    }
+    toast('Pembayaran ditolak & tagihan dikembalikan ke klien beserta catatan.');
+    rejectTxModal?.classList.remove('open');
     await loadAll();
   });
 

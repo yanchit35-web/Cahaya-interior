@@ -339,10 +339,15 @@ if (!cleanWa) cleanWa = '6283895811375';
                 <div class="admin-form-group" style="grid-column: 1 / -1;">
                   <label for="cLocation">Alamat / Share Lokasi *</label>
                   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">
-                    <textarea id="cLocation" class="admin-textarea" rows={2} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Ketik alamat lengkap manual ATAU klik tombol Sharlok GPS..." style="flex:1;min-width:220px;"></textarea>
-                    <button type="button" id="cShareLocBtn" class="btn-admin btn-admin-secondary" style="white-space:nowrap;">
-                      <i class="ri-map-pin-user-line"></i> Sharlok GPS
-                    </button>
+                    <textarea id="cLocation" class="admin-textarea" rows={2} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Ketik alamat lengkap manual ATAU klik tombol Sharlok GPS / tempel link Google Maps..." style="flex:1;min-width:220px;"></textarea>
+                    <div style="display:flex;flex-direction:column;gap:6px;">
+                      <button type="button" id="cShareLocBtn" class="btn-admin btn-admin-secondary" style="white-space:nowrap;">
+                        <i class="ri-map-pin-user-line"></i> Sharlok GPS
+                      </button>
+                      <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;color:var(--gold-light);text-align:center;text-decoration:underline;">
+                        Pilih Pin di Google Maps
+                      </a>
+                    </div>
                   </div>
                   <small id="cShareLocStatus" style="display:none;font-size:11.5px;color:#34d399;margin-top:4px;"></small>
                 </div>
@@ -898,10 +903,22 @@ if (!cleanWa) cleanWa = '6283895811375';
                       <strong style="font-size:14px;"><i class="ri-price-tag-3-line" style="color:var(--gold-primary);"></i> Keputusan Akhir Harga</strong>
                       <span class="badge-admin ${pStatus.cls}">${pStatus.label}</span>
                     </div>
-                    <div style="font-family:'Playfair Display',serif;font-size:24px;font-weight:600;color:var(--gold-light);margin-bottom:6px;">
-                      ${finalPrice ? fmtRp(finalPrice) : 'Menunggu Penetapan'}
-                    </div>
-                    ${p.estimasi_awal ? `<div style="font-size:12px;color:var(--text-muted);margin-bottom:6px;">Estimasi awal: ${fmtRp(Number(p.estimasi_awal))}</div>` : ''}
+                    ${(() => {
+                      const matchedLead = allMyLeads.find((l) => l.id === p.lead_id) || allMyLeads[0];
+                      const initialClientPrice = Number(p.estimasi_awal || matchedLead?.budget_manual || matchedLead?.estimasi_max || 0);
+                      return `
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;padding:10px 12px;border-radius:8px;background:rgba(255,255,255,0.03);border:1px solid var(--admin-border);">
+                          <div>
+                            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Harga Awal Klien</div>
+                            <div style="font-size:15px;font-weight:600;color:var(--text-main);margin-top:2px;">${initialClientPrice ? fmtRp(initialClientPrice) : '-'}</div>
+                          </div>
+                          <div>
+                            <div style="font-size:11px;color:var(--text-muted);text-transform:uppercase;">Harga Baru dari Admin</div>
+                            <div style="font-family:'Playfair Display',serif;font-size:18px;font-weight:600;color:var(--gold-light);margin-top:2px;">${finalPrice ? fmtRp(finalPrice) : 'Menunggu Penetapan'}</div>
+                          </div>
+                        </div>
+                      `;
+                    })()}
                     <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;">
                       Sudah dibayar: <strong style="color:#34d399;">${fmtRp(pPaid)}</strong> · Sisa: <strong style="color:#fbbf24;">${fmtRp(remaining)}</strong>
                     </div>
@@ -1213,12 +1230,16 @@ if (!cleanWa) cleanWa = '6283895811375';
                   .map((b) => {
                     const proj = allMyProjects.find((p) => p.id === b.project_id);
                     return `
-                      <div class="client-lead-card" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;">
+                      <div class="client-lead-card" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;${b.catatan_penolakan ? 'border-color:rgba(248,113,113,0.45);' : ''}">
                         <div>
-                          <div style="font-weight:600;font-size:15px;">${b.termin} · <span style="color:var(--gold-light);">${fmtRp(Number(b.jumlah))}</span></div>
+                          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <div style="font-weight:600;font-size:15px;">${b.termin} · <span style="color:var(--gold-light);">${fmtRp(Number(b.jumlah))}</span></div>
+                            ${b.catatan_penolakan ? '<span class="badge-admin badge-batal">Pembayaran Ditolak · Upload Ulang</span>' : ''}
+                          </div>
                           <div style="font-size:12.5px;color:var(--text-muted);margin-top:4px;">Proyek: <strong>${proj?.judul_proyek || 'Proyek Interior'}</strong> (${b.kode_transaksi})</div>
                           <div style="font-size:12.5px;color:#e2c58f;margin-top:4px;"><i class="ri-bank-line"></i> Rekening Tujuan: <strong>${b.rekening_tujuan || 'Hubungi Admin Studio'}</strong></div>
                           ${b.catatan ? `<div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Catatan Admin: ${b.catatan}</div>` : ''}
+                          ${b.catatan_penolakan ? `<div style="font-size:12.5px;color:#fca5a5;margin-top:6px;padding:8px 10px;border-radius:8px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.3);"><i class="ri-error-warning-line"></i> <strong>Alasan Penolakan Admin:</strong> ${b.catatan_penolakan}</div>` : ''}
                         </div>
                         <button type="button" class="btn-admin btn-admin-primary approve-pay-bill-btn" data-tx-id="${b.id}">
                           <i class="ri-check-double-line"></i> Setujui &amp; Bayar
@@ -1372,6 +1393,7 @@ if (!cleanWa) cleanWa = '6283895811375';
           bukti_url: proofUrl,
           tanggal_bayar: new Date().toISOString(),
           catatan: note || null,
+          catatan_penolakan: null,
         })
         .eq('id', txId);
 
@@ -1642,11 +1664,17 @@ if (!cleanWa) cleanWa = '6283895811375';
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const url = `https://www.google.com/maps?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
+          const acc = Math.round(pos.coords.accuracy || 0);
           if (cLocInput) cLocInput.value = url;
           if (cShareLocStatus) {
             cShareLocStatus.style.display = 'block';
-            cShareLocStatus.style.color = '#34d399';
-            cShareLocStatus.textContent = 'Lokasi GPS berhasil diambil ke kolom alamat dan siap dikirim!';
+            if (acc > 150) {
+              cShareLocStatus.style.color = '#fbbf24';
+              cShareLocStatus.textContent = `Lokasi terambil (akurasi ±${acc}m — kurang presisi di laptop/Wi-Fi). Klik "Pilih Pin di Google Maps" lalu salin-tempel link agar 100% akurat.`;
+            } else {
+              cShareLocStatus.style.color = '#34d399';
+              cShareLocStatus.textContent = `Lokasi GPS presisi (±${acc}m) berhasil diambil dan siap dikirim!`;
+            }
           }
           cShareLocBtn.disabled = false;
           cShareLocBtn.innerHTML = origHtml;
@@ -1660,7 +1688,7 @@ if (!cleanWa) cleanWa = '6283895811375';
           cShareLocBtn.disabled = false;
           cShareLocBtn.innerHTML = origHtml;
         },
-        { enableHighAccuracy: true, timeout: 10000 }
+        { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
       );
     });
 

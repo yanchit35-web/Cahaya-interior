@@ -97,10 +97,15 @@ const mapsEmbedUrl = settings.google_maps_embed || 'https://maps.google.com/maps
           </label>
           <label>Alamat / Share Lokasi *
             <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:flex-start;">
-              <textarea id="location" rows={2} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Ketik alamat lengkap manual ATAU klik Sharlok GPS..." style="flex:1; min-width:220px;"></textarea>
-              <button type="button" id="shareLocBtn" class="pill" style="padding:10px 14px; font-size:0.85rem; white-space:nowrap; cursor:pointer; background:rgba(201,169,110,0.16); border:1px solid rgba(201,169,110,0.45); color:inherit;">
-                <i class="ri-map-pin-user-line"></i> Sharlok GPS
-              </button>
+              <textarea id="location" rows={2} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Ketik alamat lengkap manual ATAU klik Sharlok GPS / tempel link Google Maps..." style="flex:1; min-width:220px;"></textarea>
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <button type="button" id="shareLocBtn" class="pill" style="padding:10px 14px; font-size:0.85rem; white-space:nowrap; cursor:pointer; background:rgba(201,169,110,0.16); border:1px solid rgba(201,169,110,0.45); color:inherit;">
+                  <i class="ri-map-pin-user-line"></i> Sharlok GPS
+                </button>
+                <a href="https://maps.google.com" target="_blank" rel="noopener noreferrer" style="font-size:0.75rem; color:inherit; opacity:0.8; text-align:center; text-decoration:underline;">
+                  Pilih Pin di Google Maps
+                </a>
+              </div>
             </div>
             <small id="shareLocStatus" style="display:none; font-size:0.8rem; color:#16a34a; margin-top:4px;"></small>
           </label>

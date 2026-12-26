@@ -95,10 +95,10 @@ const mapsEmbedUrl = settings.google_maps_embed || 'https://maps.google.com/maps
           <label>Budget Pembayaran Manual (Rp, Opsional)
             <input id="budget" type="number" min="0" step="50000" placeholder="Isi nominal budget Anda, contoh: 15000000" />
           </label>
-          <label>Alamat Lengkap Proyek (untuk hitung ongkos kirim) *
-            <textarea id="location" rows={2} required placeholder="Jl. ..., No. ..., RT/RW ..., Kec. ..., Kota ..., Kode Pos ..."></textarea>
+          <label>Alamat Lengkap *
+            <textarea id="location" rows={2} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Jl. ..., No. ..., RT/RW ..., Kec. ..., Kota ..., Kode Pos ..."></textarea>
           </label>
-          <label>Kebutuhan & Catatan Khusus *<textarea id="message" rows={4} required placeholder="Ceritakan gaya yang disukai (minimalis/modern), ukuran perkiraan, atau ruangan yang ingin direnovasi..."></textarea></label>
+          <label>Kebutuhan & Catatan Khusus *<textarea id="message" rows={4} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Ceritakan gaya yang disukai (minimalis/modern), ukuran perkiraan, atau ruangan yang ingin direnovasi..."></textarea></label>
           <label style="display:flex; align-items:flex-start; gap:10px; flex-direction:row; font-size:0.88rem; line-height:1.5; cursor:pointer;">
             <input type="checkbox" id="consent" required style="width:18px; height:18px; margin-top:2px; flex-shrink:0;" />
             <span>Saya menyetujui data konsultasi ini disimpan dan dihubungi oleh tim Cahaya Interior melalui WhatsApp. *</span>

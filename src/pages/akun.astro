@@ -336,12 +336,12 @@ if (!cleanWa) cleanWa = '6283895811375';
                   <input type="number" id="cBudget" class="admin-input" min="0" step="50000" placeholder="Contoh: 15000000" />
                 </div>
                 <div class="admin-form-group" style="grid-column: 1 / -1;">
-                  <label for="cLocation">Alamat Lengkap Proyek (untuk hitung ongkos kirim) *</label>
-                  <textarea id="cLocation" class="admin-textarea" rows={2} required placeholder="Jl. ..., No. ..., RT/RW ..., Kec. ..., Kota ..., Kode Pos ..."></textarea>
+                  <label for="cLocation">Alamat Lengkap *</label>
+                  <textarea id="cLocation" class="admin-textarea" rows={2} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Jl. ..., No. ..., RT/RW ..., Kec. ..., Kota ..., Kode Pos ..."></textarea>
                 </div>
                 <div class="admin-form-group" style="grid-column: 1 / -1;">
                   <label for="cMessage">Kebutuhan &amp; Catatan Ruangan *</label>
-                  <textarea id="cMessage" class="admin-textarea" rows={4} required placeholder="Ceritakan ukuran perkiraan, gaya desain yang diinginkan, atau ruangan yang akan dikerjakan..."></textarea>
+                  <textarea id="cMessage" class="admin-textarea" rows={4} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Ceritakan ukuran perkiraan, gaya desain yang diinginkan, atau ruangan yang akan dikerjakan..."></textarea>
                 </div>
                 <div style="grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 12px; align-items: center;">
                   <button type="submit" class="btn-admin btn-admin-primary" id="cSubmitBtn">
@@ -1598,7 +1598,7 @@ if (!cleanWa) cleanWa = '6283895811375';
         if (alertEl) {
           alertEl.style.display = 'block';
           alertEl.className = 'client-alert client-alert-error';
-          alertEl.textContent = 'Pastikan Nama, Nomor WhatsApp, Alamat Lengkap Proyek, dan Kebutuhan Ruangan terisi dengan benar.';
+          alertEl.textContent = 'Pastikan Nama, Nomor WhatsApp, Alamat Lengkap, dan Kebutuhan Ruangan terisi dengan benar.';
         }
         return;
       }

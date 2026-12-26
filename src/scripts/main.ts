@@ -212,7 +212,7 @@ function initApp() {
     }
     if (!location || location.length < 8) {
       if (errorBox) {
-        errorBox.textContent = "Mohon isi alamat lengkap proyek Anda agar tim dapat menghitung ongkos kirim.";
+        errorBox.textContent = "Mohon isi alamat lengkap Anda terlebih dahulu.";
         errorBox.style.display = "block";
       }
       return;

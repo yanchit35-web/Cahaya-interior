@@ -1,14 +1,14 @@
 [api]
 enabled = true
 port = 54321
-schemas = ["public", "storage", "graphql_public"]
+schemas = ["public", "graphql_public"]
 extra_search_path = ["public", "extensions"]
 max_rows = 1000
 
 [db]
 port = 54322
 shadow_port = 54320
-major_version = 15
+major_version = 17
 
 [studio]
 enabled = true
@@ -24,22 +24,22 @@ pop3_port = 54326
 
 [storage]
 enabled = true
-file_size_limit = "8MiB"
+file_size_limit = "50MiB"
 
 [auth]
 enabled = true
 port = 54325
-site_url = "http://localhost:4321"
-additional_redirect_urls = ["https://localhost:4321"]
+site_url = "https://cahaya-interior-serang.vercel.app"
+additional_redirect_urls = ["https://cahaya-interior-serang.vercel.app/**", "http://localhost:4321/**"]
 jwt_expiry = 3600
 enable_refresh_token_rotation = true
 refresh_token_reuse_interval = 10
-enable_signup = false
+enable_signup = true
 enable_anonymous_sign_ins = false
 enable_manual_linking = false
 
 [auth.email]
-enable_signup = false
+enable_signup = true
 double_confirm_changes = true
 enable_confirmations = false
 

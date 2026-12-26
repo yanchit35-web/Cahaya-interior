@@ -333,7 +333,7 @@ if (!cleanWa) cleanWa = '6283895811375';
                 </div>
                 <div class="admin-form-group">
                   <label for="cBudget">Budget Pembayaran Manual (Rp, Opsional)</label>
-                  <input type="number" id="cBudget" class="admin-input" min="0" step="50000" placeholder="Contoh: 15000000" />
+                  <input type="number" id="cBudget" class="admin-input" min="0" step="1" placeholder="Contoh: 15000000" />
                 </div>
                 <div class="admin-form-group" style="grid-column: 1 / -1;">
                   <label for="cLocation">Alamat Lengkap *</label>
@@ -489,7 +489,7 @@ if (!cleanWa) cleanWa = '6283895811375';
 
           <div class="admin-form-group">
             <label for="payAmount">Nominal Pembayaran (Rp) * <small style="color:var(--text-muted);">(bisa disesuaikan manual)</small></label>
-            <input type="number" id="payAmount" class="admin-input" min="0" step="10000" required />
+            <input type="number" id="payAmount" class="admin-input" min="1" step="1" required />
           </div>
 
           <div class="admin-form-group">

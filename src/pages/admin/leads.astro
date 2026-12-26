@@ -288,11 +288,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
               <div>
                 <label for="leadOngkirInput" style="font-size: 11px; text-transform: uppercase; color: var(--gold-light); display: block; margin-bottom: 4px;">Ongkos Kirim Admin (Rp)</label>
-                <input type="number" id="leadOngkirInput" class="admin-input" min="0" step="10000" value="${Number(lead.ongkos_kirim || 0)}" placeholder="0" />
+                <input type="number" id="leadOngkirInput" class="admin-input" min="0" step="1" value="${Number(lead.ongkos_kirim || 0)}" placeholder="0" />
               </div>
               <div>
                 <label for="leadBudgetManualInput" style="font-size: 11px; text-transform: uppercase; color: var(--gold-light); display: block; margin-bottom: 4px;">Budget Pembayaran Manual (Rp)</label>
-                <input type="number" id="leadBudgetManualInput" class="admin-input" min="0" step="50000" value="${lead.budget_manual ? Number(lead.budget_manual) : ''}" placeholder="Isi nominal manual..." />
+                <input type="number" id="leadBudgetManualInput" class="admin-input" min="0" step="1" value="${lead.budget_manual ? Number(lead.budget_manual) : ''}" placeholder="Isi nominal manual..." />
               </div>
             </div>
             <div style="display: flex; justify-content: flex-end;">

@@ -99,11 +99,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px;">
             <div class="admin-form-group">
               <label for="cpEstInitial">Estimasi Awal (Rp)</label>
-              <input type="number" id="cpEstInitial" class="admin-input" min="0" step="50000" placeholder="12000000" />
+              <input type="number" id="cpEstInitial" class="admin-input" min="0" step="1" placeholder="12000000" />
             </div>
             <div class="admin-form-group">
               <label for="cpFinalPrice">Keputusan Harga Akhir (Rp)</label>
-              <input type="number" id="cpFinalPrice" class="admin-input" min="0" step="50000" placeholder="11500000" />
+              <input type="number" id="cpFinalPrice" class="admin-input" min="0" step="1" placeholder="11500000" />
             </div>
             <div class="admin-form-group">
               <label for="cpPriceStatus">Status Harga</label>
@@ -186,7 +186,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               </div>
               <div class="admin-form-group">
                 <label for="cpOngkir">Ongkos Kirim (Rp)</label>
-                <input type="number" id="cpOngkir" class="admin-input" min="0" step="10000" placeholder="0" />
+                <input type="number" id="cpOngkir" class="admin-input" min="0" step="1" placeholder="0" />
               </div>
             </div>
             <div class="admin-form-group">

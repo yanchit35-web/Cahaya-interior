@@ -406,8 +406,7 @@ function initApp() {
         headerLink.href = targetHref;
         headerLink.title = targetLabel;
         headerLink.setAttribute('aria-label', targetLabel);
-        const icon = headerLink.querySelector('i');
-        if (icon) icon.className = targetIcon;
+        headerLink.textContent = targetLabel;
       }
 
       const mobileLink = document.getElementById('mobileAuthLink') as HTMLAnchorElement | null;

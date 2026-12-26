@@ -179,10 +179,27 @@ body {
 }
 
 .site-header:not(.scrolled) .icon-btn,
-.site-header:not(.scrolled) .menu-toggle {
+.site-header:not(.scrolled) .menu-toggle,
+.site-header:not(.scrolled) .header-auth-pill {
   color: #ffffff !important;
-  border-color: rgba(255, 255, 255, 0.35) !important;
+  border: 1px solid rgba(255, 255, 255, 0.35) !important;
   background: rgba(0, 0, 0, 0.25) !important;
+  backdrop-filter: blur(8px);
+}
+
+.header-auth-pill {
+  height: 40px;
+  padding: 0 16px !important;
+  font-size: 11px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.header-auth-pill:hover {
+  background: var(--gold-accent) !important;
+  border-color: var(--gold-accent) !important;
+  color: #ffffff !important;
 }
 
 .site-header:not(.scrolled) .pill-dark {
@@ -270,10 +287,20 @@ html:not(.dark) .site-header.scrolled .desktop-nav a.active:after {
 
 :root:not(.dark) .site-header.scrolled .icon-btn,
 :root:not(.dark) .site-header.scrolled .menu-toggle,
+:root:not(.dark) .site-header.scrolled .header-auth-pill,
 html:not(.dark) .site-header.scrolled .icon-btn,
-html:not(.dark) .site-header.scrolled .menu-toggle {
+html:not(.dark) .site-header.scrolled .menu-toggle,
+html:not(.dark) .site-header.scrolled .header-auth-pill {
   color: #171714 !important;
-  border-color: rgba(23, 23, 20, 0.25) !important;
+  border: 1px solid rgba(23, 23, 20, 0.25) !important;
+  background: transparent !important;
+}
+
+:root:not(.dark) .site-header.scrolled .header-auth-pill:hover,
+html:not(.dark) .site-header.scrolled .header-auth-pill:hover {
+  background: var(--gold-dark) !important;
+  border-color: var(--gold-dark) !important;
+  color: #ffffff !important;
 }
 
 :root:not(.dark) .site-header.scrolled .pill-dark,

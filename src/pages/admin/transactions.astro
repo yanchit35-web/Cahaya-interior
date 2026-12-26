@@ -171,6 +171,43 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       </form>
     </div>
   </div>
+
+  <!-- MODAL ATUR HARGA AKHIR & ONGKIR PROYEK -->
+  <div class="admin-modal-backdrop" id="quickPriceModal">
+    <div class="admin-modal" style="max-width: 480px;">
+      <div class="admin-modal-header">
+        <h3 style="font-size: 16px; font-weight: 600;">Tetapkan Harga Akhir Proyek</h3>
+        <button class="btn-icon" id="closeQuickPriceModal"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="quickPriceForm">
+        <input type="hidden" id="qpProjectId" />
+        <div class="admin-modal-body">
+          <div id="qpProjectLabel" style="font-size: 13px; color: var(--gold-light); margin-bottom: 14px; font-weight: 600;"></div>
+          <div class="admin-form-group">
+            <label for="qpHargaAkhir">Harga Akhir Proyek (Rp) *</label>
+            <input type="number" id="qpHargaAkhir" class="admin-input" min="1" step="1" placeholder="Contoh: 25000000" required />
+          </div>
+          <div class="admin-form-group">
+            <label for="qpOngkir">Ongkos Kirim (Rp)</label>
+            <input type="number" id="qpOngkir" class="admin-input" min="0" step="1" placeholder="0" />
+          </div>
+          <div class="admin-form-group">
+            <label for="qpStatusHarga">Status Keputusan Harga</label>
+            <select id="qpStatusHarga" class="admin-select">
+              <option value="disetujui">Disetujui</option>
+              <option value="menunggu">Menunggu Konfirmasi Klien</option>
+            </select>
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-admin btn-admin-outline" id="cancelQuickPriceModal">Batal</button>
+          <button type="submit" class="btn-admin btn-admin-primary">
+            <i class="ri-save-line"></i> Simpan Harga Proyek
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 </AdminLayout>
 
 <script>
@@ -210,16 +247,19 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const paid = pTxs
       .filter((t) => t.status_pembayaran === 'lunas')
       .reduce((s, t) => s + Number(t.jumlah || 0), 0);
+    const pendingBillSum = pTxs
+      .filter((t) => t.status_pembayaran === 'menunggu_pembayaran' || t.status_pembayaran === 'menunggu_verifikasi')
+      .reduce((s, t) => s + Number(t.jumlah || 0), 0);
     const hasPendingVerify = pTxs.some((t) => t.status_pembayaran === 'menunggu_verifikasi');
     const hasPendingBill = pTxs.some((t) => t.status_pembayaran === 'menunggu_pembayaran');
-    const rem = Math.max(0, totalDue - paid);
+    const rem = totalDue > 0 ? Math.max(0, totalDue - paid) : pendingBillSum;
 
     let payState = 'belum_bayar';
     if (totalDue > 0 && paid >= totalDue) payState = 'lunas';
     else if (hasPendingVerify) payState = 'menunggu_verifikasi';
     else if (paid > 0) payState = 'sudah_dp';
 
-    return { totalDue, paid, rem, payState, hasPendingVerify, hasPendingBill };
+    return { totalDue, paid, rem, pendingBillSum, payState, hasPendingVerify, hasPendingBill };
   }
 
   function renderProjectBilling() {
@@ -299,7 +339,10 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
               ${Number(p.ongkos_kirim || 0) > 0 ? `<div style="font-size:11px;color:var(--text-muted);">Termasuk ongkir ${fmtRp(Number(p.ongkos_kirim))}</div>` : ''}
             </td>
             <td style="color:#34d399;font-weight:600;">${fmtRp(paid)}</td>
-            <td style="color:${rem > 0 ? '#fbbf24' : '#34d399'};font-weight:600;">${fmtRp(rem)}</td>
+            <td style="color:${rem > 0 ? '#fbbf24' : totalDue === 0 ? '#fbbf24' : '#34d399'};font-weight:600;">
+              ${totalDue === 0 && rem === 0 ? '<span style="font-size:12px;">Belum ada harga</span>' : fmtRp(rem)}
+              ${totalDue === 0 && rem > 0 ? '<div style="font-size:11px;color:var(--text-muted);font-weight:400;">Dari tagihan terkirim</div>' : ''}
+            </td>
             <td>
               <span class="badge-admin ${st.cls}">${totalDue === 0 && paid === 0 ? 'Harga Belum Ditetapkan' : totalDue === 0 && paid > 0 ? 'Sudah DP · Harga Belum Ditetapkan' : st.label}</span>
               ${hasPendingBill ? `<div style="font-size:11px;color:var(--gold-light);margin-top:4px;">Tagihan terkirim ke klien</div>` : ''}
@@ -310,12 +353,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                   payState === 'lunas'
                     ? `<span style="font-size:12px;color:#34d399;font-weight:600;"><i class="ri-check-double-line"></i> Lunas</span>`
                     : totalDue === 0
-                      ? `<button type="button" class="btn-admin btn-admin-primary btn-sm quick-bill-btn" data-id="${p.id}" data-termin="${paid > 0 ? 'Termin Lanjutan' : 'DP 30%'}" data-amount="0" style="font-size:11.5px;padding:5px 10px;">
-                           <i class="ri-send-plane-line"></i> Kirim Tagihan
-                         </button>
-                         <a href="/admin/client-projects" class="btn-admin btn-admin-secondary btn-sm" style="font-size:11.5px;padding:5px 10px;text-decoration:none;">
+                      ? `<button type="button" class="btn-admin btn-admin-primary btn-sm quick-price-btn" data-id="${p.id}" style="font-size:11.5px;padding:5px 10px;">
                            <i class="ri-price-tag-3-line"></i> Atur Harga
-                         </a>`
+                         </button>
+                         <button type="button" class="btn-admin btn-admin-secondary btn-sm quick-bill-btn" data-id="${p.id}" data-termin="${paid > 0 ? 'Termin Lanjutan' : 'DP 30%'}" data-amount="0" style="font-size:11.5px;padding:5px 10px;">
+                           <i class="ri-send-plane-line"></i> Kirim Tagihan
+                         </button>`
                       : `${
                           paid === 0 && rem > 0
                             ? `<button type="button" class="btn-admin btn-admin-primary btn-sm quick-bill-btn" data-id="${p.id}" data-termin="DP 30%" data-amount="${dp30}" style="font-size:11.5px;padding:5px 10px;">
@@ -338,6 +381,20 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       btn.addEventListener('click', () => {
         const el = btn as HTMLElement;
         openBillModal(el.dataset.id || '', el.dataset.termin || '', Number(el.dataset.amount || 0));
+      })
+    );
+
+    tbody.querySelectorAll('.quick-price-btn').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        const proj = projectsList.find((x) => x.id === (btn as HTMLElement).dataset.id);
+        if (!proj) return;
+        const owner = profilesList.find((u) => u.id === proj.user_id);
+        (document.getElementById('qpProjectId') as HTMLInputElement).value = proj.id;
+        (document.getElementById('qpProjectLabel') as HTMLElement).textContent = `${owner?.full_name || 'Klien'} · ${proj.judul_proyek}`;
+        (document.getElementById('qpHargaAkhir') as HTMLInputElement).value = proj.harga_akhir ? String(proj.harga_akhir) : '';
+        (document.getElementById('qpOngkir') as HTMLInputElement).value = String(Number(proj.ongkos_kirim || 0));
+        (document.getElementById('qpStatusHarga') as HTMLSelectElement).value = proj.keputusan_harga_status || 'disetujui';
+        document.getElementById('quickPriceModal')?.classList.add('open');
       })
     );
   }
@@ -517,6 +574,35 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     toast('Tagihan DP / Termin berhasil dikirim ke akun klien!');
     txForm.reset();
     txModal?.classList.remove('open');
+    await loadAll();
+  });
+
+  const quickPriceModal = document.getElementById('quickPriceModal');
+  document.getElementById('closeQuickPriceModal')?.addEventListener('click', () => quickPriceModal?.classList.remove('open'));
+  document.getElementById('cancelQuickPriceModal')?.addEventListener('click', () => quickPriceModal?.classList.remove('open'));
+  document.getElementById('quickPriceForm')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const id = (document.getElementById('qpProjectId') as HTMLInputElement).value;
+    const harga = Number((document.getElementById('qpHargaAkhir') as HTMLInputElement).value || 0);
+    const ongkir = Number((document.getElementById('qpOngkir') as HTMLInputElement).value || 0);
+    const statusHarga = (document.getElementById('qpStatusHarga') as HTMLSelectElement).value;
+    if (!id || harga <= 0) return;
+
+    const { error } = await (supabase as any)
+      .from('client_projects')
+      .update({
+        harga_akhir: harga,
+        ongkos_kirim: ongkir,
+        keputusan_harga_status: statusHarga,
+      })
+      .eq('id', id);
+
+    if (error) {
+      toast(error.message, 'error');
+      return;
+    }
+    toast('Harga proyek disimpan! Sisa tagihan otomatis terhitung.');
+    quickPriceModal?.classList.remove('open');
     await loadAll();
   });
 

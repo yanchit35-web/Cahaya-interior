@@ -11,7 +11,7 @@ insert into public.site_settings (key, value) values
 ('tagline',            '"Premium Interior Studio"'),
 ('logo_path',          'null'),
 ('favicon_path',       'null'),
-('whatsapp_number',    '"081319985708"'),
+('whatsapp_number',    '"083895811375"'),
 ('email',              '"cahayainterior356@gmail.com"'),
 ('address',            '"Serang, Banten"'),
 ('hours',              '"Senin–Sabtu · 08.00–17.00"'),

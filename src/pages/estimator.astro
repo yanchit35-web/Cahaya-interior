@@ -10,10 +10,10 @@ const [rates, settings] = await Promise.all([
   getSiteSettings().catch(() => ({} as Record<string, any>)),
 ]);
 
-const rawWa = settings.whatsapp || '081319985708';
+const rawWa = settings.whatsapp || '083895811375';
 let cleanWa = rawWa.replace(/[^0-9]/g, '');
 if (cleanWa.startsWith('0')) cleanWa = '62' + cleanWa.slice(1);
-if (!cleanWa) cleanWa = '6281319985708';
+if (!cleanWa) cleanWa = '6283895811375';
 ---
 <BaseLayout
   title="Interactive Estimator — Simulasi Estimasi Biaya Interior | Cahaya Interior"

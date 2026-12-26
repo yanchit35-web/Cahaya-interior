@@ -231,7 +231,7 @@ function initApp() {
     }
 
     // Dynamic destination WhatsApp number from data attribute or fallback
-    let targetWa = form.getAttribute("data-whatsapp") || "6281319985708";
+    let targetWa = form.getAttribute("data-whatsapp") || "6283895811375";
     targetWa = targetWa.replace(/[^0-9]/g, '');
     if (targetWa.startsWith('0')) targetWa = '62' + targetWa.slice(1);
 

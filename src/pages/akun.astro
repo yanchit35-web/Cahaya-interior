@@ -1622,11 +1622,22 @@ if (!cleanWa) cleanWa = '6283895811375';
       });
     });
 
+    async function forceClearAndRedirect() {
+      try { await supabase.auth.signOut({ scope: 'local' }); } catch {}
+      Object.keys(localStorage).forEach((k) => { if (k.startsWith('sb-')) localStorage.removeItem(k); });
+      Object.keys(sessionStorage).forEach((k) => { if (k.startsWith('sb-')) sessionStorage.removeItem(k); });
+      window.location.replace('/login');
+    }
+
     async function ensureActiveAccount(): Promise<boolean> {
       const { data: { user }, error } = await supabase.auth.getUser();
       if (error || !user) {
-        await supabase.auth.signOut();
-        window.location.href = '/login';
+        await forceClearAndRedirect();
+        return false;
+      }
+      const { data: prof } = await supabase.from('profiles').select('id').eq('id', user.id).single();
+      if (!prof) {
+        await forceClearAndRedirect();
         return false;
       }
       return true;
@@ -1655,14 +1666,13 @@ if (!cleanWa) cleanWa = '6283895811375';
     async function initPortal() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) {
-        window.location.href = '/login';
+        window.location.replace('/login');
         return;
       }
 
       const { data: { user }, error: userErr } = await supabase.auth.getUser();
       if (userErr || !user) {
-        await supabase.auth.signOut();
-        window.location.href = '/login';
+        await forceClearAndRedirect();
         return;
       }
 
@@ -1676,8 +1686,7 @@ if (!cleanWa) cleanWa = '6283895811375';
         .single();
 
       if (profErr || !profile) {
-        await supabase.auth.signOut();
-        window.location.href = '/login';
+        await forceClearAndRedirect();
         return;
       }
 

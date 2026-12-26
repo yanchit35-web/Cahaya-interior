@@ -238,12 +238,27 @@ import BaseLayout from '../layouts/BaseLayout.astro';
     window.location.href = ADMIN_ROLES.includes(role) ? '/admin' : '/akun';
   }
 
-  // Auto-redirect if already logged in
+  async function forceClearLocalAuth() {
+    try { await supabase.auth.signOut({ scope: 'local' }); } catch {}
+    Object.keys(localStorage).forEach((k) => { if (k.startsWith('sb-')) localStorage.removeItem(k); });
+    Object.keys(sessionStorage).forEach((k) => { if (k.startsWith('sb-')) sessionStorage.removeItem(k); });
+  }
+
+  // Auto-redirect if already logged in AND account still exists on server
   (async () => {
     const { data: { session } } = await supabase.auth.getSession();
-    if (session) {
-      await routeByRole(session.user.id);
+    if (!session) return;
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (error || !user) {
+      await forceClearLocalAuth();
+      return;
     }
+    const { data: prof } = await supabase.from('profiles').select('role').eq('id', user.id).single();
+    if (!prof) {
+      await forceClearLocalAuth();
+      return;
+    }
+    await routeByRole(user.id);
   })();
 
   // Login submit (auto-routes Admin -> /admin, User -> /akun)

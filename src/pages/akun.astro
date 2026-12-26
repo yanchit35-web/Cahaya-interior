@@ -336,13 +336,9 @@ if (!cleanWa) cleanWa = '6283895811375';
                   <input type="number" id="cBudget" class="admin-input" min="0" step="1" placeholder="Contoh: 15000000" />
                 </div>
                 <div class="admin-form-group" style="grid-column: 1 / -1;">
-                  <label for="cLocation">Alamat Lengkap *</label>
-                  <textarea id="cLocation" class="admin-textarea" rows={2} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Jl. ..., No. ..., RT/RW ..., Kec. ..., Kota ..., Kode Pos ..."></textarea>
-                </div>
-                <div class="admin-form-group" style="grid-column: 1 / -1;">
-                  <label for="cMapsUrl">Share Lokasi / Google Maps (Opsional, agar lebih akurat)</label>
-                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-                    <input type="url" id="cMapsUrl" class="admin-input" placeholder="Tempel link Google Maps atau klik tombol Sharlok GPS..." style="flex:1;min-width:200px;" />
+                  <label for="cLocation">Alamat / Share Lokasi *</label>
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start;">
+                    <textarea id="cLocation" class="admin-textarea" rows={2} required spellcheck="false" data-gramm="false" data-gramm_editor="false" data-enable-grammarly="false" data-quillbot-disable="true" placeholder="Ketik alamat lengkap manual ATAU klik tombol Sharlok GPS..." style="flex:1;min-width:220px;"></textarea>
                     <button type="button" id="cShareLocBtn" class="btn-admin btn-admin-secondary" style="white-space:nowrap;">
                       <i class="ri-map-pin-user-line"></i> Sharlok GPS
                     </button>
@@ -1615,16 +1611,16 @@ if (!cleanWa) cleanWa = '6283895811375';
       }
     });
 
-    // Sharlok GPS Button inside Portal
+    // Sharlok GPS Button inside Portal (fills the single Alamat / Share Lokasi field)
     const cShareLocBtn = document.getElementById('cShareLocBtn') as HTMLButtonElement | null;
-    const cMapsUrlInput = document.getElementById('cMapsUrl') as HTMLInputElement | null;
+    const cLocInput = document.getElementById('cLocation') as HTMLTextAreaElement | null;
     const cShareLocStatus = document.getElementById('cShareLocStatus');
     cShareLocBtn?.addEventListener('click', () => {
       if (!navigator.geolocation) {
         if (cShareLocStatus) {
           cShareLocStatus.style.display = 'block';
           cShareLocStatus.style.color = '#f87171';
-          cShareLocStatus.textContent = 'Browser tidak mendukung GPS. Silakan tempel link Google Maps secara manual.';
+          cShareLocStatus.textContent = 'Browser tidak mendukung GPS. Silakan ketik alamat atau tempel link Google Maps secara manual.';
         }
         return;
       }
@@ -1634,11 +1630,11 @@ if (!cleanWa) cleanWa = '6283895811375';
       navigator.geolocation.getCurrentPosition(
         (pos) => {
           const url = `https://www.google.com/maps?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
-          if (cMapsUrlInput) cMapsUrlInput.value = url;
+          if (cLocInput) cLocInput.value = url;
           if (cShareLocStatus) {
             cShareLocStatus.style.display = 'block';
             cShareLocStatus.style.color = '#34d399';
-            cShareLocStatus.textContent = 'Lokasi GPS berhasil diambil dan siap dikirim!';
+            cShareLocStatus.textContent = 'Lokasi GPS berhasil diambil ke kolom alamat dan siap dikirim!';
           }
           cShareLocBtn.disabled = false;
           cShareLocBtn.innerHTML = origHtml;
@@ -1647,7 +1643,7 @@ if (!cleanWa) cleanWa = '6283895811375';
           if (cShareLocStatus) {
             cShareLocStatus.style.display = 'block';
             cShareLocStatus.style.color = '#f87171';
-            cShareLocStatus.textContent = 'Izin lokasi ditolak. Pastikan GPS aktif atau tempel link Google Maps manual.';
+            cShareLocStatus.textContent = 'Izin lokasi ditolak. Silakan ketik alamat manual atau tempel link Google Maps.';
           }
           cShareLocBtn.disabled = false;
           cShareLocBtn.innerHTML = origHtml;
@@ -1671,17 +1667,18 @@ if (!cleanWa) cleanWa = '6283895811375';
       const budgetRaw = (document.getElementById('cBudget') as HTMLInputElement).value.trim();
       const budgetNum = budgetRaw ? Number(budgetRaw) : null;
       const location = (document.getElementById('cLocation') as HTMLTextAreaElement).value.trim();
-      const mapsUrl = (document.getElementById('cMapsUrl') as HTMLInputElement)?.value.trim() || '';
+      const extractedUrl = location.match(/https?:\/\/\S+/i)?.[0] || '';
+      const mapsUrl = extractedUrl;
       const message = (document.getElementById('cMessage') as HTMLTextAreaElement).value.trim();
       const estMin = (document.getElementById('cEstMin') as HTMLInputElement).value;
       const estMax = (document.getElementById('cEstMax') as HTMLInputElement).value;
 
       const digits = phone.replace(/[^0-9]/g, '');
-      if (name.length < 2 || digits.length < 9 || location.length < 8 || message.length < 5) {
+      if (name.length < 2 || digits.length < 9 || location.length < 5 || message.length < 5) {
         if (alertEl) {
           alertEl.style.display = 'block';
           alertEl.className = 'client-alert client-alert-error';
-          alertEl.textContent = 'Pastikan Nama, Nomor WhatsApp, Alamat Lengkap, dan Kebutuhan Ruangan terisi dengan benar.';
+          alertEl.textContent = 'Pastikan Nama, Nomor WhatsApp, Alamat / Sharlok, dan Kebutuhan Ruangan terisi dengan benar.';
         }
         return;
       }
@@ -1746,7 +1743,6 @@ if (!cleanWa) cleanWa = '6283895811375';
 
       (document.getElementById('cBudget') as HTMLInputElement).value = '';
       (document.getElementById('cLocation') as HTMLTextAreaElement).value = '';
-      if (cMapsUrlInput) cMapsUrlInput.value = '';
       if (cShareLocStatus) cShareLocStatus.style.display = 'none';
       (document.getElementById('cMessage') as HTMLTextAreaElement).value = '';
       (document.getElementById('cEstMin') as HTMLInputElement).value = '';

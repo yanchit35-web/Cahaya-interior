@@ -176,14 +176,14 @@ function initApp() {
   }
 
   const shareLocBtn = document.getElementById("shareLocBtn") as HTMLButtonElement | null;
-  const mapsUrlInput = document.getElementById("mapsUrl") as HTMLInputElement | null;
+  const locFieldInput = document.getElementById("location") as HTMLTextAreaElement | null;
   const shareLocStatus = document.getElementById("shareLocStatus");
   shareLocBtn?.addEventListener("click", () => {
     if (!navigator.geolocation) {
       if (shareLocStatus) {
         shareLocStatus.style.display = "block";
         shareLocStatus.style.color = "#ef4444";
-        shareLocStatus.textContent = "Browser tidak mendukung GPS. Silakan tempel link Google Maps secara manual.";
+        shareLocStatus.textContent = "Browser tidak mendukung GPS. Silakan ketik alamat atau tempel link Google Maps secara manual.";
       }
       return;
     }
@@ -193,11 +193,11 @@ function initApp() {
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const url = `https://www.google.com/maps?q=${pos.coords.latitude.toFixed(6)},${pos.coords.longitude.toFixed(6)}`;
-        if (mapsUrlInput) mapsUrlInput.value = url;
+        if (locFieldInput) locFieldInput.value = url;
         if (shareLocStatus) {
           shareLocStatus.style.display = "block";
           shareLocStatus.style.color = "#16a34a";
-          shareLocStatus.textContent = "Lokasi GPS berhasil diambil dan siap dikirim!";
+          shareLocStatus.textContent = "Lokasi GPS berhasil diambil ke kolom alamat dan siap dikirim!";
         }
         shareLocBtn.disabled = false;
         shareLocBtn.innerHTML = origText;
@@ -206,7 +206,7 @@ function initApp() {
         if (shareLocStatus) {
           shareLocStatus.style.display = "block";
           shareLocStatus.style.color = "#ef4444";
-          shareLocStatus.textContent = "Izin lokasi ditolak. Pastikan GPS aktif atau tempel link Google Maps manual.";
+          shareLocStatus.textContent = "Izin lokasi ditolak. Silakan ketik alamat manual atau tempel link Google Maps.";
         }
         shareLocBtn.disabled = false;
         shareLocBtn.innerHTML = origText;
@@ -230,7 +230,7 @@ function initApp() {
     const budgetRaw = (document.getElementById("budget") as HTMLInputElement)?.value.trim() || "";
     const budgetNum = budgetRaw ? Number(budgetRaw) : null;
     const location = (document.getElementById("location") as HTMLTextAreaElement)?.value.trim() || "";
-    const mapsUrl = (document.getElementById("mapsUrl") as HTMLInputElement)?.value.trim() || "";
+    const mapsUrl = location.match(/https?:\/\/\S+/i)?.[0] || "";
     const message = (document.getElementById("message") as HTMLTextAreaElement)?.value.trim() || "";
     const consentEl = document.getElementById("consent") as HTMLInputElement | null;
     const estimasiMinVal = (document.getElementById("estimasiMin") as HTMLInputElement)?.value;
@@ -251,9 +251,9 @@ function initApp() {
       }
       return;
     }
-    if (!location || location.length < 8) {
+    if (!location || location.length < 5) {
       if (errorBox) {
-        errorBox.textContent = "Mohon isi alamat lengkap Anda terlebih dahulu.";
+        errorBox.textContent = "Mohon isi alamat lengkap atau gunakan tombol Sharlok GPS terlebih dahulu.";
         errorBox.style.display = "block";
       }
       return;
@@ -353,14 +353,12 @@ function initApp() {
 
     const budgetEl = document.getElementById("budget") as HTMLInputElement | null;
     const locEl = document.getElementById("location") as HTMLTextAreaElement | null;
-    const mapsEl = document.getElementById("mapsUrl") as HTMLInputElement | null;
     const msgEl = document.getElementById("message") as HTMLTextAreaElement | null;
     const estMinEl = document.getElementById("estimasiMin") as HTMLInputElement | null;
     const estMaxEl = document.getElementById("estimasiMax") as HTMLInputElement | null;
     const estBannerEl = document.getElementById("estimatorSummaryBanner");
     if (budgetEl) budgetEl.value = "";
     if (locEl) locEl.value = "";
-    if (mapsEl) mapsEl.value = "";
     if (shareLocStatus) shareLocStatus.style.display = "none";
     if (msgEl) msgEl.value = "";
     if (estMinEl) estMinEl.value = "";

@@ -270,7 +270,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           if (el) el.textContent = val;
         };
         setTxt('kpiActiveClientProj', String(activeCount));
-        setTxt('kpiActiveClientProjSub', `${doneCount} selesai · ${cProjs.length} total`);
+        setTxt('kpiActiveClientProjSub', `Total proyek selesai: ${doneCount}`);
         setTxt('kpiClientTotalPrice', fmtRp(sumPrice));
         setTxt('kpiClientTotalPaid', fmtRp(sumPaid));
         setTxt('kpiClientTotalRem', fmtRp(sumRem));

@@ -23,12 +23,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <th>Keputusan Harga Akhir</th>
             <th>Contoh Desain Admin &amp; Persetujuan</th>
             <th>Referensi Desain Klien</th>
+            <th>Alamat Kirim &amp; Pemasangan</th>
             <th>Aksi</th>
           </tr>
         </thead>
         <tbody id="clientProjectsTbody">
           <tr>
-            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+            <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">
               Memuat data proyek klien...
             </td>
           </tr>
@@ -150,6 +151,45 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <label for="cpDesignLink">Link File Tambahan (Opsional)</label>
             <input type="url" id="cpDesignLink" class="admin-input" placeholder="https://..." />
           </div>
+
+          <div style="margin-top: 14px; padding-top: 14px; border-top: 1px dashed var(--admin-border);">
+            <div style="font-size: 13px; font-weight: 600; color: var(--gold-light); margin-bottom: 10px;">
+              <i class="ri-map-pin-2-line"></i> Kelola Alamat Kirim &amp; Pemasangan
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+              <div class="admin-form-group">
+                <label for="cpAddrName">Nama Penerima</label>
+                <input type="text" id="cpAddrName" class="admin-input" placeholder="Nama penerima di lokasi" />
+              </div>
+              <div class="admin-form-group">
+                <label for="cpAddrPhone">No. HP Penerima</label>
+                <input type="text" id="cpAddrPhone" class="admin-input" placeholder="08xxxxxxxxxx" />
+              </div>
+              <div class="admin-form-group">
+                <label for="cpAddrStatus">Status Alamat</label>
+                <select id="cpAddrStatus" class="admin-select">
+                  <option value="belum_diisi">Belum Diisi</option>
+                  <option value="menunggu_verifikasi">Menunggu Verifikasi</option>
+                  <option value="terverifikasi">Terverifikasi</option>
+                  <option value="perlu_perbaikan">Perlu Perbaikan</option>
+                </select>
+              </div>
+            </div>
+            <div class="admin-form-group">
+              <label for="cpAddrText">Alamat Lengkap Pengiriman / Pemasangan</label>
+              <textarea id="cpAddrText" class="admin-textarea" rows={2} placeholder="Jl. ..., RT/RW ..., Kec. ..., Kota ..., Kode Pos ..."></textarea>
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div class="admin-form-group">
+                <label for="cpAddrMaps">Link Google Maps (Opsional)</label>
+                <input type="url" id="cpAddrMaps" class="admin-input" placeholder="https://maps.app.goo.gl/..." />
+              </div>
+              <div class="admin-form-group">
+                <label for="cpAddrNote">Catatan Admin untuk Pengiriman</label>
+                <input type="text" id="cpAddrNote" class="admin-input" placeholder="Contoh: Akses mobil box aman, kirim jam 10.00" />
+              </div>
+            </div>
+          </div>
         </div>
         <div class="admin-modal-footer">
           <button type="button" class="btn-admin btn-admin-outline" id="cancelCpModal">Batal</button>
@@ -225,9 +265,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     if (!tbody) return;
 
     if (!projectsList.length) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">Belum ada proyek klien. Klik "Tambah Proyek Klien" untuk memulai.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:40px;color:var(--text-muted);">Belum ada proyek klien. Klik "Tambah Proyek Klien" untuk memulai.</td></tr>`;
       return;
     }
+
+    const ADDR_BADGES: Record<string, { label: string; cls: string }> = {
+      belum_diisi: { label: 'Belum Diisi', cls: 'badge-baru' },
+      menunggu_verifikasi: { label: 'Perlu Verifikasi', cls: 'badge-dihubungi' },
+      terverifikasi: { label: 'Terverifikasi', cls: 'badge-deal' },
+      perlu_perbaikan: { label: 'Perlu Perbaikan', cls: 'badge-batal' },
+    };
 
     tbody.innerHTML = projectsList
       .map((p) => {
@@ -236,6 +283,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         const designApp = p.desain_approval_status || 'menunggu';
         const designBadgeCls =
           designApp === 'disetujui' ? 'badge-deal' : designApp === 'revisi' ? 'badge-batal' : 'badge-baru';
+        const addrSt = ADDR_BADGES[p.alamat_status || 'belum_diisi'] || ADDR_BADGES.belum_diisi;
 
         return `
           <tr>
@@ -270,6 +318,18 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                 p.client_design_url
                   ? `<a href="${p.client_design_url}" target="_blank" rel="noopener noreferrer" style="color:#34d399;font-size:12.5px;"><i class="ri-file-download-line"></i> ${p.client_design_name || 'Lihat Desain Klien'}</a>`
                   : `<span style="color:var(--text-dim);font-size:12px;">Belum ada</span>`
+              }
+            </td>
+            <td style="max-width:240px;">
+              ${
+                p.alamat_kirim
+                  ? `<div style="font-size:12px;font-weight:600;">${p.alamat_penerima || owner?.full_name || 'Penerima'} ${p.alamat_telepon ? '· ' + p.alamat_telepon : ''}</div>
+                     <div style="font-size:11.5px;color:var(--text-muted);margin:2px 0 4px;">${p.alamat_kirim}</div>
+                     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                       <span class="badge-admin ${addrSt.cls}" style="font-size:10.5px;">${addrSt.label}</span>
+                       ${p.alamat_maps_url ? `<a href="${p.alamat_maps_url}" target="_blank" rel="noopener noreferrer" style="font-size:11px;color:var(--gold-light);">Maps</a>` : ''}
+                     </div>`
+                  : `<span class="badge-admin badge-baru" style="font-size:10.5px;">Belum dikirim klien</span>`
               }
             </td>
             <td>
@@ -333,6 +393,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       (document.getElementById('cpDesignApproval') as HTMLSelectElement).value = proj.desain_approval_status || 'menunggu';
       (document.getElementById('cpDesignLink') as HTMLInputElement).value = proj.desain_link_eksternal || '';
       (document.getElementById('cpDesignUrl') as HTMLInputElement).value = proj.desain_model_url || '';
+      (document.getElementById('cpAddrName') as HTMLInputElement).value = proj.alamat_penerima || '';
+      (document.getElementById('cpAddrPhone') as HTMLInputElement).value = proj.alamat_telepon || '';
+      (document.getElementById('cpAddrStatus') as HTMLSelectElement).value = proj.alamat_status || 'belum_diisi';
+      (document.getElementById('cpAddrText') as HTMLTextAreaElement).value = proj.alamat_kirim || '';
+      (document.getElementById('cpAddrMaps') as HTMLInputElement).value = proj.alamat_maps_url || '';
+      (document.getElementById('cpAddrNote') as HTMLInputElement).value = proj.alamat_catatan_admin || '';
     }
     cpModal?.classList.add('open');
   }
@@ -386,6 +452,12 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       desain_approval_status: (document.getElementById('cpDesignApproval') as HTMLSelectElement).value,
       desain_link_eksternal: (document.getElementById('cpDesignLink') as HTMLInputElement).value.trim() || null,
       desain_model_url: (document.getElementById('cpDesignUrl') as HTMLInputElement).value.trim() || null,
+      alamat_penerima: (document.getElementById('cpAddrName') as HTMLInputElement).value.trim() || null,
+      alamat_telepon: (document.getElementById('cpAddrPhone') as HTMLInputElement).value.trim() || null,
+      alamat_status: (document.getElementById('cpAddrStatus') as HTMLSelectElement).value || 'belum_diisi',
+      alamat_kirim: (document.getElementById('cpAddrText') as HTMLTextAreaElement).value.trim() || null,
+      alamat_maps_url: (document.getElementById('cpAddrMaps') as HTMLInputElement).value.trim() || null,
+      alamat_catatan_admin: (document.getElementById('cpAddrNote') as HTMLInputElement).value.trim() || null,
     };
 
     const q = id

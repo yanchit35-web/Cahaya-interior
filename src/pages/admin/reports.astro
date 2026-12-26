@@ -10,13 +10,17 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       <button type="button" class="btn-admin btn-admin-secondary" id="resetMonthFilter">Semua Periode</button>
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
-      <button type="button" class="btn-admin btn-admin-secondary" id="exportCsvBtn">
+      <button type="button" class="btn-admin btn-admin-secondary" id="exportExcelBtn">
         <i class="ri-file-excel-2-line"></i>
-        <span>Export CSV</span>
+        <span>Download Excel (.xlsx)</span>
+      </button>
+      <button type="button" class="btn-admin btn-admin-secondary" id="exportPdfBtn">
+        <i class="ri-file-pdf-2-line"></i>
+        <span>Download PDF (.pdf)</span>
       </button>
       <button type="button" class="btn-admin btn-admin-primary" id="printReportBtn">
         <i class="ri-printer-line"></i>
-        <span>Cetak / Simpan PDF</span>
+        <span>Cetak</span>
       </button>
     </div>
   </div>
@@ -63,6 +67,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         <thead>
           <tr>
             <th>Proyek &amp; Klien</th>
+            <th>Alamat Kirim &amp; Status</th>
             <th>Tahap</th>
             <th>Progres</th>
             <th>Harga Akhir</th>
@@ -71,7 +76,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           </tr>
         </thead>
         <tbody id="repProjectsTbody">
-          <tr><td colspan="6" style="text-align:center;padding:30px;color:var(--text-muted);">Memuat laporan...</td></tr>
+          <tr><td colspan="7" style="text-align:center;padding:30px;color:var(--text-muted);">Memuat laporan...</td></tr>
         </tbody>
       </table>
     </div>
@@ -107,6 +112,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
 <script>
   import { supabase } from '../../lib/supabase';
+  import * as XLSX from 'xlsx';
+  import { jsPDF } from 'jspdf';
+  import autoTable from 'jspdf-autotable';
 
   let profiles: any[] = [];
   let projects: any[] = [];
@@ -174,9 +182,21 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                 .reduce((s, t) => s + Number(t.jumlah || 0), 0);
               const price = Number(p.harga_akhir || 0);
               const rem = Math.max(0, price - paid);
+              const addrText = p.alamat_kirim
+                ? `${p.alamat_penerima ? p.alamat_penerima + ' · ' : ''}${p.alamat_kirim}`
+                : (p.lokasi || 'Belum diisi');
+              const addrStatusLabel =
+                p.alamat_status === 'terverifikasi'
+                  ? 'Terverifikasi'
+                  : p.alamat_status === 'perlu_perbaikan'
+                    ? 'Perlu Perbaikan'
+                    : p.alamat_status === 'menunggu_verifikasi'
+                      ? 'Menunggu Verifikasi'
+                      : 'Belum Diisi';
               return `
                 <tr>
                   <td><strong>${p.judul_proyek}</strong><div style="font-size:11.5px;color:var(--text-muted);">${owner?.full_name || 'Klien'}</div></td>
+                  <td style="max-width:230px;"><div style="font-size:12px;">${addrText}</div><div style="font-size:11px;color:var(--gold-light);margin-top:2px;">Status: ${addrStatusLabel}</div></td>
                   <td>${p.tahap_pengerjaan}</td>
                   <td>${p.persentase_progres}%</td>
                   <td>${fmtRp(price)}</td>
@@ -185,7 +205,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                 </tr>`;
             })
             .join('')
-        : '<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada data proyek pada periode ini.</td></tr>';
+        : '<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--text-muted);">Tidak ada data proyek pada periode ini.</td></tr>';
     }
 
     const tBody = document.getElementById('repTxTbody');
@@ -224,31 +244,137 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 
   document.getElementById('printReportBtn')?.addEventListener('click', () => window.print());
 
-  document.getElementById('exportCsvBtn')?.addEventListener('click', () => {
-    const rows = [
-      ['Kode', 'Tanggal', 'Klien', 'Proyek', 'Termin', 'Nominal', 'Status'],
-      ...txs
-        .filter((t) => matchMonth(t.tanggal_bayar))
-        .map((t) => {
-          const owner = profiles.find((u) => u.id === t.user_id);
-          const proj = projects.find((p) => p.id === t.project_id);
-          return [
-            t.kode_transaksi,
-            new Date(t.tanggal_bayar).toISOString().slice(0, 10),
-            owner?.full_name || 'Klien',
-            proj?.judul_proyek || '-',
-            t.termin,
-            String(t.jumlah),
-            t.status_pembayaran,
-          ];
-        }),
+  function getFilteredData() {
+    const fProjects = projects.filter((p) => matchMonth(p.created_at));
+    const fTxs = txs.filter((t) => matchMonth(t.tanggal_bayar));
+    const fLeads = leads.filter((l) => matchMonth(l.created_at));
+    return { fProjects, fTxs, fLeads };
+  }
+
+  document.getElementById('exportExcelBtn')?.addEventListener('click', () => {
+    const { fProjects, fTxs, fLeads } = getFilteredData();
+    const totalContract = fProjects.reduce((s, p) => s + Number(p.harga_akhir || 0), 0);
+    const totalPaid = fTxs.filter((t) => t.status_pembayaran === 'lunas').reduce((s, t) => s + Number(t.jumlah || 0), 0);
+
+    const wb = XLSX.utils.book_new();
+
+    const summaryRows = [
+      { Keterangan: 'Periode Laporan', Nilai: selectedMonth || 'Semua Periode' },
+      { Keterangan: 'Total Proyek Klien', Nilai: fProjects.length },
+      { Keterangan: 'Total Nilai Kontrak (Rp)', Nilai: totalContract },
+      { Keterangan: 'Total Pemasukan Lunas (Rp)', Nilai: totalPaid },
+      { Keterangan: 'Sisa Piutang (Rp)', Nilai: Math.max(0, totalContract - totalPaid) },
+      { Keterangan: 'Total Leads', Nilai: fLeads.length },
     ];
-    const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = `laporan-cahaya-interior-${selectedMonth || 'semua'}.csv`;
-    a.click();
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summaryRows), 'Ringkasan');
+
+    const projRows = fProjects.map((p) => {
+      const owner = profiles.find((u) => u.id === p.user_id);
+      const paid = txs
+        .filter((t) => t.project_id === p.id && t.status_pembayaran === 'lunas')
+        .reduce((s, t) => s + Number(t.jumlah || 0), 0);
+      const price = Number(p.harga_akhir || 0);
+      return {
+        Proyek: p.judul_proyek,
+        Klien: owner?.full_name || 'Klien',
+        Layanan: p.jenis_layanan,
+        Penerima: p.alamat_penerima || owner?.full_name || '-',
+        Telepon_Penerima: p.alamat_telepon || '-',
+        Alamat_Kirim: p.alamat_kirim || p.lokasi || '-',
+        Status_Alamat: p.alamat_status || 'belum_diisi',
+        Tahap: p.tahap_pengerjaan,
+        Progres_Persen: p.persentase_progres,
+        Harga_Akhir: price,
+        Terbayar: paid,
+        Sisa: Math.max(0, price - paid),
+      };
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(projRows), 'Proyek & Alamat');
+
+    const txRows = fTxs.map((t) => {
+      const owner = profiles.find((u) => u.id === t.user_id);
+      const proj = projects.find((p) => p.id === t.project_id);
+      return {
+        Kode: t.kode_transaksi,
+        Tanggal: new Date(t.tanggal_bayar).toISOString().slice(0, 10),
+        Klien: owner?.full_name || 'Klien',
+        Proyek: proj?.judul_proyek || '-',
+        Termin: t.termin,
+        Rekening_Tujuan: t.rekening_tujuan || '-',
+        Nominal: Number(t.jumlah || 0),
+        Status: t.status_pembayaran,
+      };
+    });
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(txRows), 'Transaksi');
+
+    XLSX.writeFile(wb, `Laporan-Cahaya-Interior-${selectedMonth || 'Semua'}.xlsx`);
+  });
+
+  document.getElementById('exportPdfBtn')?.addEventListener('click', () => {
+    const { fProjects, fTxs } = getFilteredData();
+    const totalContract = fProjects.reduce((s, p) => s + Number(p.harga_akhir || 0), 0);
+    const totalPaid = fTxs.filter((t) => t.status_pembayaran === 'lunas').reduce((s, t) => s + Number(t.jumlah || 0), 0);
+
+    const doc = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+    doc.setFontSize(15);
+    doc.text('Laporan Bisnis, Proyek & Alamat Kirim — Cahaya Interior', 14, 16);
+    doc.setFontSize(10);
+    doc.text(
+      `Periode: ${selectedMonth || 'Semua Periode'}   |   Total Kontrak: ${fmtRp(totalContract)}   |   Pemasukan Lunas: ${fmtRp(totalPaid)}   |   Sisa Piutang: ${fmtRp(Math.max(0, totalContract - totalPaid))}`,
+      14,
+      23
+    );
+
+    autoTable(doc, {
+      startY: 28,
+      head: [['Proyek & Klien', 'Alamat Kirim & Status', 'Tahap', 'Progres', 'Harga Akhir', 'Terbayar', 'Sisa']],
+      body: fProjects.map((p) => {
+        const owner = profiles.find((u) => u.id === p.user_id);
+        const paid = txs
+          .filter((t) => t.project_id === p.id && t.status_pembayaran === 'lunas')
+          .reduce((s, t) => s + Number(t.jumlah || 0), 0);
+        const price = Number(p.harga_akhir || 0);
+        const addr = p.alamat_kirim
+          ? `${p.alamat_penerima || ''} (${p.alamat_telepon || '-'}) - ${p.alamat_kirim} [${p.alamat_status || 'belum_diisi'}]`
+          : p.lokasi || '-';
+        return [
+          `${p.judul_proyek}\n(${owner?.full_name || 'Klien'})`,
+          addr,
+          p.tahap_pengerjaan,
+          `${p.persentase_progres}%`,
+          fmtRp(price),
+          fmtRp(paid),
+          fmtRp(Math.max(0, price - paid)),
+        ];
+      }),
+      styles: { fontSize: 8, cellPadding: 2.5 },
+      headStyles: { fillColor: [181, 139, 85] },
+    });
+
+    const finalY = (doc as any).lastAutoTable?.finalY ? (doc as any).lastAutoTable.finalY + 10 : 95;
+    doc.setFontSize(12);
+    doc.text('Rincian Transaksi Masuk', 14, finalY);
+
+    autoTable(doc, {
+      startY: finalY + 4,
+      head: [['Kode', 'Tanggal', 'Klien & Proyek', 'Termin', 'Nominal', 'Status']],
+      body: fTxs.map((t) => {
+        const owner = profiles.find((u) => u.id === t.user_id);
+        const proj = projects.find((p) => p.id === t.project_id);
+        return [
+          t.kode_transaksi,
+          new Date(t.tanggal_bayar).toLocaleDateString('id-ID'),
+          `${owner?.full_name || 'Klien'} - ${proj?.judul_proyek || '-'}`,
+          t.termin,
+          fmtRp(Number(t.jumlah || 0)),
+          t.status_pembayaran,
+        ];
+      }),
+      styles: { fontSize: 8, cellPadding: 2.5 },
+      headStyles: { fillColor: [30, 30, 30] },
+    });
+
+    doc.save(`Laporan-Cahaya-Interior-${selectedMonth || 'Semua'}.pdf`);
   });
 
   loadReports();

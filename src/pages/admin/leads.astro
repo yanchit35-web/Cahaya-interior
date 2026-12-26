@@ -167,7 +167,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
         const estText = lead.estimasi_min && lead.estimasi_max
           ? `${fmtRp(Number(lead.estimasi_min))} – ${fmtRp(Number(lead.estimasi_max))}`
           : null;
-        const budgetRange = estText || lead.budget_range || '-';
+        const budgetManualText = lead.budget_manual ? fmtRp(Number(lead.budget_manual)) : null;
+        const budgetRange = budgetManualText || estText || lead.budget_range || '-';
+        const ongkirText = Number(lead.ongkos_kirim || 0) > 0 ? `Ongkir: ${fmtRp(Number(lead.ongkos_kirim))}` : '';
 
         return `
           <tr>
@@ -179,8 +181,9 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <td>
               <span style="color: var(--gold-light); font-weight: 500;">${serviceName}</span>
             </td>
-            <td>
+            <td style="max-width: 240px;">
               <div>${budgetRange}</div>
+              ${ongkirText ? `<div style="font-size: 11px; color: #34d399;">${ongkirText}</div>` : ''}
               <div style="font-size: 11px; color: var(--text-dim);">${locationName}</div>
             </td>
             <td>
@@ -274,15 +277,59 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             </div>
           </div>
           <div>
-            <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Kota / Lokasi Proyek</label>
-            <div style="font-size: 13.5px;">${lead.location || lead.city || 'Serang, Banten'}</div>
+            <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 2px;">Alamat Lengkap Proyek (untuk Ongkos Kirim)</label>
+            <div style="font-size: 13.5px;">${lead.location || lead.city || 'Belum diisi'}</div>
           </div>
           <div>
             <label style="font-size: 11px; text-transform: uppercase; color: var(--text-dim); display: block; margin-bottom: 4px;">Pesan Klien</label>
             <div style="background: rgba(255, 255, 255, 0.03); border: 1px solid var(--admin-border); border-radius: 8px; padding: 14px; font-size: 13.5px; white-space: pre-wrap; line-height: 1.6;">${lead.message || 'Tidak ada pesan tertulis.'}</div>
           </div>
+          <form id="leadCalcForm" style="padding-top: 12px; border-top: 1px dashed var(--admin-border); display: grid; gap: 12px;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+              <div>
+                <label for="leadOngkirInput" style="font-size: 11px; text-transform: uppercase; color: var(--gold-light); display: block; margin-bottom: 4px;">Ongkos Kirim Admin (Rp)</label>
+                <input type="number" id="leadOngkirInput" class="admin-input" min="0" step="10000" value="${Number(lead.ongkos_kirim || 0)}" placeholder="0" />
+              </div>
+              <div>
+                <label for="leadBudgetManualInput" style="font-size: 11px; text-transform: uppercase; color: var(--gold-light); display: block; margin-bottom: 4px;">Budget Pembayaran Manual (Rp)</label>
+                <input type="number" id="leadBudgetManualInput" class="admin-input" min="0" step="50000" value="${lead.budget_manual ? Number(lead.budget_manual) : ''}" placeholder="Isi nominal manual..." />
+              </div>
+            </div>
+            <div style="display: flex; justify-content: flex-end;">
+              <button type="submit" class="btn-admin btn-admin-primary btn-sm" id="saveLeadCalcBtn">
+                <i class="ri-save-line"></i> Simpan Ongkir &amp; Budget Manual
+              </button>
+            </div>
+          </form>
         </div>
       `;
+
+      document.getElementById('leadCalcForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const ongkirVal = Number((document.getElementById('leadOngkirInput') as HTMLInputElement).value || 0);
+        const budgetValRaw = (document.getElementById('leadBudgetManualInput') as HTMLInputElement).value.trim();
+        const budgetVal = budgetValRaw ? Number(budgetValRaw) : null;
+        const fmtRp = (v: number) => new Intl.NumberFormat('id-ID', { style: 'currency', currency: 'IDR', maximumFractionDigits: 0 }).format(v);
+
+        const { error } = await (supabase as any)
+          .from('leads')
+          .update({
+            ongkos_kirim: ongkirVal,
+            budget_manual: budgetVal,
+            budget_range: budgetVal && budgetVal > 0 ? fmtRp(budgetVal) : lead.budget_range,
+          })
+          .eq('id', lead.id);
+
+        if (error) {
+          window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: 'Gagal menyimpan: ' + error.message, type: 'error' } }));
+          return;
+        }
+        lead.ongkos_kirim = ongkirVal;
+        lead.budget_manual = budgetVal;
+        if (budgetVal && budgetVal > 0) lead.budget_range = fmtRp(budgetVal);
+        renderLeads();
+        window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: 'Ongkos kirim & budget manual tersimpan', type: 'success' } }));
+      });
 
       modal.classList.add('open');
     }

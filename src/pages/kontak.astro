@@ -92,16 +92,12 @@ const mapsEmbedUrl = settings.google_maps_embed || 'https://maps.google.com/maps
               <option value="Custom Furniture Full Interior">Custom Furniture Full Interior</option>
             </select>
           </label>
-          <label>Perkiraan Budget
-            <select id="budget">
-              <option value="">Pilih kisaran budget (opsional)</option>
-              <option value="Di bawah Rp 20 Juta">&lt; Rp 20 Juta</option>
-              <option value="Rp 20 - 50 Juta">Rp 20 Juta – Rp 50 Juta</option>
-              <option value="Rp 50 - 100 Juta">Rp 50 Juta – Rp 100 Juta</option>
-              <option value="Di atas Rp 100 Juta">&gt; Rp 100 Juta</option>
-            </select>
+          <label>Budget Pembayaran Manual (Rp, Opsional)
+            <input id="budget" type="number" min="0" step="50000" placeholder="Isi nominal budget Anda, contoh: 15000000" />
           </label>
-          <label>Lokasi Proyek<input id="location" placeholder="Kecamatan / Kota di Banten (mis. Serang, Cilegon, Pandeglang)"></label>
+          <label>Alamat Lengkap Proyek (untuk hitung ongkos kirim) *
+            <textarea id="location" rows={2} required placeholder="Jl. ..., No. ..., RT/RW ..., Kec. ..., Kota ..., Kode Pos ..."></textarea>
+          </label>
           <label>Kebutuhan & Catatan Khusus *<textarea id="message" rows={4} required placeholder="Ceritakan gaya yang disukai (minimalis/modern), ukuran perkiraan, atau ruangan yang ingin direnovasi..."></textarea></label>
           <label style="display:flex; align-items:flex-start; gap:10px; flex-direction:row; font-size:0.88rem; line-height:1.5; cursor:pointer;">
             <input type="checkbox" id="consent" required style="width:18px; height:18px; margin-top:2px; flex-shrink:0;" />

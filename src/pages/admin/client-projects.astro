@@ -185,9 +185,13 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
                 <input type="url" id="cpAddrMaps" class="admin-input" placeholder="https://maps.app.goo.gl/..." />
               </div>
               <div class="admin-form-group">
-                <label for="cpAddrNote">Catatan Admin untuk Pengiriman</label>
-                <input type="text" id="cpAddrNote" class="admin-input" placeholder="Contoh: Akses mobil box aman, kirim jam 10.00" />
+                <label for="cpOngkir">Ongkos Kirim (Rp)</label>
+                <input type="number" id="cpOngkir" class="admin-input" min="0" step="10000" placeholder="0" />
               </div>
+            </div>
+            <div class="admin-form-group">
+              <label for="cpAddrNote">Catatan Admin untuk Pengiriman</label>
+              <input type="text" id="cpAddrNote" class="admin-input" placeholder="Contoh: Akses mobil box aman, kirim jam 10.00" />
             </div>
           </div>
         </div>
@@ -398,6 +402,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       (document.getElementById('cpAddrStatus') as HTMLSelectElement).value = proj.alamat_status || 'belum_diisi';
       (document.getElementById('cpAddrText') as HTMLTextAreaElement).value = proj.alamat_kirim || '';
       (document.getElementById('cpAddrMaps') as HTMLInputElement).value = proj.alamat_maps_url || '';
+      (document.getElementById('cpOngkir') as HTMLInputElement).value = String(Number(proj.ongkos_kirim || 0));
       (document.getElementById('cpAddrNote') as HTMLInputElement).value = proj.alamat_catatan_admin || '';
     }
     cpModal?.classList.add('open');
@@ -457,6 +462,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
       alamat_status: (document.getElementById('cpAddrStatus') as HTMLSelectElement).value || 'belum_diisi',
       alamat_kirim: (document.getElementById('cpAddrText') as HTMLTextAreaElement).value.trim() || null,
       alamat_maps_url: (document.getElementById('cpAddrMaps') as HTMLInputElement).value.trim() || null,
+      ongkos_kirim: Number((document.getElementById('cpOngkir') as HTMLInputElement).value || 0),
       alamat_catatan_admin: (document.getElementById('cpAddrNote') as HTMLInputElement).value.trim() || null,
     };
 

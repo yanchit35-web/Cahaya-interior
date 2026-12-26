@@ -187,8 +187,9 @@ function initApp() {
     const phone = (document.getElementById("phone") as HTMLInputElement)?.value.trim() || "";
     const email = (document.getElementById("email") as HTMLInputElement)?.value.trim() || "";
     const service = (document.getElementById("service") as HTMLSelectElement)?.value || "";
-    const budget = (document.getElementById("budget") as HTMLSelectElement)?.value || "";
-    const location = (document.getElementById("location") as HTMLInputElement)?.value.trim() || "";
+    const budgetRaw = (document.getElementById("budget") as HTMLInputElement)?.value.trim() || "";
+    const budgetNum = budgetRaw ? Number(budgetRaw) : null;
+    const location = (document.getElementById("location") as HTMLTextAreaElement)?.value.trim() || "";
     const message = (document.getElementById("message") as HTMLTextAreaElement)?.value.trim() || "";
     const consentEl = document.getElementById("consent") as HTMLInputElement | null;
     const estimasiMinVal = (document.getElementById("estimasiMin") as HTMLInputElement)?.value;
@@ -205,6 +206,13 @@ function initApp() {
     if (cleanPhoneDigits.length < 9 || cleanPhoneDigits.length > 15) {
       if (errorBox) {
         errorBox.textContent = "Nomor WhatsApp tidak valid (masukkan 9–15 digit angka).";
+        errorBox.style.display = "block";
+      }
+      return;
+    }
+    if (!location || location.length < 8) {
+      if (errorBox) {
+        errorBox.textContent = "Mohon isi alamat lengkap proyek Anda agar tim dapat menghitung ongkos kirim.";
         errorBox.style.display = "block";
       }
       return;
@@ -246,6 +254,10 @@ function initApp() {
       referrer: document.referrer || 'direct'
     };
 
+    const fmtRp = (v: string) =>
+      new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v));
+    const budgetLabel = budgetNum && budgetNum > 0 ? fmtRp(String(budgetNum)) : null;
+
     // Save lead to Supabase database (matching PostgreSQL schema & Skripsi)
     try {
       const { data: { session } } = await supabase.auth.getSession();
@@ -255,7 +267,8 @@ function initApp() {
         phone,
         email: email || null,
         service_raw: service,
-        budget_range: budget || null,
+        budget_range: budgetLabel,
+        budget_manual: budgetNum && budgetNum > 0 ? budgetNum : null,
         location: location || null,
         message,
         estimasi_min: estimasiMinVal ? Number(estimasiMinVal) : null,
@@ -272,9 +285,6 @@ function initApp() {
       console.warn("Could not save lead to database, proceeding to WhatsApp:", err);
     }
 
-    const fmtRp = (v: string) =>
-      new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 }).format(Number(v));
-
     // Build professional pre-filled WhatsApp message
     const lines = [
       `Halo Cahaya Interior, saya ingin konsultasi proyek interior:`,
@@ -284,8 +294,8 @@ function initApp() {
       email ? `• *Email:* ${email}` : null,
       `• *Layanan:* ${service}`,
       estimasiMinVal && estimasiMaxVal ? `• *Simulasi Estimator:* ${fmtRp(estimasiMinVal)} – ${fmtRp(estimasiMaxVal)}` : null,
-      budget ? `• *Estimasi Budget:* ${budget}` : null,
-      location ? `• *Lokasi Proyek:* ${location}` : null,
+      budgetLabel ? `• *Budget Pembayaran:* ${budgetLabel}` : null,
+      location ? `• *Alamat Proyek:* ${location}` : null,
       ``,
       `*Kebutuhan & Detail Ruangan:*`,
       message

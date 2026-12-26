@@ -332,18 +332,12 @@ if (!cleanWa) cleanWa = '6283895811375';
                   </select>
                 </div>
                 <div class="admin-form-group">
-                  <label for="cBudget">Perkiraan Budget</label>
-                  <select id="cBudget" class="admin-select">
-                    <option value="">Pilih kisaran budget (opsional)</option>
-                    <option value="Di bawah Rp 20 Juta">&lt; Rp 20 Juta</option>
-                    <option value="Rp 20 - 50 Juta">Rp 20 Juta – Rp 50 Juta</option>
-                    <option value="Rp 50 - 100 Juta">Rp 50 Juta – Rp 100 Juta</option>
-                    <option value="Di atas Rp 100 Juta">&gt; Rp 100 Juta</option>
-                  </select>
+                  <label for="cBudget">Budget Pembayaran Manual (Rp, Opsional)</label>
+                  <input type="number" id="cBudget" class="admin-input" min="0" step="50000" placeholder="Contoh: 15000000" />
                 </div>
                 <div class="admin-form-group" style="grid-column: 1 / -1;">
-                  <label for="cLocation">Lokasi Proyek</label>
-                  <input type="text" id="cLocation" class="admin-input" placeholder="Kecamatan / Kota di Banten (mis. Serang, Cilegon, Pandeglang)" />
+                  <label for="cLocation">Alamat Lengkap Proyek (untuk hitung ongkos kirim) *</label>
+                  <textarea id="cLocation" class="admin-textarea" rows={2} required placeholder="Jl. ..., No. ..., RT/RW ..., Kec. ..., Kota ..., Kode Pos ..."></textarea>
                 </div>
                 <div class="admin-form-group" style="grid-column: 1 / -1;">
                   <label for="cMessage">Kebutuhan &amp; Catatan Ruangan *</label>
@@ -492,6 +486,11 @@ if (!cleanWa) cleanWa = '6283895811375';
         <div class="admin-modal-body">
           <div id="payBillSummaryBox" style="padding: 14px; border-radius: 10px; background: rgba(181,139,85,0.12); border: 1px solid rgba(181,139,85,0.35); font-size: 13px; line-height: 1.65; margin-bottom: 16px;"></div>
           <div id="payFormAlert" class="client-alert" style="display: none;"></div>
+
+          <div class="admin-form-group">
+            <label for="payAmount">Nominal Pembayaran (Rp) * <small style="color:var(--text-muted);">(bisa disesuaikan manual)</small></label>
+            <input type="number" id="payAmount" class="admin-input" min="0" step="10000" required />
+          </div>
 
           <div class="admin-form-group">
             <label for="payMethod">Metode Pembayaran *</label>
@@ -1242,6 +1241,8 @@ if (!cleanWa) cleanWa = '6283895811375';
       const proj = allMyProjects.find((p) => p.id === tx.project_id);
       if (payAlert) payAlert.style.display = 'none';
       if (payTxIdInput) payTxIdInput.value = tx.id;
+      const payAmountEl = document.getElementById('payAmount') as HTMLInputElement | null;
+      if (payAmountEl) payAmountEl.value = String(Number(tx.jumlah || 0));
       if (payBillSummaryBox) {
         payBillSummaryBox.innerHTML = `
           <div><strong>Proyek:</strong> ${proj?.judul_proyek || 'Proyek Interior'}</div>
@@ -1265,6 +1266,7 @@ if (!cleanWa) cleanWa = '6283895811375';
       e.preventDefault();
       if (payAlert) payAlert.style.display = 'none';
       const txId = payTxIdInput?.value || '';
+      const payAmountVal = Number((document.getElementById('payAmount') as HTMLInputElement)?.value || 0);
       const method = (document.getElementById('payMethod') as HTMLSelectElement)?.value || 'Transfer Bank';
       const note = (document.getElementById('payNote') as HTMLInputElement)?.value.trim() || '';
       const fileInput = document.getElementById('payProofFile') as HTMLInputElement | null;
@@ -1309,6 +1311,7 @@ if (!cleanWa) cleanWa = '6283895811375';
       const { error } = await (supabase as any)
         .from('client_transactions')
         .update({
+          jumlah: payAmountVal > 0 ? payAmountVal : undefined,
           metode_pembayaran: method,
           status_pembayaran: 'menunggu_verifikasi',
           bukti_url: proofUrl,
@@ -1583,18 +1586,19 @@ if (!cleanWa) cleanWa = '6283895811375';
       const name = (document.getElementById('cName') as HTMLInputElement).value.trim();
       const phone = (document.getElementById('cPhone') as HTMLInputElement).value.trim();
       const service = (document.getElementById('cService') as HTMLSelectElement).value;
-      const budget = (document.getElementById('cBudget') as HTMLSelectElement).value;
-      const location = (document.getElementById('cLocation') as HTMLInputElement).value.trim();
+      const budgetRaw = (document.getElementById('cBudget') as HTMLInputElement).value.trim();
+      const budgetNum = budgetRaw ? Number(budgetRaw) : null;
+      const location = (document.getElementById('cLocation') as HTMLTextAreaElement).value.trim();
       const message = (document.getElementById('cMessage') as HTMLTextAreaElement).value.trim();
       const estMin = (document.getElementById('cEstMin') as HTMLInputElement).value;
       const estMax = (document.getElementById('cEstMax') as HTMLInputElement).value;
 
       const digits = phone.replace(/[^0-9]/g, '');
-      if (name.length < 2 || digits.length < 9 || message.length < 5) {
+      if (name.length < 2 || digits.length < 9 || location.length < 8 || message.length < 5) {
         if (alertEl) {
           alertEl.style.display = 'block';
           alertEl.className = 'client-alert client-alert-error';
-          alertEl.textContent = 'Pastikan Nama, Nomor WhatsApp (min. 9 digit), dan Kebutuhan Ruangan terisi dengan benar.';
+          alertEl.textContent = 'Pastikan Nama, Nomor WhatsApp, Alamat Lengkap Proyek, dan Kebutuhan Ruangan terisi dengan benar.';
         }
         return;
       }
@@ -1604,13 +1608,16 @@ if (!cleanWa) cleanWa = '6283895811375';
         btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> <span>Mengirim...</span>';
       }
 
+      const budgetLabel = budgetNum && budgetNum > 0 ? fmtRp(budgetNum) : null;
+
       const { error } = await (supabase as any).from('leads').insert([{
         user_id: currentUserId,
         name,
         phone,
         email: currentUserEmail || null,
         service_raw: service,
-        budget_range: budget || null,
+        budget_range: budgetLabel,
+        budget_manual: budgetNum && budgetNum > 0 ? budgetNum : null,
         location: location || null,
         message,
         estimasi_min: estMin ? Number(estMin) : null,

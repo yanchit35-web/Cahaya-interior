@@ -4,18 +4,19 @@ import AdminToaster from '../components/AdminToaster';
 
 interface Props {
   title?: string;
-  active?: 'dashboard' | 'leads' | 'client-projects' | 'projects' | 'services' | 'estimator' | 'testimonials' | 'settings';
+  active?: 'dashboard' | 'client-projects' | 'transactions' | 'leads' | 'estimator' | 'projects' | 'services' | 'testimonials' | 'settings';
 }
 
 const { title = "Admin Studio", active = 'dashboard' } = Astro.props;
 
 const navItems = [
-  { id: 'dashboard', href: '/admin', label: 'Dashboard', icon: 'ri-dashboard-3-line' },
-  { id: 'leads', href: '/admin/leads', label: 'Calon Klien (Leads)', icon: 'ri-user-star-line' },
-  { id: 'client-projects', href: '/admin/client-projects', label: 'Proyek & Transaksi Klien', icon: 'ri-building-4-line' },
+  { id: 'dashboard', href: '/admin', label: 'Ringkasan', icon: 'ri-home-smile-line' },
+  { id: 'client-projects', href: '/admin/client-projects', label: 'Proyek & Desain Klien', icon: 'ri-building-4-line' },
+  { id: 'transactions', href: '/admin/client-projects?view=transaksi', label: 'Transaksi & Pembayaran', icon: 'ri-bank-card-line', badgeId: 'navAdminTxCount' },
+  { id: 'leads', href: '/admin/leads', label: 'Konsultasi (Leads)', icon: 'ri-file-list-3-line', badgeId: 'navAdminLeadsCount' },
+  { id: 'estimator', href: '/admin/estimator', label: 'Tarif Estimator', icon: 'ri-calculator-line' },
   { id: 'projects', href: '/admin/projects', label: 'Portofolio', icon: 'ri-folder-image-line' },
   { id: 'services', href: '/admin/services', label: 'Layanan', icon: 'ri-service-line' },
-  { id: 'estimator', href: '/admin/estimator', label: 'Tarif Estimator', icon: 'ri-calculator-line' },
   { id: 'testimonials', href: '/admin/testimonials', label: 'Testimoni', icon: 'ri-chat-smile-2-line' },
   { id: 'settings', href: '/admin/settings', label: 'Pengaturan Web', icon: 'ri-settings-3-line' },
 ];
@@ -47,9 +48,10 @@ const navItems = [
 
     <nav class="admin-nav">
       {navItems.map((item) => (
-        <a class={`admin-nav-item ${active === item.id ? 'active' : ''}`} href={item.href}>
+        <a class={`admin-nav-item ${active === item.id ? 'active' : ''}`} href={item.href} data-nav-id={item.id}>
           <i class={item.icon}></i>
           <span>{item.label}</span>
+          {item.badgeId && <span class="admin-nav-badge" id={item.badgeId} style="display: none;">0</span>}
         </a>
       ))}
     </nav>
@@ -173,6 +175,37 @@ const navItems = [
       }
       if (avatarEl) {
         avatarEl.textContent = displayName.charAt(0).toUpperCase();
+      }
+
+      // Highlight active transaction view if ?view=transaksi
+      if (window.location.pathname.includes('/admin/client-projects') && new URLSearchParams(window.location.search).get('view') === 'transaksi') {
+        document.querySelectorAll('.admin-nav-item').forEach((el) => {
+          const id = el.getAttribute('data-nav-id');
+          if (id === 'client-projects') el.classList.remove('active');
+          if (id === 'transactions') el.classList.add('active');
+        });
+      }
+
+      // Load live pending badges (new leads & pending payment verifications)
+      try {
+        const [leadsCountRes, txCountRes] = await Promise.all([
+          supabase.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new'),
+          (supabase as any).from('client_transactions').select('id', { count: 'exact', head: true }).eq('status_pembayaran', 'menunggu_verifikasi'),
+        ]);
+        const newLeads = leadsCountRes.count || 0;
+        const pendingTx = txCountRes.count || 0;
+        const leadsBadge = document.getElementById('navAdminLeadsCount');
+        const txBadge = document.getElementById('navAdminTxCount');
+        if (leadsBadge && newLeads > 0) {
+          leadsBadge.textContent = String(newLeads);
+          leadsBadge.style.display = 'inline-block';
+        }
+        if (txBadge && pendingTx > 0) {
+          txBadge.textContent = String(pendingTx);
+          txBadge.style.display = 'inline-block';
+        }
+      } catch {
+        // ignore badge fetch errors
       }
     }
 

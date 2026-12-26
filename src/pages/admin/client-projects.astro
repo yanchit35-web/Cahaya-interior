@@ -2,11 +2,24 @@
 import AdminLayout from '../../layouts/AdminLayout.astro';
 ---
 <AdminLayout title="Proyek & Transaksi Klien" active="client-projects">
-  <div class="admin-panel">
+  <!-- View Switcher Tabs -->
+  <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px;">
+    <button type="button" class="btn-admin btn-admin-primary cp-view-tab" id="tabBtnProjects" data-view="proyek">
+      <i class="ri-building-4-line"></i>
+      <span>Proyek &amp; Desain Klien</span>
+    </button>
+    <button type="button" class="btn-admin btn-admin-secondary cp-view-tab" id="tabBtnTransactions" data-view="transaksi">
+      <i class="ri-bank-card-line"></i>
+      <span>Transaksi &amp; Pembayaran</span>
+    </button>
+  </div>
+
+  <!-- VIEW 1: PROYEK & DESAIN KLIEN -->
+  <div class="admin-panel" id="viewProjectsPanel">
     <div class="admin-panel-header">
       <div class="admin-panel-title">
         <i class="ri-building-4-line" style="color: var(--gold-primary);"></i>
-        <span>Progres Pengerjaan, Keputusan Harga, Model Desain &amp; Pembayaran Klien</span>
+        <span>Progres Pengerjaan, Keputusan Harga &amp; Model Desain Klien</span>
       </div>
       <button class="btn-admin btn-admin-primary" id="openAddClientProjModal">
         <i class="ri-add-line"></i>
@@ -30,6 +43,37 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
           <tr>
             <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
               Memuat data proyek klien...
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- VIEW 2: SEMUA TRANSAKSI & VERIFIKASI PEMBAYARAN -->
+  <div class="admin-panel" id="viewTransactionsPanel" style="display: none;">
+    <div class="admin-panel-header">
+      <div class="admin-panel-title">
+        <i class="ri-bank-card-line" style="color: var(--gold-primary);"></i>
+        <span>Daftar Seluruh Transaksi &amp; Verifikasi Pembayaran Klien</span>
+      </div>
+    </div>
+    <div class="admin-table-container">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Kode &amp; Tanggal</th>
+            <th>Klien &amp; Proyek</th>
+            <th>Termin &amp; Metode</th>
+            <th>Nominal</th>
+            <th>Bukti</th>
+            <th>Status &amp; Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="allTxTbody">
+          <tr>
+            <td colspan="6" style="text-align: center; padding: 40px; color: var(--text-muted);">
+              Memuat transaksi klien...
             </td>
           </tr>
         </tbody>
@@ -246,6 +290,102 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     }
 
     renderTable();
+    renderAllTransactionsTable();
+  }
+
+  function switchAdminView(view: 'proyek' | 'transaksi') {
+    const pPanel = document.getElementById('viewProjectsPanel');
+    const tPanel = document.getElementById('viewTransactionsPanel');
+    const pBtn = document.getElementById('tabBtnProjects');
+    const tBtn = document.getElementById('tabBtnTransactions');
+    const isTx = view === 'transaksi';
+    if (pPanel) pPanel.style.display = isTx ? 'none' : 'block';
+    if (tPanel) tPanel.style.display = isTx ? 'block' : 'none';
+    if (pBtn) pBtn.className = `btn-admin ${isTx ? 'btn-admin-secondary' : 'btn-admin-primary'} cp-view-tab`;
+    if (tBtn) tBtn.className = `btn-admin ${isTx ? 'btn-admin-primary' : 'btn-admin-secondary'} cp-view-tab`;
+  }
+
+  document.getElementById('tabBtnProjects')?.addEventListener('click', () => switchAdminView('proyek'));
+  document.getElementById('tabBtnTransactions')?.addEventListener('click', () => switchAdminView('transaksi'));
+  if (new URLSearchParams(window.location.search).get('view') === 'transaksi') {
+    switchAdminView('transaksi');
+  }
+
+  function renderAllTransactionsTable() {
+    const tbody = document.getElementById('allTxTbody');
+    if (!tbody) return;
+
+    if (!txList.length) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--text-muted);">Belum ada transaksi pembayaran klien.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = txList
+      .map((t) => {
+        const proj = projectsList.find((p) => p.id === t.project_id);
+        const owner = profilesList.find((u) => u.id === t.user_id);
+        const date = new Date(t.tanggal_bayar).toLocaleDateString('id-ID', {
+          day: 'numeric',
+          month: 'short',
+          year: 'numeric',
+        });
+        const badgeCls =
+          t.status_pembayaran === 'lunas'
+            ? 'badge-deal'
+            : t.status_pembayaran === 'menunggu_verifikasi'
+            ? 'badge-baru'
+            : 'badge-batal';
+
+        return `
+          <tr>
+            <td>
+              <code style="color:var(--gold-light);">${t.kode_transaksi}</code>
+              <div style="font-size:11.5px;color:var(--text-muted);">${date}</div>
+            </td>
+            <td>
+              <div style="font-weight:600;">${owner?.full_name || 'Klien'}</div>
+              <div style="font-size:12px;color:var(--text-muted);">${proj?.judul_proyek || 'Proyek Interior'}</div>
+            </td>
+            <td>
+              <div>${t.termin}</div>
+              <div style="font-size:11.5px;color:var(--text-muted);">${t.metode_pembayaran}</div>
+            </td>
+            <td><strong style="color:#34d399;">${fmtRp(Number(t.jumlah))}</strong></td>
+            <td>
+              ${t.bukti_url ? `<a href="${t.bukti_url}" target="_blank" rel="noopener noreferrer" style="color:var(--gold-light);font-size:12px;">Lihat Bukti</a>` : '<span style="color:var(--text-dim);font-size:12px;">-</span>'}
+            </td>
+            <td>
+              <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                <span class="badge-admin ${badgeCls}">${t.status_pembayaran}</span>
+                ${
+                  t.status_pembayaran === 'menunggu_verifikasi'
+                    ? `<button type="button" class="btn-admin btn-admin-primary verify-all-tx-btn" data-id="${t.id}" data-status="lunas" style="padding:4px 8px;font-size:11px;">Verifikasi</button>
+                       <button type="button" class="btn-admin btn-admin-secondary verify-all-tx-btn" data-id="${t.id}" data-status="dibatalkan" style="padding:4px 8px;font-size:11px;">Tolak</button>`
+                    : ''
+                }
+              </div>
+            </td>
+          </tr>
+        `;
+      })
+      .join('');
+
+    tbody.querySelectorAll('.verify-all-tx-btn').forEach((btn) =>
+      btn.addEventListener('click', async () => {
+        const txId = (btn as HTMLElement).dataset.id;
+        const nextStatus = (btn as HTMLElement).dataset.status;
+        const { error } = await (supabase as any)
+          .from('client_transactions')
+          .update({ status_pembayaran: nextStatus })
+          .eq('id', txId);
+        if (error) {
+          toast(error.message, 'error');
+          return;
+        }
+        toast(nextStatus === 'lunas' ? 'Pembayaran diverifikasi lunas!' : 'Pembayaran ditolak.');
+        await loadAll();
+      })
+    );
   }
 
   function renderTable() {

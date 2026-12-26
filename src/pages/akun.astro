@@ -47,9 +47,9 @@ if (!cleanWa) cleanWa = '6283895811375';
         <span>Progres &amp; Desain</span>
         <span class="client-badge-count" id="navProjectsCount">0</span>
       </button>
-      <button type="button" class="admin-nav-item client-nav-btn" data-tab="transaksi" data-title="Riwayat Transaksi & Pembayaran">
+      <button type="button" class="admin-nav-item client-nav-btn" data-tab="transaksi" data-title="Transaksi & Pembayaran">
         <i class="ri-bank-card-line"></i>
-        <span>Riwayat Transaksi</span>
+        <span>Transaksi &amp; Pembayaran</span>
         <span class="client-badge-count" id="navTxCount">0</span>
       </button>
       <button type="button" class="admin-nav-item client-nav-btn" data-tab="konsultasi" data-title="Riwayat Konsultasi">
@@ -1548,6 +1548,13 @@ if (!cleanWa) cleanWa = '6283895811375';
     });
 
     initPortal();
+
+    // Auto-sync when client switches back to this tab
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && currentUserId) {
+        loadPortalData();
+      }
+    });
   </script>
 
   <style>

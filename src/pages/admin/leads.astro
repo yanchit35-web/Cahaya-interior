@@ -218,8 +218,11 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             if (error) throw error;
             const lead = allLeads.find((l) => l.id === leadId);
             if (lead) lead.status = newStatus;
+            renderLeads();
+            window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: 'Status prospek diperbarui', type: 'success' } }));
           } catch (err) {
             console.error('Failed to update lead status:', err);
+            window.dispatchEvent(new CustomEvent('admin-toast', { detail: { message: 'Gagal memperbarui status', type: 'error' } }));
           }
         });
       });

@@ -308,6 +308,20 @@ function initApp() {
     if (successBox) successBox.style.display = "block";
     window.open(waUrl, "_blank");
 
+    const budgetEl = document.getElementById("budget") as HTMLInputElement | null;
+    const locEl = document.getElementById("location") as HTMLTextAreaElement | null;
+    const msgEl = document.getElementById("message") as HTMLTextAreaElement | null;
+    const estMinEl = document.getElementById("estimasiMin") as HTMLInputElement | null;
+    const estMaxEl = document.getElementById("estimasiMax") as HTMLInputElement | null;
+    const estBannerEl = document.getElementById("estimatorSummaryBanner");
+    if (budgetEl) budgetEl.value = "";
+    if (locEl) locEl.value = "";
+    if (msgEl) msgEl.value = "";
+    if (estMinEl) estMinEl.value = "";
+    if (estMaxEl) estMaxEl.value = "";
+    if (consentEl) consentEl.checked = false;
+    if (estBannerEl) estBannerEl.style.display = "none";
+
     if (submitBtn) {
       submitBtn.disabled = false;
       submitBtn.innerHTML = originalBtnHtml;

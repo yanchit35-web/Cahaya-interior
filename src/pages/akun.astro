@@ -1659,6 +1659,8 @@ if (!cleanWa) cleanWa = '6283895811375';
         waLink.style.display = 'inline-flex';
       }
 
+      (document.getElementById('cBudget') as HTMLInputElement).value = '';
+      (document.getElementById('cLocation') as HTMLTextAreaElement).value = '';
       (document.getElementById('cMessage') as HTMLTextAreaElement).value = '';
       (document.getElementById('cEstMin') as HTMLInputElement).value = '';
       (document.getElementById('cEstMax') as HTMLInputElement).value = '';

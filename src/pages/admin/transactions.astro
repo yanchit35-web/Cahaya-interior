@@ -3,23 +3,23 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 ---
 <AdminLayout title="Transaksi & Pembayaran" active="transactions">
   <!-- KPI RINGKASAN PEMBAYARAN -->
-  <div class="admin-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 22px;">
-    <div class="admin-kpi-card">
+  <div class="kpi-grid" style="margin-bottom: 22px;">
+    <div class="kpi-card">
       <div class="kpi-label">Total Nilai Proyek</div>
       <div class="kpi-value" id="txKpiTotal" style="font-size: 20px; color: var(--gold-light);">Rp 0</div>
       <div class="kpi-sub" id="txKpiProjCount">0 proyek klien</div>
     </div>
-    <div class="admin-kpi-card">
+    <div class="kpi-card">
       <div class="kpi-label">Sudah Masuk (Lunas)</div>
       <div class="kpi-value" id="txKpiPaid" style="font-size: 20px; color: #34d399;">Rp 0</div>
       <div class="kpi-sub" id="txKpiLunasCount">0 proyek lunas</div>
     </div>
-    <div class="admin-kpi-card">
+    <div class="kpi-card">
       <div class="kpi-label">Total Sisa Tagihan</div>
       <div class="kpi-value" id="txKpiRemaining" style="font-size: 20px; color: #fbbf24;">Rp 0</div>
       <div class="kpi-sub" id="txKpiNeedFollowup">0 perlu ditagih</div>
     </div>
-    <div class="admin-kpi-card">
+    <div class="kpi-card">
       <div class="kpi-label">Status Pembayaran Klien</div>
       <div class="kpi-value" id="txKpiUnpaidCount" style="font-size: 20px; color: #f87171;">0 Belum Bayar</div>
       <div class="kpi-sub" id="txKpiDpCount">0 sudah DP · 0 tunggu verifikasi</div>
@@ -217,7 +217,7 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     let payState = 'belum_bayar';
     if (totalDue > 0 && paid >= totalDue) payState = 'lunas';
     else if (hasPendingVerify) payState = 'menunggu_verifikasi';
-    else if (paid > 0 && rem > 0) payState = 'sudah_dp';
+    else if (paid > 0) payState = 'sudah_dp';
 
     return { totalDue, paid, rem, payState, hasPendingVerify, hasPendingBill };
   }
@@ -301,24 +301,31 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
             <td style="color:#34d399;font-weight:600;">${fmtRp(paid)}</td>
             <td style="color:${rem > 0 ? '#fbbf24' : '#34d399'};font-weight:600;">${fmtRp(rem)}</td>
             <td>
-              <span class="badge-admin ${st.cls}">${st.label}</span>
+              <span class="badge-admin ${st.cls}">${totalDue === 0 && paid === 0 ? 'Harga Belum Ditetapkan' : totalDue === 0 && paid > 0 ? 'Sudah DP · Harga Belum Ditetapkan' : st.label}</span>
               ${hasPendingBill ? `<div style="font-size:11px;color:var(--gold-light);margin-top:4px;">Tagihan terkirim ke klien</div>` : ''}
             </td>
             <td>
               <div style="display:flex;gap:6px;flex-wrap:wrap;">
                 ${
-                  paid === 0 && rem > 0
-                    ? `<button type="button" class="btn-admin btn-admin-primary btn-sm quick-bill-btn" data-id="${p.id}" data-termin="DP 30%" data-amount="${dp30}" style="font-size:11.5px;padding:5px 10px;">
-                        <i class="ri-send-plane-line"></i> Tagih DP 30%
-                      </button>`
-                    : ''
-                }
-                ${
-                  rem > 0
-                    ? `<button type="button" class="btn-admin btn-admin-secondary btn-sm quick-bill-btn" data-id="${p.id}" data-termin="${paid > 0 ? 'Pelunasan Sisa' : 'Pembayaran Penuh'}" data-amount="${rem}" style="font-size:11.5px;padding:5px 10px;">
-                        <i class="ri-bill-line"></i> Tagih Sisa (${fmtRp(rem)})
-                      </button>`
-                    : `<span style="font-size:12px;color:#34d399;"><i class="ri-check-double-line"></i> Selesai</span>`
+                  payState === 'lunas'
+                    ? `<span style="font-size:12px;color:#34d399;font-weight:600;"><i class="ri-check-double-line"></i> Lunas</span>`
+                    : totalDue === 0
+                      ? `<button type="button" class="btn-admin btn-admin-primary btn-sm quick-bill-btn" data-id="${p.id}" data-termin="${paid > 0 ? 'Termin Lanjutan' : 'DP 30%'}" data-amount="0" style="font-size:11.5px;padding:5px 10px;">
+                           <i class="ri-send-plane-line"></i> Kirim Tagihan
+                         </button>
+                         <a href="/admin/client-projects" class="btn-admin btn-admin-secondary btn-sm" style="font-size:11.5px;padding:5px 10px;text-decoration:none;">
+                           <i class="ri-price-tag-3-line"></i> Atur Harga
+                         </a>`
+                      : `${
+                          paid === 0 && rem > 0
+                            ? `<button type="button" class="btn-admin btn-admin-primary btn-sm quick-bill-btn" data-id="${p.id}" data-termin="DP 30%" data-amount="${dp30}" style="font-size:11.5px;padding:5px 10px;">
+                                <i class="ri-send-plane-line"></i> Tagih DP 30%
+                              </button>`
+                            : ''
+                        }
+                        <button type="button" class="btn-admin btn-admin-secondary btn-sm quick-bill-btn" data-id="${p.id}" data-termin="${paid > 0 ? 'Pelunasan Sisa' : 'Pembayaran Penuh'}" data-amount="${rem}" style="font-size:11.5px;padding:5px 10px;">
+                          <i class="ri-bill-line"></i> Tagih Sisa (${fmtRp(rem)})
+                        </button>`
                 }
               </div>
             </td>

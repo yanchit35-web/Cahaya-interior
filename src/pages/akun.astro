@@ -1741,6 +1741,8 @@ if (!cleanWa) cleanWa = '6283895811375';
         waLink.style.display = 'inline-flex';
       }
 
+      (document.getElementById('cName') as HTMLInputElement).value = '';
+      (document.getElementById('cPhone') as HTMLInputElement).value = '';
       (document.getElementById('cBudget') as HTMLInputElement).value = '';
       (document.getElementById('cLocation') as HTMLTextAreaElement).value = '';
       if (cShareLocStatus) cShareLocStatus.style.display = 'none';

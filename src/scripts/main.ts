@@ -351,12 +351,18 @@ function initApp() {
     if (successBox) successBox.style.display = "block";
     window.open(waUrl, "_blank");
 
+    const nameEl = document.getElementById("name") as HTMLInputElement | null;
+    const phoneEl = document.getElementById("phone") as HTMLInputElement | null;
+    const emailEl = document.getElementById("email") as HTMLInputElement | null;
     const budgetEl = document.getElementById("budget") as HTMLInputElement | null;
     const locEl = document.getElementById("location") as HTMLTextAreaElement | null;
     const msgEl = document.getElementById("message") as HTMLTextAreaElement | null;
     const estMinEl = document.getElementById("estimasiMin") as HTMLInputElement | null;
     const estMaxEl = document.getElementById("estimasiMax") as HTMLInputElement | null;
     const estBannerEl = document.getElementById("estimatorSummaryBanner");
+    if (nameEl) nameEl.value = "";
+    if (phoneEl) phoneEl.value = "";
+    if (emailEl) emailEl.value = "";
     if (budgetEl) budgetEl.value = "";
     if (locEl) locEl.value = "";
     if (shareLocStatus) shareLocStatus.style.display = "none";

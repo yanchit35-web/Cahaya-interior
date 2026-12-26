@@ -194,17 +194,25 @@ if (!cleanWa) cleanWa = '6283895811375';
 
         <!-- TAB 2: PROGRES PENGERJAAN, KEPUTUSAN HARGA & MODEL DESAIN -->
         <section class="client-tab-panel" id="tab-progres">
+          <div style="display:flex;justify-content:flex-end;margin-bottom:14px;">
+            <button type="button" class="btn-admin btn-admin-secondary refresh-portal-btn" style="font-size:12.5px;">
+              <i class="ri-refresh-line"></i> Perbarui Progres
+            </button>
+          </div>
           <div id="clientProjectsContainer" style="display: flex; flex-direction: column; gap: 20px;"></div>
         </section>
 
         <!-- TAB 3: RIWAYAT TRANSAKSI & SISA PEMBAYARAN -->
         <section class="client-tab-panel" id="tab-transaksi">
           <div class="admin-panel" style="margin-bottom: 20px;">
-            <div class="admin-panel-header">
+            <div class="admin-panel-header" style="flex-wrap:wrap;gap:10px;">
               <div class="admin-panel-title">
                 <i class="ri-wallet-3-line" style="color: var(--gold-primary);"></i>
                 <span>Ringkasan Pembayaran Proyek</span>
               </div>
+              <button type="button" class="btn-admin btn-admin-primary open-pay-modal-btn" id="payRemainingTopBtn" style="font-size:12.5px;">
+                <i class="ri-secure-payment-line"></i> Bayar / Konfirmasi Pembayaran
+              </button>
             </div>
             <div style="padding: 20px 22px;">
               <div class="client-tx-summary-grid">
@@ -234,11 +242,14 @@ if (!cleanWa) cleanWa = '6283895811375';
           </div>
 
           <div class="admin-panel">
-            <div class="admin-panel-header">
+            <div class="admin-panel-header" style="flex-wrap:wrap;gap:10px;">
               <div class="admin-panel-title">
                 <i class="ri-receipt-line" style="color: var(--gold-primary);"></i>
                 <span>Daftar Riwayat Transaksi</span>
               </div>
+              <button type="button" class="btn-admin btn-admin-secondary refresh-portal-btn" style="font-size:12.5px;">
+                <i class="ri-refresh-line"></i> Perbarui
+              </button>
             </div>
             <div class="admin-table-container">
               <table class="admin-table">
@@ -250,11 +261,12 @@ if (!cleanWa) cleanWa = '6283895811375';
                     <th>Metode</th>
                     <th>Jumlah</th>
                     <th>Status</th>
+                    <th>Bukti</th>
                   </tr>
                 </thead>
                 <tbody id="clientTxTbody">
                   <tr>
-                    <td colspan="6" style="text-align: center; padding: 32px; color: var(--text-muted);">Memuat riwayat transaksi...</td>
+                    <td colspan="7" style="text-align: center; padding: 32px; color: var(--text-muted);">Memuat riwayat transaksi...</td>
                   </tr>
                 </tbody>
               </table>
@@ -467,6 +479,75 @@ if (!cleanWa) cleanWa = '6283895811375';
     </main>
   </div>
 
+  <!-- MODAL PEMBAYARAN & KONFIRMASI TRANSFER -->
+  <div class="admin-modal-backdrop" id="clientPayModal">
+    <div class="admin-modal" style="max-width: 560px;">
+      <div class="admin-modal-header">
+        <h3 style="font-size: 16px; font-weight: 600;">Pembayaran &amp; Konfirmasi Transfer</h3>
+        <button class="btn-icon" id="closePayModal"><i class="ri-close-line"></i></button>
+      </div>
+      <form id="clientPayForm" novalidate>
+        <div class="admin-modal-body">
+          <div style="padding: 12px 14px; border-radius: 10px; background: rgba(181,139,85,0.12); border: 1px solid rgba(181,139,85,0.3); font-size: 12.5px; line-height: 1.6; margin-bottom: 16px;">
+            <strong style="color: var(--gold-light); display: block; margin-bottom: 4px;">Rekening Tujuan Studio Cahaya Interior</strong>
+            <span>Transfer Bank BCA / Mandiri / QRIS atas nama <strong>Cahaya Interior Studio</strong>. Konfirmasi pembayaran Anda akan diverifikasi oleh admin dan otomatis mengurangi sisa tagihan.</span>
+          </div>
+
+          <div id="payProjectInfoBar" style="padding: 10px 12px; border-radius: 8px; background: rgba(255,255,255,0.03); border: 1px solid var(--admin-border); font-size: 12.5px; margin-bottom: 14px;"></div>
+          <div id="payFormAlert" class="client-alert" style="display: none;"></div>
+
+          <div class="admin-form-group">
+            <label for="payProjectId">Pilih Proyek *</label>
+            <select id="payProjectId" class="admin-select" required></select>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+            <div class="admin-form-group">
+              <label for="payTermin">Jenis / Termin Pembayaran *</label>
+              <select id="payTermin" class="admin-select" required>
+                <option value="DP 30%">DP 30%</option>
+                <option value="Termin 2 (40%)">Termin 2 (40%)</option>
+                <option value="Pelunasan Sisa">Pelunasan Sisa</option>
+                <option value="Pembayaran Bertahap">Pembayaran Bertahap</option>
+              </select>
+            </div>
+            <div class="admin-form-group">
+              <label for="payMethod">Metode Pembayaran *</label>
+              <select id="payMethod" class="admin-select" required>
+                <option value="Transfer Bank BCA">Transfer Bank BCA</option>
+                <option value="Transfer Bank Mandiri">Transfer Bank Mandiri</option>
+                <option value="QRIS">QRIS</option>
+                <option value="Tunai">Tunai</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="payAmount">Nominal Pembayaran (Rp) *</label>
+            <input type="number" id="payAmount" class="admin-input" min="10000" step="10000" placeholder="Contoh: 3500000" required />
+          </div>
+
+          <div class="admin-form-group">
+            <label for="payProofFile">Upload Bukti Transfer (JPG/PNG/WEBP, maks 8MB)</label>
+            <input type="file" id="payProofFile" class="admin-input" accept="image/jpeg,image/png,image/webp" />
+            <small id="payProofStatus" style="display:block;margin-top:4px;font-size:11.5px;color:var(--text-muted);"></small>
+          </div>
+
+          <div class="admin-form-group">
+            <label for="payNote">Catatan / Nama Pengirim</label>
+            <input type="text" id="payNote" class="admin-input" placeholder="Contoh: Transfer an. Budi Santoso" />
+          </div>
+        </div>
+        <div class="admin-modal-footer">
+          <button type="button" class="btn-admin btn-admin-outline" id="cancelPayModal">Batal</button>
+          <button type="submit" class="btn-admin btn-admin-primary" id="submitPayBtn">
+            <i class="ri-send-plane-line"></i> Kirim Konfirmasi Bayar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- MODAL PREVIEW MODEL DESAIN -->
   <div class="admin-modal-backdrop" id="designPreviewModal">
     <div class="admin-modal" style="max-width: 820px;">
@@ -674,20 +755,62 @@ if (!cleanWa) cleanWa = '6283895811375';
       if (!container) return;
 
       if (!allMyProjects.length) {
-        container.innerHTML = `
-          <div class="admin-panel" style="padding: 40px 24px; text-align: center; color: var(--text-muted);">
-            <i class="ri-building-4-line" style="font-size: 32px; color: var(--gold-primary);"></i>
-            <h3 style="margin: 12px 0 6px; color: var(--text-main);">Belum Ada Proyek Aktif</h3>
-            <p style="font-size: 13.5px; max-width: 460px; margin: 0 auto 18px; line-height: 1.6;">
-              Setelah pengajuan konsultasi &amp; survei lokasi Anda diproses oleh tim studio, progres pengerjaan, keputusan harga akhir, dan model desain 3D akan tampil di sini.
-            </p>
-            <button type="button" class="btn-admin btn-admin-primary client-goto-tab" data-goto="ajukan">
-              <i class="ri-chat-new-line"></i> Ajukan Konsultasi
-            </button>
-          </div>`;
-        container.querySelectorAll('.client-goto-tab').forEach((b) =>
-          b.addEventListener('click', () => switchTab(b.getAttribute('data-goto') || 'ajukan'))
-        );
+        if (allMyLeads.length > 0) {
+          const leadStagePct: Record<string, number> = {
+            new: 15,
+            contacted: 25,
+            survey: 40,
+            deal: 55,
+            lost: 0,
+          };
+          container.innerHTML = `
+            <div class="admin-panel" style="padding: 20px 22px;">
+              <div style="margin-bottom: 14px;">
+                <strong style="font-size: 15px; color: var(--text-main);">Progres Pengajuan Konsultasi Anda</strong>
+                <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 4px;">
+                  Progres pengerjaan workshop &amp; model desain 3D akan otomatis aktif setelah tahap survei / kesepakatan proyek.
+                </p>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                ${allMyLeads
+                  .map((l) => {
+                    const pct = leadStagePct[l.status] ?? 15;
+                    const st = STATUS_MAP[l.status] || STATUS_MAP.new;
+                    const stepIdx = LEAD_STEPS.findIndex((s) => s.key === l.status);
+                    return `
+                      <div class="client-lead-card">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px;">
+                          <strong>${l.service_raw || 'Konsultasi Interior'} ${l.location ? '· ' + l.location : ''}</strong>
+                          <span class="badge-admin ${st.cls}">${st.label} (${pct}%)</span>
+                        </div>
+                        <div class="client-progress-track" style="margin-bottom:10px;">
+                          <div class="client-progress-fill" style="width:${pct}%;"></div>
+                        </div>
+                        <div class="client-stepper">
+                          ${LEAD_STEPS.map((step, idx) => `<div class="client-step ${idx <= stepIdx ? 'done' : ''}"><span></span><small>${step.label}</small></div>`).join('')}
+                        </div>
+                      </div>
+                    `;
+                  })
+                  .join('')}
+              </div>
+            </div>`;
+        } else {
+          container.innerHTML = `
+            <div class="admin-panel" style="padding: 40px 24px; text-align: center; color: var(--text-muted);">
+              <i class="ri-building-4-line" style="font-size: 32px; color: var(--gold-primary);"></i>
+              <h3 style="margin: 12px 0 6px; color: var(--text-main);">Belum Ada Proyek Aktif</h3>
+              <p style="font-size: 13.5px; max-width: 460px; margin: 0 auto 18px; line-height: 1.6;">
+                Ajukan konsultasi terlebih dahulu agar tim studio dapat menjadwalkan survei lokasi dan memulai progres proyek Anda.
+              </p>
+              <button type="button" class="btn-admin btn-admin-primary client-goto-tab" data-goto="ajukan">
+                <i class="ri-chat-new-line"></i> Ajukan Konsultasi
+              </button>
+            </div>`;
+          container.querySelectorAll('.client-goto-tab').forEach((b) =>
+            b.addEventListener('click', () => switchTab(b.getAttribute('data-goto') || 'ajukan'))
+          );
+        }
         return;
       }
 
@@ -748,16 +871,21 @@ if (!cleanWa) cleanWa = '6283895811375';
                       Sudah dibayar: <strong style="color:#34d399;">${fmtRp(pPaid)}</strong> · Sisa: <strong style="color:#fbbf24;">${fmtRp(remaining)}</strong>
                     </div>
                     ${p.catatan_harga ? `<p style="font-size:12.5px;color:rgba(245,243,238,0.82);margin-bottom:14px;line-height:1.5;">${p.catatan_harga}</p>` : ''}
-                    ${finalPrice > 0 && p.keputusan_harga_status !== 'disetujui' ? `
-                      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                      ${finalPrice > 0 && p.keputusan_harga_status !== 'disetujui' ? `
                         <button type="button" class="btn-admin btn-admin-primary approve-price-btn" data-id="${p.id}" style="font-size:12.5px;">
                           <i class="ri-check-line"></i> Setujui Harga Akhir
                         </button>
                         <button type="button" class="btn-admin btn-admin-secondary revise-price-btn" data-id="${p.id}" style="font-size:12.5px;">
                           Minta Penyesuaian
                         </button>
-                      </div>
-                    ` : ''}
+                      ` : ''}
+                      ${remaining > 0 ? `
+                        <button type="button" class="btn-admin btn-admin-primary open-pay-for-proj-btn" data-id="${p.id}" style="font-size:12.5px;">
+                          <i class="ri-secure-payment-line"></i> Bayar DP / Sisa (${fmtRp(remaining)})
+                        </button>
+                      ` : ''}
+                    </div>
                   </div>
 
                   <div class="client-subcard">
@@ -808,6 +936,10 @@ if (!cleanWa) cleanWa = '6283895811375';
         })
       );
 
+      container.querySelectorAll('.open-pay-for-proj-btn').forEach((btn) =>
+        btn.addEventListener('click', () => openPayModal((btn as HTMLElement).dataset.id))
+      );
+
       const previewModal = document.getElementById('designPreviewModal');
       const previewImg = document.getElementById('designPreviewImg') as HTMLImageElement | null;
       const previewTitle = document.getElementById('designPreviewTitle');
@@ -831,7 +963,7 @@ if (!cleanWa) cleanWa = '6283895811375';
       if (!tbody) return;
 
       if (!allMyTx.length) {
-        tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:36px;color:var(--text-muted);">Belum ada riwayat transaksi pembayaran pada akun Anda.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:36px;color:var(--text-muted);">Belum ada riwayat transaksi pembayaran pada akun Anda.</td></tr>`;
         return;
       }
 
@@ -856,11 +988,161 @@ if (!cleanWa) cleanWa = '6283895811375';
               <td>${t.metode_pembayaran}</td>
               <td><strong style="color:#34d399;">${fmtRp(Number(t.jumlah))}</strong></td>
               <td><span class="badge-admin ${st.cls}">${st.label}</span></td>
+              <td>
+                ${t.bukti_url ? `<a href="${t.bukti_url}" target="_blank" rel="noopener noreferrer" style="color:var(--gold-light);font-size:12px;">Lihat Bukti</a>` : '<span style="color:var(--text-dim);font-size:12px;">-</span>'}
+              </td>
             </tr>
           `;
         })
         .join('');
     }
+
+    // Payment Modal Logic
+    const payModal = document.getElementById('clientPayModal');
+    const payForm = document.getElementById('clientPayForm') as HTMLFormElement | null;
+    const payProjSelect = document.getElementById('payProjectId') as HTMLSelectElement | null;
+    const payTerminSelect = document.getElementById('payTermin') as HTMLSelectElement | null;
+    const payAmountInput = document.getElementById('payAmount') as HTMLInputElement | null;
+    const payInfoBar = document.getElementById('payProjectInfoBar');
+    const payAlert = document.getElementById('payFormAlert');
+
+    function syncPayProjectSummary() {
+      if (!payProjSelect) return;
+      const proj = allMyProjects.find((p) => p.id === payProjSelect.value);
+      if (!proj) {
+        if (payInfoBar) payInfoBar.innerHTML = 'Belum ada proyek aktif yang dapat dibayar.';
+        return;
+      }
+      const paid = allMyTx
+        .filter((t) => t.project_id === proj.id && t.status_pembayaran === 'lunas')
+        .reduce((s, t) => s + Number(t.jumlah || 0), 0);
+      const price = Number(proj.harga_akhir || 0);
+      const rem = Math.max(0, price - paid);
+      if (payInfoBar) {
+        payInfoBar.innerHTML = `Harga Akhir: <strong>${fmtRp(price)}</strong> · Sudah Dibayar: <strong style="color:#34d399;">${fmtRp(paid)}</strong> · Sisa: <strong style="color:#fbbf24;">${fmtRp(rem)}</strong>`;
+      }
+      if (payTerminSelect && payAmountInput) {
+        const term = payTerminSelect.value;
+        if (term === 'Pelunasan Sisa' && rem > 0) {
+          payAmountInput.value = String(rem);
+        } else if (term === 'DP 30%' && price > 0) {
+          payAmountInput.value = String(Math.round(price * 0.3));
+        } else if (term === 'Termin 2 (40%)' && price > 0) {
+          payAmountInput.value = String(Math.round(price * 0.4));
+        }
+      }
+    }
+
+    function openPayModal(preselectProjId?: string) {
+      if (payAlert) payAlert.style.display = 'none';
+      if (!allMyProjects.length) {
+        switchTab('ajukan');
+        return;
+      }
+      if (payProjSelect) {
+        payProjSelect.innerHTML = allMyProjects
+          .map((p) => `<option value="${p.id}">${p.judul_proyek}</option>`)
+          .join('');
+        if (preselectProjId) payProjSelect.value = preselectProjId;
+      }
+      if (payTerminSelect) {
+        const proj = allMyProjects.find((p) => p.id === payProjSelect?.value) || allMyProjects[0];
+        const paid = allMyTx
+          .filter((t) => t.project_id === proj.id && t.status_pembayaran === 'lunas')
+          .reduce((s, t) => s + Number(t.jumlah || 0), 0);
+        payTerminSelect.value = paid > 0 ? 'Pelunasan Sisa' : 'DP 30%';
+      }
+      syncPayProjectSummary();
+      payModal?.classList.add('open');
+    }
+
+    payProjSelect?.addEventListener('change', syncPayProjectSummary);
+    payTerminSelect?.addEventListener('change', syncPayProjectSummary);
+    document.querySelectorAll('.open-pay-modal-btn').forEach((b) =>
+      b.addEventListener('click', () => openPayModal())
+    );
+    document.getElementById('closePayModal')?.addEventListener('click', () => payModal?.classList.remove('open'));
+    document.getElementById('cancelPayModal')?.addEventListener('click', () => payModal?.classList.remove('open'));
+    document.querySelectorAll('.refresh-portal-btn').forEach((b) =>
+      b.addEventListener('click', async () => {
+        await loadPortalData();
+      })
+    );
+
+    payForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (payAlert) payAlert.style.display = 'none';
+      const projectId = payProjSelect?.value || '';
+      const termin = payTerminSelect?.value || 'DP 30%';
+      const method = (document.getElementById('payMethod') as HTMLSelectElement)?.value || 'Transfer Bank BCA';
+      const amount = Number(payAmountInput?.value || 0);
+      const note = (document.getElementById('payNote') as HTMLInputElement)?.value.trim() || '';
+      const fileInput = document.getElementById('payProofFile') as HTMLInputElement | null;
+      const proofStatusEl = document.getElementById('payProofStatus');
+      const btn = document.getElementById('submitPayBtn') as HTMLButtonElement | null;
+
+      if (!projectId || !Number.isFinite(amount) || amount < 10000) {
+        if (payAlert) {
+          payAlert.style.display = 'block';
+          payAlert.className = 'client-alert client-alert-error';
+          payAlert.textContent = 'Masukkan nominal pembayaran yang valid (minimal Rp 10.000).';
+        }
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> <span>Memproses...</span>';
+      }
+
+      let proofUrl: string | null = null;
+      const file = fileInput?.files?.[0];
+      if (file) {
+        if (proofStatusEl) proofStatusEl.textContent = 'Mengunggah bukti transfer...';
+        const ext = file.name.split('.').pop() || 'jpg';
+        const path = `payments/${currentUserId}/${Date.now()}.${ext}`;
+        const { error: upErr } = await supabase.storage.from('media').upload(path, file, { upsert: false });
+        if (upErr) {
+          if (proofStatusEl) proofStatusEl.textContent = 'Gagal upload bukti: ' + upErr.message;
+        } else {
+          const { data: pubData } = supabase.storage.from('media').getPublicUrl(path);
+          proofUrl = pubData.publicUrl;
+          if (proofStatusEl) proofStatusEl.textContent = 'Bukti transfer terunggah.';
+        }
+      }
+
+      const code = 'INV-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + Math.floor(100 + Math.random() * 900);
+      const { error } = await (supabase as any).from('client_transactions').insert([{
+        project_id: projectId,
+        user_id: currentUserId,
+        kode_transaksi: code,
+        termin,
+        jumlah: amount,
+        metode_pembayaran: method,
+        status_pembayaran: 'menunggu_verifikasi',
+        bukti_url: proofUrl,
+        catatan: note || null,
+      }]);
+
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = '<i class="ri-send-plane-line"></i> Kirim Konfirmasi Bayar';
+      }
+
+      if (error) {
+        if (payAlert) {
+          payAlert.style.display = 'block';
+          payAlert.className = 'client-alert client-alert-error';
+          payAlert.textContent = 'Gagal mengirim konfirmasi pembayaran: ' + error.message;
+        }
+        return;
+      }
+
+      payForm.reset();
+      if (proofStatusEl) proofStatusEl.textContent = '';
+      payModal?.classList.remove('open');
+      await loadPortalData();
+    });
 
     function renderLeadCard(lead: any): string {
       const date = new Date(lead.created_at).toLocaleDateString('id-ID', {

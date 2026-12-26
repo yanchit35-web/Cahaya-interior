@@ -4,10 +4,32 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
 <AdminLayout title="Laporan Bisnis & Proyek" active="reports">
   <!-- Action Bar -->
   <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 20px;" class="no-print">
-    <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
-      <label for="reportMonthFilter" style="font-size: 13px; color: var(--text-muted);">Periode:</label>
-      <input type="month" id="reportMonthFilter" class="admin-input" style="width: auto; padding: 7px 12px;" />
-      <button type="button" class="btn-admin btn-admin-secondary" id="resetMonthFilter">Semua Periode</button>
+    <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+      <span style="font-size: 13px; color: var(--text-muted); font-weight: 500;">Periode:</span>
+      <div style="display: flex; gap: 6px; flex-wrap: wrap;">
+        <button type="button" class="btn-admin btn-admin-primary period-preset-btn active" data-preset="all" style="font-size: 12px; padding: 6px 11px;">Semua</button>
+        <button type="button" class="btn-admin btn-admin-secondary period-preset-btn" data-preset="this_month" style="font-size: 12px; padding: 6px 11px;">Bulan Ini</button>
+        <button type="button" class="btn-admin btn-admin-secondary period-preset-btn" data-preset="last_month" style="font-size: 12px; padding: 6px 11px;">Bulan Lalu</button>
+        <button type="button" class="btn-admin btn-admin-secondary period-preset-btn" data-preset="this_year" style="font-size: 12px; padding: 6px 11px;">Tahun Ini</button>
+      </div>
+      <select id="reportMonthSelect" class="admin-select" style="width: auto; padding: 6px 10px; font-size: 12.5px;">
+        <option value="">Semua Bulan</option>
+        <option value="01">Januari</option>
+        <option value="02">Februari</option>
+        <option value="03">Maret</option>
+        <option value="04">April</option>
+        <option value="05">Mei</option>
+        <option value="06">Juni</option>
+        <option value="07">Juli</option>
+        <option value="08">Agustus</option>
+        <option value="09">September</option>
+        <option value="10">Oktober</option>
+        <option value="11">November</option>
+        <option value="12">Desember</option>
+      </select>
+      <select id="reportYearSelect" class="admin-select" style="width: auto; padding: 6px 10px; font-size: 12.5px;">
+        <option value="">Semua Tahun</option>
+      </select>
     </div>
     <div style="display: flex; gap: 10px; flex-wrap: wrap;">
       <button type="button" class="btn-admin btn-admin-secondary" id="exportExcelBtn">
@@ -26,28 +48,28 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
   </div>
 
   <!-- Summary KPIs -->
-  <div class="admin-kpi-grid" style="grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); margin-bottom: 24px;">
-    <div class="admin-kpi-card">
+  <div class="kpi-grid" style="margin-bottom: 24px;">
+    <div class="kpi-card">
       <div class="kpi-label">Total Proyek Klien</div>
       <div class="kpi-value" id="repTotalProjects">0</div>
       <div class="kpi-sub" id="repDoneProjects">0 selesai</div>
     </div>
-    <div class="admin-kpi-card">
+    <div class="kpi-card">
       <div class="kpi-label">Total Nilai Kontrak</div>
       <div class="kpi-value" id="repTotalContract" style="font-size: 21px; color: var(--gold-light);">Rp 0</div>
       <div class="kpi-sub">Keputusan harga akhir</div>
     </div>
-    <div class="admin-kpi-card">
+    <div class="kpi-card">
       <div class="kpi-label">Total Pemasukan Lunas</div>
       <div class="kpi-value" id="repTotalPaid" style="font-size: 21px; color: #34d399;">Rp 0</div>
       <div class="kpi-sub">Terverifikasi lunas</div>
     </div>
-    <div class="admin-kpi-card">
+    <div class="kpi-card">
       <div class="kpi-label">Sisa Piutang</div>
       <div class="kpi-value" id="repTotalRemaining" style="font-size: 21px; color: #fbbf24;">Rp 0</div>
       <div class="kpi-sub">Belum dilunasi</div>
     </div>
-    <div class="admin-kpi-card">
+    <div class="kpi-card">
       <div class="kpi-label">Total Leads &amp; Deal</div>
       <div class="kpi-value" id="repTotalLeads">0</div>
       <div class="kpi-sub" id="repDealRate">0 deal (0%)</div>
@@ -138,12 +160,39 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     txs = txRes.data || [];
     leads = lRes.data || [];
 
+    const yearSelect = document.getElementById('reportYearSelect') as HTMLSelectElement | null;
+    if (yearSelect) {
+      const years = new Set<string>([String(new Date().getFullYear())]);
+      [...projects, ...leads].forEach((x) => {
+        if (x.created_at) years.add(String(x.created_at).slice(0, 4));
+      });
+      txs.forEach((x) => {
+        if (x.tanggal_bayar) years.add(String(x.tanggal_bayar).slice(0, 4));
+      });
+      const sortedYears = Array.from(years).sort((a, b) => Number(b) - Number(a));
+      yearSelect.innerHTML =
+        '<option value="">Semua Tahun</option>' +
+        sortedYears.map((y) => `<option value="${y}">${y}</option>`).join('');
+    }
+
     renderReport();
   }
 
+  let selectedYear = '';
+  let selectedMonthOnly = '';
+
+  function syncSelectedPeriodLabel() {
+    if (selectedYear && selectedMonthOnly) selectedMonth = `${selectedYear}-${selectedMonthOnly}`;
+    else if (selectedYear) selectedMonth = selectedYear;
+    else if (selectedMonthOnly) selectedMonth = `Bulan-${selectedMonthOnly}`;
+    else selectedMonth = '';
+  }
+
   function matchMonth(iso?: string) {
-    if (!selectedMonth) return true;
-    return String(iso || '').slice(0, 7) === selectedMonth;
+    const s = String(iso || '');
+    if (selectedYear && s.slice(0, 4) !== selectedYear) return false;
+    if (selectedMonthOnly && s.slice(5, 7) !== selectedMonthOnly) return false;
+    return true;
   }
 
   function renderReport() {
@@ -152,9 +201,16 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     const fLeads = leads.filter((l) => matchMonth(l.created_at));
 
     const doneCount = fProjects.filter((p) => p.tahap_pengerjaan === 'selesai' || p.persentase_progres >= 100).length;
-    const totalContract = fProjects.reduce((s, p) => s + Number(p.harga_akhir || 0), 0);
+    const totalContract = fProjects.reduce((s, p) => s + Number(p.harga_akhir || 0) + Number(p.ongkos_kirim || 0), 0);
     const totalPaid = fTxs.filter((t) => t.status_pembayaran === 'lunas').reduce((s, t) => s + Number(t.jumlah || 0), 0);
-    const totalRem = Math.max(0, totalContract - totalPaid);
+    const totalRem = fProjects.reduce((s, p) => {
+      const price = Number(p.harga_akhir || 0) + Number(p.ongkos_kirim || 0);
+      if (price <= 0) return s;
+      const paid = txs
+        .filter((t) => t.project_id === p.id && t.status_pembayaran === 'lunas')
+        .reduce((ps, t) => ps + Number(t.jumlah || 0), 0);
+      return s + Math.max(0, price - paid);
+    }, 0);
     const dealCount = fLeads.filter((l) => l.status === 'deal').length;
     const dealRate = fLeads.length ? Math.round((dealCount / fLeads.length) * 100) : 0;
 
@@ -230,15 +286,55 @@ import AdminLayout from '../../layouts/AdminLayout.astro';
     }
   }
 
-  document.getElementById('reportMonthFilter')?.addEventListener('change', (e) => {
-    selectedMonth = (e.target as HTMLInputElement).value;
+  const monthSelectEl = document.getElementById('reportMonthSelect') as HTMLSelectElement | null;
+  const yearSelectEl = document.getElementById('reportYearSelect') as HTMLSelectElement | null;
+
+  function clearPresetActive() {
+    document.querySelectorAll('.period-preset-btn').forEach((b) => {
+      b.classList.remove('btn-admin-primary', 'active');
+      b.classList.add('btn-admin-secondary');
+    });
+  }
+
+  document.querySelectorAll('.period-preset-btn').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      clearPresetActive();
+      btn.classList.remove('btn-admin-secondary');
+      btn.classList.add('btn-admin-primary', 'active');
+      const preset = (btn as HTMLElement).dataset.preset;
+      const now = new Date();
+      if (preset === 'this_month') {
+        selectedYear = String(now.getFullYear());
+        selectedMonthOnly = String(now.getMonth() + 1).padStart(2, '0');
+      } else if (preset === 'last_month') {
+        const d = new Date(now.getFullYear(), now.getMonth() - 1, 1);
+        selectedYear = String(d.getFullYear());
+        selectedMonthOnly = String(d.getMonth() + 1).padStart(2, '0');
+      } else if (preset === 'this_year') {
+        selectedYear = String(now.getFullYear());
+        selectedMonthOnly = '';
+      } else {
+        selectedYear = '';
+        selectedMonthOnly = '';
+      }
+      if (monthSelectEl) monthSelectEl.value = selectedMonthOnly;
+      if (yearSelectEl) yearSelectEl.value = selectedYear;
+      syncSelectedPeriodLabel();
+      renderReport();
+    })
+  );
+
+  monthSelectEl?.addEventListener('change', () => {
+    clearPresetActive();
+    selectedMonthOnly = monthSelectEl.value;
+    syncSelectedPeriodLabel();
     renderReport();
   });
 
-  document.getElementById('resetMonthFilter')?.addEventListener('click', () => {
-    selectedMonth = '';
-    const inp = document.getElementById('reportMonthFilter') as HTMLInputElement | null;
-    if (inp) inp.value = '';
+  yearSelectEl?.addEventListener('change', () => {
+    clearPresetActive();
+    selectedYear = yearSelectEl.value;
+    syncSelectedPeriodLabel();
     renderReport();
   });
 

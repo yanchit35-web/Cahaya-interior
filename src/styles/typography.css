@@ -1238,6 +1238,60 @@ body.dark .back-top {
   color: var(--gold-light) !important;
 }
 
+.cta-band-btn {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 18px 34px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  color: #151513 !important;
+  background: linear-gradient(135deg, #d1a66c 0%, #b58b55 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 999px;
+  box-shadow: 0 12px 30px rgba(181, 139, 85, 0.24);
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, filter 0.35s ease !important;
+}
+
+.cta-band-btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.38), transparent);
+  animation: ctaShimmer 4.5s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.cta-band-btn:hover {
+  transform: translateY(-3px) !important;
+  box-shadow: 0 18px 38px rgba(181, 139, 85, 0.42) !important;
+  filter: brightness(1.06);
+}
+
+.cta-band-btn .cta-band-arrow {
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cta-band-btn:hover .cta-band-arrow {
+  transform: translate(3px, -3px);
+}
+
+@media (max-width: 600px) {
+  .cta-band-btn {
+    padding: 15px 26px !important;
+    font-size: 12px !important;
+  }
+}
+
 /* Map Card */
 .map-card {
   background: #151513 !important;

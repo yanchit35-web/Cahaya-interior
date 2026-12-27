@@ -25,7 +25,15 @@ const navItems = [
     ))}
   </nav>
   <div class="header-tools">
-    <button class="icon-btn" id="themeToggle" aria-label="Tema"><i class="ri-moon-line"></i></button>
+    <button class="icon-btn theme-toggle-btn" id="themeToggle" aria-label="Ganti Tema" title="Ganti Tema">
+      <svg class="theme-icon theme-icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+      <svg class="theme-icon theme-icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"></circle>
+        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+      </svg>
+    </button>
     <a class="pill header-auth-pill" id="headerAuthLink" href="/login">Login / Daftar</a>
     <a class="pill pill-gold header-cta-pill" href="/kontak">Konsultasi <i class="ri-arrow-up-right-line"></i></a>
     <button class="menu-toggle" id="menuToggle" aria-label="Buka Menu"><i class="ri-menu-4-line"></i></button>

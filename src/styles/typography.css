@@ -1292,6 +1292,64 @@ body.dark .back-top {
   }
 }
 
+/* Theme toggle SVG icon switching & hover */
+.theme-toggle-btn {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, background 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+.theme-toggle-btn:hover {
+  transform: translateY(-2px);
+  border-color: var(--gold-accent) !important;
+  color: var(--gold-accent) !important;
+  box-shadow: 0 8px 20px rgba(181, 139, 85, 0.22);
+}
+
+.theme-toggle-btn .theme-icon-sun {
+  display: none;
+}
+
+.theme-toggle-btn .theme-icon-moon {
+  display: block;
+}
+
+html.dark .theme-toggle-btn .theme-icon-sun,
+body.dark .theme-toggle-btn .theme-icon-sun {
+  display: block;
+}
+
+html.dark .theme-toggle-btn .theme-icon-moon,
+body.dark .theme-toggle-btn .theme-icon-moon {
+  display: none;
+}
+
+/* Back to Top button polished style */
+.back-top {
+  display: grid !important;
+  place-items: center;
+  color: #151513 !important;
+  background: linear-gradient(135deg, #d1a66c 0%, #b58b55 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.25) !important;
+  box-shadow: 0 10px 26px rgba(181, 139, 85, 0.3) !important;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease, opacity 0.3s ease, filter 0.3s ease !important;
+}
+
+.back-top:hover {
+  transform: translateY(-4px) !important;
+  box-shadow: 0 16px 34px rgba(181, 139, 85, 0.45) !important;
+  filter: brightness(1.06);
+}
+
+.back-top svg {
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.back-top:hover svg {
+  transform: translateY(-2px);
+}
+
 /* Map Card */
 .map-card {
   background: #151513 !important;

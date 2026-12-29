@@ -80,7 +80,7 @@ const designStyles = Array.from(
 
             return (
               <article class={`portfolio-item ${isTall ? 'tall' : ''} reveal`} data-cat={catSlug} data-style={designStyle}>
-                <img src={imgUrl} alt={p.title} />
+                <img src={imgUrl} alt={p.title} loading="lazy" decoding="async" />
                 <div>
                   <small>{catName.toUpperCase()} · {designStyle.toUpperCase()}</small>
                   <h3>{p.title}</h3>

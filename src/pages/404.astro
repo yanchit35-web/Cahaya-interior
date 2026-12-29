@@ -8,13 +8,24 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 >
   <main>
     <section class="hero hero-home" style="min-height: 80vh;">
-      <div class="hero-media" style="--bg:url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2200&q=90')"></div>
+      <img
+        class="hero-media"
+        src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=75&fm=webp"
+        srcset="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=480&q=70&fm=webp 480w, https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=768&q=72&fm=webp 768w, https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=75&fm=webp 1200w"
+        sizes="100vw"
+        alt="Cahaya Interior"
+        width="1600"
+        height="1067"
+        fetchpriority="high"
+        loading="eager"
+        decoding="sync"
+      />
       <div class="hero-shade"></div>
       <div class="container hero-content" style="padding-top: 140px; padding-bottom: 80px;">
-        <div class="eyebrow light reveal"><span></span> 404 ERROR</div>
-        <h1 class="display light reveal delay-1">Halaman tidak<br><em>ditemukan.</em></h1>
-        <p class="hero-copy light reveal delay-2">Halaman yang Anda tuju mungkin sudah dipindahkan, dihapus, atau alamat URL yang dimasukkan salah.</p>
-        <div class="actions reveal delay-3">
+        <div class="eyebrow light"><span></span> 404 ERROR</div>
+        <h1 class="display light">Halaman tidak<br><em>ditemukan.</em></h1>
+        <p class="hero-copy light">Halaman yang Anda tuju mungkin sudah dipindahkan, dihapus, atau alamat URL yang dimasukkan salah.</p>
+        <div class="actions">
           <a class="pill pill-gold" href="/">Kembali ke Beranda <i class="ri-arrow-right-line"></i></a>
           <a class="pill pill-outline" href="/kontak">Hubungi Kami</a>
         </div>

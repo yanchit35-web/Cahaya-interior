@@ -8,9 +8,30 @@ interface Props {
 }
 
 const { bgUrl, eyebrow, titleLine1, titleLine2Em, copy } = Astro.props;
+
+const isUnsplash = bgUrl.includes('images.unsplash.com');
+const buildUnsplash = (url: string, width: number, quality = 75) => {
+  const base = url.split('?')[0];
+  return `${base}?auto=format&fit=crop&w=${width}&q=${quality}&fm=webp`;
+};
+const heroSrc = isUnsplash ? buildUnsplash(bgUrl, 1200, 75) : bgUrl;
+const heroSrcSet = isUnsplash
+  ? `${buildUnsplash(bgUrl, 480, 70)} 480w, ${buildUnsplash(bgUrl, 768, 72)} 768w, ${buildUnsplash(bgUrl, 1200, 75)} 1200w, ${buildUnsplash(bgUrl, 1600, 75)} 1600w`
+  : undefined;
 ---
 <section class="inner-hero">
-  <div class="inner-hero-bg" style={`--bg:url('${bgUrl}')`}></div>
+  <img
+    class="inner-hero-bg"
+    src={heroSrc}
+    srcset={heroSrcSet}
+    sizes={heroSrcSet ? '100vw' : undefined}
+    alt={`${eyebrow} — ${titleLine1} ${titleLine2Em}`}
+    width="1600"
+    height="1067"
+    fetchpriority="high"
+    loading="eager"
+    decoding="sync"
+  />
   <div class="inner-hero-shade"></div>
   <div class="container">
     <div class="eyebrow light"><span></span> {eyebrow}</div>

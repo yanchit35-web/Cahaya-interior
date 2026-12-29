@@ -51,7 +51,7 @@ const img = (rawServiceImg && !rawServiceImg.includes('unsplash.com')) ? rawServ
           return (
             <article id={service.slug} class="detail-card reveal">
               <div class="detail-image">
-                <img src={img} alt={service.title} />
+                <img src={img} alt={service.title} loading="lazy" decoding="async" />
               </div>
               <div>
                 <span>{num}</span>

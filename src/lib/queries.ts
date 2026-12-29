@@ -216,10 +216,10 @@ export function resolveProjectImage(p: any): string {
   const catSlug = String(p?.category?.slug || '').toLowerCase();
 
   if (slug === 'natural-kitchen' || title.includes('natural kitchen')) {
-    return 'https://images.unsplash.com/photo-1556912173-46c336c7fd55?auto=format&fit=crop&w=1400&q=85';
+    return 'https://images.unsplash.com/photo-1556912173-46c336c7fd55?auto=format&fit=crop&w=800&q=75&fm=webp';
   }
   if (slug === 'soft-contemporary' || title.includes('soft contemporary')) {
-    return 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=1400&q=85';
+    return 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?auto=format&fit=crop&w=800&q=75&fm=webp';
   }
   if (catSlug === 'bedroom' || slug.includes('bedroom') || title.includes('bedroom')) {
     return '/images/services/bedroom-set.jpg';

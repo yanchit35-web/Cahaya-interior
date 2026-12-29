@@ -52,7 +52,7 @@ const exclusiveConcepts = settings.exclusive_concepts || 30;
 >
   <main>
     <section class="hero hero-home">
-      <div class="hero-media" style="--bg:url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=2200&q=90')"></div>
+      <div class="hero-media" style="--bg:url('https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=1200&q=75&fm=webp')"></div>
       <div class="hero-shade"></div>
       <div class="container hero-content">
         <div class="eyebrow light reveal"><span></span> {settings.tagline || 'PREMIUM INTERIOR STUDIO'}</div>
@@ -139,7 +139,7 @@ const exclusiveConcepts = settings.exclusive_concepts || 30;
             const cardImg = resolveProjectImage(p);
             return (
               <a class={`project-card ${isTall ? 'project-tall' : ''} reveal`} href="/portofolio">
-                <img src={cardImg} alt={p.title} />
+                <img src={cardImg} alt={p.title} loading="lazy" decoding="async" />
                 <div>
                   <small>{categoryName.toUpperCase()}</small>
                   <h3>{p.title}</h3>

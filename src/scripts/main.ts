@@ -2,14 +2,10 @@
 import { supabase } from '../lib/supabase';
 
 function initApp() {
-  // Preloader
+  // Preloader: hide immediately after DOM ready to avoid blocking LCP on slow networks
   const preloader = document.querySelector(".preloader");
-  const hidePreloader = () => setTimeout(() => preloader?.classList.add("hide"), 300);
-  if (document.readyState === "complete") {
-    hidePreloader();
-  } else {
-    window.addEventListener("load", hidePreloader);
-  }
+  const hidePreloader = () => requestAnimationFrame(() => preloader?.classList.add("hide"));
+  hidePreloader();
 
   // Header scroll & Back to top
   const header = document.getElementById("header");
